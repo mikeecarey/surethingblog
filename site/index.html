@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sure Thing: Chicago housing and the economy, every week</title>
+<meta name="description" content="Weekly posts and charts on Chicago housing, mortgage rates, jobs, inflation and recession risk, written from the latest public data. By Mike Carey, Chicago real estate broker.">
+<meta property="og:title" content="Sure Thing">
+<meta property="og:description" content="Chicago housing and the economy, every week.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3a5f'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --color-fg: #1b1d21; --color-fg-muted: #5d636e; --color-bg: #ffffff; --color-panel: #ffffff; --color-border-line: #dfe2e7;
+  --color-ok: #1a7f4b; --color-warn: #a86b00; --color-bad: #c0392b;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 16px; --cds-font-size-heading: 21px; --cds-font-size-title: 30px; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px; --cds-gap-xl: 40px;
+  --cds-pad-sm: 6px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-radius: 6px;
+  --cds-chart-grid: #eceef1; --cds-chart-axis: #c7ccd3; --cds-chart-reference: #9aa1ab; --cds-chart-muted: #b8bec7; --cds-chart-status-critical: #c0392b;
+  --cds-text-secondary: #5d636e; --cds-surface-popover: #ffffff; --cds-border: #dfe2e7; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.12);
+  --series-1: #1f5fa8; --series-2: #d1495b; --series-3: #2a9d8f; --series-4: #e09f3e; --series-5: #6d597a; --series-6: #7a8b99;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-fg: #e8eaed; --color-fg-muted: #a3a9b3; --color-bg: #15171a; --color-panel: #1c1f23; --color-border-line: #30353c;
+    --color-ok: #4cc28a; --color-bad: #ef6b5c;
+    --cds-chart-grid: #262a30; --cds-chart-axis: #3a4048; --cds-chart-reference: #6b727c; --cds-text-secondary: #a3a9b3;
+    --cds-surface-popover: #23272c; --cds-border: #30353c;
+    --series-1: #6aa5e8; --series-2: #f07386; --series-3: #4fc1b3; --series-4: #f0b45e; --series-5: #a88bbd; --series-6: #9aabb9;
+  }
+}
+html { background: var(--color-bg); }
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); line-height: 1.45; }
+#dash-root { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+a { color: var(--series-1); }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 4px 8px; }
+.dash-skeleton { position: relative; min-height: 1.2em; }
+.dash-skeleton > * { visibility: hidden; }
+.dash-skeleton::after { content: ""; position: absolute; inset: 8px 0; border-radius: var(--cds-radius); background: linear-gradient(90deg, var(--cds-chart-grid), var(--color-border-line), var(--cds-chart-grid)); background-size: 200% 100%; opacity: .6; }
+@media (prefers-reduced-motion: no-preference) { .dash-skeleton::after { animation: st-shimmer 1.4s linear infinite; } }
+@keyframes st-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.st-sitefoot { margin-top: var(--cds-gap-xl); padding-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.st-sitefoot a { color: inherit; }
+
+.st { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.st-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.st-sub, .st-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.st-take { font-size: var(--cds-font-size-body); line-height: 1.5; margin: var(--cds-gap-md) 0; max-width: 60em; }
+.st-take b { font-variant-numeric: tabular-nums; }
+.st-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); align-items: center; margin: var(--cds-gap-md) 0 var(--cds-gap-lg); font-size: var(--cds-font-size-caption); }
+.st-bar a { color: var(--color-fg-muted); text-decoration: none; border-bottom: 1px solid var(--color-border-line); }
+.st-bar a:hover { color: var(--color-fg); }
+.st-bar label { margin-left: auto; display: flex; gap: var(--cds-gap-xs); align-items: center; color: var(--color-fg-muted); }
+.st-sec { margin-top: var(--cds-gap-xl); }
+.st-sec > h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.st-sec > p { margin: 0 0 var(--cds-gap-md); }
+.st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-sm); }
+.st-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); min-height: 108px; }
+.st-tl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.st-tv { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; min-height: 1.2em; }
+.st-tc, .st-td { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.st-good { color: var(--color-ok); } .st-bad { color: var(--color-bad); }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
+.st-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin: 0; min-width: 0; }
+.st-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 2px; }
+.st-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 var(--cds-gap-xs); }
+.st-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; background: var(--cds-chart-muted); }
+.st-chart { position: relative; min-height: 220px; }
+.st-chart svg { display: block; overflow: visible; }
+.st-chart .tick text, .st-ax text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.st-chart .tick line { stroke: var(--cds-chart-grid); }
+.st-chart .domain { stroke: var(--cds-chart-axis); }
+.st-fail { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding-top: var(--cds-pad-lg); }
+.st-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 3; font-variant-numeric: tabular-nums; }
+.st-tip div { color: var(--cds-text-secondary); }
+.st-tip span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.st-foot { margin-top: var(--cds-gap-xl); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.st-foot summary { cursor: pointer; color: var(--color-fg); }
+.st-foot li { margin: 4px 0; }
+.st-foot a { color: inherit; }
+
+.st-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-md) 0 var(--cds-gap-lg); }
+.st-tabs button { font: inherit; font-size: var(--cds-font-size-body); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--color-fg-muted); padding: var(--cds-pad-sm) var(--cds-pad-md); cursor: pointer; margin-bottom: -1px; }
+.st-tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.st-blog { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xl); align-items: flex-start; }
+.st-main { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; }
+.st-side { flex: 1 1 200px; max-width: 280px; font-size: var(--cds-font-size-caption); position: sticky; top: var(--cds-gap-md); }
+.st-side h4 { font-size: var(--cds-font-size-caption); text-transform: uppercase; letter-spacing: .06em; color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); padding-bottom: 4px; border-bottom: 1px solid var(--color-border-line); }
+.st-side ul { list-style: none; padding: 0; margin: 0 0 var(--cds-gap-lg); display: flex; flex-direction: column; }
+.st-side li { margin: 0 0 6px; }
+.st-side a, .st-post a { color: var(--color-fg); }
+.st-side p { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-lg); line-height: 1.5; }
+.st-post { border-bottom: 1px solid var(--color-border-line); padding-bottom: var(--cds-gap-lg); margin-bottom: var(--cds-gap-lg); font-family: var(--font-anthropic-serif); line-height: 1.6; }
+.st-post p { margin: 0 0 var(--cds-gap-md); max-width: 44em; }
+.st-post b, .st-post span[data-draw="v"] { font-variant-numeric: tabular-nums; }
+.st-day { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); text-transform: uppercase; letter-spacing: .06em; color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.st-ptitle-h { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); line-height: 1.3; margin: 0 0 var(--cds-gap-md); }
+.st-ptitle-h a { text-decoration: none; }
+.st-ptitle-h a:hover { text-decoration: underline; }
+.st-pfig { margin: 0 0 var(--cds-gap-lg); max-width: 640px; }
+.st-pfig.st-big { max-width: none; }
+.st-pbox { border: 1px solid var(--color-border-line); background: var(--color-panel); padding: var(--cds-pad-md); cursor: zoom-in; }
+.st-big .st-pbox { cursor: zoom-out; }
+.st-ptitle { font-family: var(--font-anthropic-sans); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-body); text-align: center; }
+.st-pbox .st-legend { justify-content: center; }
+.st-pfig figcaption { font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
+.st-pfig > p { font-size: var(--cds-font-size-body); }
+.st-big .st-chart { min-height: 420px; }
+.st-pfoot { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.st-pfoot a { color: inherit; }
+
+.st-by { font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-xs); }
+.st-by a, .st-cta a, .st-agent a { color: var(--color-fg); }
+.st-agent { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--color-border-line); background: var(--color-panel); border-radius: var(--cds-radius); padding: var(--cds-pad-md); margin-bottom: var(--cds-gap-lg); }
+.st-agent b { font-size: var(--cds-font-size-body); }
+.st-agent span { color: var(--color-fg-muted); }
+.st-agent a { margin-top: var(--cds-gap-xs); font-weight: var(--cds-font-weight-medium); }
+.st-cta { font-size: var(--cds-font-size-body); }
+.st-twrap { overflow-x: auto; margin: 0 0 var(--cds-gap-md); }
+.st-table { border-collapse: collapse; width: 100%; font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.st-table th { text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: bottom; }
+.st-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.st-table th:first-child, .st-table td:first-child { text-align: left; }
+.st-hsel { display: flex; gap: var(--cds-gap-xs); align-items: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; }
+.st-post .st-hfig { max-width: 640px; margin: 0 0 var(--cds-gap-md); font-family: var(--font-anthropic-sans); }
+
+.st-h4 { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
+.st-snap th[scope="row"] { text-align: left; font-weight: 400; color: var(--color-fg); white-space: normal; min-width: 12em; }
+.st-snap td.st-mean { text-align: left; white-space: normal; color: var(--color-fg-muted); min-width: 16em; }
+.st-snap td.st-asof { color: var(--color-fg-muted); }
+.st-snap thead th:last-child { text-align: left; }
+.st-gb { display: flex; flex-wrap: wrap; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); margin-bottom: var(--cds-gap-lg); }
+.st-gb > div { flex: 1 1 240px; }
+.st-gb h5 { font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-xs); }
+.st-gb ul { margin: 0; padding-left: 1.2em; line-height: 1.5; }
+.st-final { font-style: italic; color: var(--color-fg-muted); }
+.st-side h5 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-sm) 0 4px; }
+.st-side ul.st-rl { margin-bottom: var(--cds-gap-sm); }
+.st-rl li { display: flex; flex-direction: column; }
+.st-rl span { color: var(--color-fg-muted); }
+</style>
+<script src="assets/d3.min.js"></script>
+<script src="assets/shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="st">
+<header class="st-head" id="top">
+  <h1>Sure Thing</h1>
+  <p class="st-by">By <a href="#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty</p>
+  <p class="st-sub">Housing and economic data from FRED, refreshed weekly. Chart selection inspired by Bill McBride's <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a>; this is an independent page and not affiliated with him.</p>
+  <p class="st-take" id="takeaway">Chicago home prices are <b data-draw="v" data-source="latest" data-where="metric=cs_chi_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier, against <b data-draw="v" data-source="latest" data-where="metric=cs_nat_yoy" data-field="value" data-fmt="pctS">—</b> nationally (Case-Shiller, <span data-draw="asof" data-source="latest" data-where="metric=cs_chi_yoy" data-field="date" data-period="month">—</span>). The 30-year mortgage rate is <b data-draw="v" data-source="latest" data-where="metric=mtg30" data-field="value" data-fmt="pct2">—</b>, <b data-draw="v" data-source="latest" data-where="metric=mtg30_yr" data-field="change" data-fmt="ppS">—</b> from a year ago. Unemployment is <b data-draw="v" data-source="latest" data-where="metric=unrate" data-field="value" data-fmt="pct1">—</b> and CPI inflation <b data-draw="v" data-source="latest" data-where="metric=cpi_yoy" data-field="value" data-fmt="pct1">—</b>.</p>
+  <div class="st-tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tab-posts" aria-controls="posts" aria-selected="true">Posts</button>
+    <button type="button" role="tab" id="tab-dashboard" aria-controls="dashboard" aria-selected="false">Dashboard</button>
+  </div>
+</header>
+
+<section class="st-view" id="posts" role="tabpanel" aria-labelledby="tab-posts">
+<div class="st-blog">
+<div class="st-main">
+  <article class="st-post" id="p-week" data-key="vix">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=vix" data-field="date" data-period="week">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-week">Weighing the Week: Indicator Snapshot</a></h3>
+    <p>A weekly check on financial stress, the yield curve and recession risk, in the spirit of Jeff Miller's old "Weighing the Week Ahead" posts. The St. Louis Fed's financial stress index was <b data-draw="v" data-source="readings" data-where="metric=stlfsi" data-field="value" data-fmt="n2">—</b>, the VIX closed the week at <b data-draw="v" data-source="readings" data-where="metric=vix" data-field="value" data-fmt="n1">—</b>, and the 10-year minus 2-year yield curve stood at <b data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="value" data-fmt="pp">—</b>. The Sahm rule indicator was <b data-draw="v" data-source="readings" data-where="metric=sahm" data-field="value" data-fmt="pp">—</b>; a reading of 0.50 or more has marked the start of past recessions.</p>
+    <h4 class="st-h4">The indicator snapshot</h4>
+    <div class="st-twrap" id="t-snap" data-embeddable>
+      <table class="st-table st-snap">
+        <thead><tr><th scope="col">Indicator</th><th scope="col">Latest</th><th scope="col">Prior</th><th scope="col">Year ago</th><th scope="col">As of</th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">St. Louis Fed Financial Stress Index</th><td><span data-draw="v" data-source="readings" data-where="metric=stlfsi" data-field="value" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=stlfsi" data-field="prior" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=stlfsi" data-field="yr_value" data-fmt="n2">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=stlfsi" data-field="date" data-period="week">—</span></td><td class="st-mean">Zero is normal; above zero means more stress than usual.</td></tr>
+        <tr><th scope="row">Chicago Fed National Financial Conditions Index</th><td><span data-draw="v" data-source="readings" data-where="metric=nfci" data-field="value" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=nfci" data-field="prior" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=nfci" data-field="yr_value" data-fmt="n2">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=nfci" data-field="date" data-period="week">—</span></td><td class="st-mean">Below zero means looser than average financial conditions.</td></tr>
+        <tr><th scope="row">VIX (expected stock volatility)</th><td><span data-draw="v" data-source="readings" data-where="metric=vix" data-field="value" data-fmt="n1">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=vix" data-field="prior" data-fmt="n1">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=vix" data-field="yr_value" data-fmt="n1">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=vix" data-field="date" data-period="week">—</span></td><td class="st-mean">Readings above about 25 signal elevated fear.</td></tr>
+        <tr><th scope="row">High-yield bond spread</th><td><span data-draw="v" data-source="readings" data-where="metric=hy_spread" data-field="value" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=hy_spread" data-field="prior" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=hy_spread" data-field="yr_value" data-fmt="pp">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=hy_spread" data-field="date" data-period="week">—</span></td><td class="st-mean">Extra yield on junk bonds over Treasuries; it widens when credit risk rises.</td></tr>
+        <tr><th scope="row">Yield curve: 10-year minus 2-year</th><td><span data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="value" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="prior" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="yr_value" data-fmt="pp">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=t10y2y" data-field="date" data-period="week">—</span></td><td class="st-mean">Below zero (inverted) has come before most recessions.</td></tr>
+        <tr><th scope="row">Yield curve: 10-year minus 3-month</th><td><span data-draw="v" data-source="readings" data-where="metric=t10y3m" data-field="value" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=t10y3m" data-field="prior" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=t10y3m" data-field="yr_value" data-fmt="pp">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=t10y3m" data-field="date" data-period="week">—</span></td><td class="st-mean">The Fed's preferred version of the recession signal.</td></tr>
+        <tr><th scope="row">10-year breakeven inflation</th><td><span data-draw="v" data-source="readings" data-where="metric=breakeven10" data-field="value" data-fmt="pct2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=breakeven10" data-field="prior" data-fmt="pct2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=breakeven10" data-field="yr_value" data-fmt="pct2">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=breakeven10" data-field="date" data-period="week">—</span></td><td class="st-mean">The bond market's expected inflation rate over 10 years.</td></tr>
+        <tr><th scope="row">NY Fed Weekly Economic Index</th><td><span data-draw="v" data-source="readings" data-where="metric=wei" data-field="value" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=wei" data-field="prior" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=wei" data-field="yr_value" data-fmt="n2">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=wei" data-field="date" data-period="week">—</span></td><td class="st-mean">Scaled to 4-quarter GDP growth; around 2 to 3 is a normal pace.</td></tr>
+        <tr><th scope="row">Sahm rule recession indicator</th><td><span data-draw="v" data-source="readings" data-where="metric=sahm" data-field="value" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=sahm" data-field="prior" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=sahm" data-field="yr_value" data-fmt="pp">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=sahm" data-field="date" data-period="month">—</span></td><td class="st-mean">A reading of 0.50 or more has marked the start of every recession since 1970.</td></tr>
+        <tr><th scope="row">Recession probability (Chauvet-Piger)</th><td><span data-draw="v" data-source="readings" data-where="metric=rec_prob" data-field="value" data-fmt="pct1">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=rec_prob" data-field="prior" data-fmt="pct1">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=rec_prob" data-field="yr_value" data-fmt="pct1">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=rec_prob" data-field="date" data-period="month">—</span></td><td class="st-mean">Model probability that the economy is in recession now.</td></tr>
+        <tr><th scope="row">Chicago Fed National Activity Index</th><td><span data-draw="v" data-source="readings" data-where="metric=cfnai" data-field="value" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=cfnai" data-field="prior" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=cfnai" data-field="yr_value" data-fmt="n2">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=cfnai" data-field="date" data-period="month">—</span></td><td class="st-mean">Zero is trend growth; below −0.70 often signals recession.</td></tr>
+        <tr><th scope="row">University of Michigan consumer sentiment</th><td><span data-draw="v" data-source="readings" data-where="metric=sentiment" data-field="value" data-fmt="n1">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=sentiment" data-field="prior" data-fmt="n1">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=sentiment" data-field="yr_value" data-fmt="n1">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=sentiment" data-field="date" data-period="month">—</span></td><td class="st-mean">Index, 1966 = 100.</td></tr>
+        <tr><th scope="row">S&amp;P 500</th><td><span data-draw="v" data-source="readings" data-where="metric=sp500" data-field="value" data-fmt="int">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=sp500" data-field="prior" data-fmt="int">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=sp500" data-field="yr_value" data-fmt="int">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=sp500" data-field="date" data-period="week">—</span></td><td class="st-mean">Index level at the end of the week.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4 class="st-h4">The good and the bad</h4>
+    <p class="st-note">Every snapshot indicator that moved since its prior reading, sorted by whether the move was good or bad for the economy.</p>
+    <div class="st-gb">
+      <div><h5>The good</h5><ul data-draw="goodbad" data-kind="good" data-source="readings"></ul></div>
+      <div><h5>The bad</h5><ul data-draw="goodbad" data-kind="bad" data-source="readings"></ul></div>
+    </div>
+    <figure class="st-pfig" id="g-stress" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Financial Stress and Financial Conditions larger">
+        <div class="st-ptitle">Financial Stress and Financial Conditions</div>
+        <div class="st-legend"><span><i data-i="0"></i>St. Louis Fed stress index</span><span><i data-i="1"></i>Chicago Fed NFCI</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_weekly" data-cols="stlfsi,nfci" data-fmt="n" data-period="week" data-years="20" data-zero="1" role="img" aria-label="Line chart of the St. Louis Fed Financial Stress Index and the Chicago Fed NFCI"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Both indexes are zero at normal conditions. The spikes are 2008 and March 2020.</p>
+    </figure>
+    <figure class="st-pfig" id="g-curve" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show The Yield Curve larger">
+        <div class="st-ptitle">The Yield Curve</div>
+        <div class="st-legend"><span><i data-i="0"></i>10-year minus 2-year</span><span><i data-i="1"></i>10-year minus 3-month</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_weekly" data-cols="t10y2y,t10y3m" data-fmt="pp" data-period="week" data-years="20" data-zero="1" role="img" aria-label="Line chart of the 10-year minus 2-year and 10-year minus 3-month Treasury spreads"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Below zero, the curve is inverted.</p>
+    </figure>
+    <figure class="st-pfig" id="g-recess" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Recession Indicators larger">
+        <div class="st-ptitle">Recession Indicators</div>
+        <div class="st-legend"><span><i data-i="0"></i>Sahm rule (points)</span><span><i data-i="1"></i>Recession probability (%)</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_monthly" data-cols="sahm,rec_prob" data-fmt="n" data-period="month" data-years="40" data-zero="1" role="img" aria-label="Line chart of the Sahm rule indicator and the Chauvet-Piger recession probability"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>The two use different units: the Sahm rule is in percentage points, and the probability runs 0 to 100.</p>
+    </figure>
+    <figure class="st-pfig" id="g-vix" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show VIX and High-Yield Spread larger">
+        <div class="st-ptitle">VIX and High-Yield Spread</div>
+        <div class="st-legend"><span><i data-i="0"></i>VIX</span><span><i data-i="1"></i>High-yield spread (points)</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_weekly" data-cols="vix,hy_spread" data-fmt="n" data-period="week" data-years="10" data-zero="1" role="img" aria-label="Line chart of the VIX and the high-yield bond spread"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>FRED carries only about three years of the high-yield spread.</p>
+    </figure>
+    <p class="st-pfoot">Source: Federal Reserve Banks of St. Louis, Chicago and New York, Treasury, Cboe, ICE BofA, University of Michigan and S&amp;P, via FRED · <a href="#p-week">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-hoods" data-key="chi_active">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=chi_active" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-hoods">Chicago Neighborhoods: Listings and Prices in <span data-draw="hasof" data-source="hoods_latest" data-row="0" data-field="date" data-period="mname">—</span></a></h3>
+    <p>Realtor.com publishes listing data by ZIP code. These are the ZIP codes that best cover the North and Northwest Side neighborhoods where Mike Carey works. The edges don't match neighborhood lines exactly, and small areas can swing a lot from month to month.</p>
+    <p>Across the Chicago metro, active listings were <b data-draw="v" data-source="readings" data-where="metric=chi_active_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier and the median list price was <b data-draw="v" data-source="readings" data-where="metric=chi_list_price" data-field="value" data-fmt="usd">—</b>.</p>
+    <div class="st-twrap" id="t-hoods-post" data-embeddable>
+      <table class="st-table" data-source="hoods_latest" data-row-key="hood">
+        <thead><tr>
+          <th data-field="hood" scope="col">Neighborhood</th><th data-field="zip" scope="col">ZIP</th>
+          <th data-field="list_price" scope="col">Median list price</th><th data-field="list_price_yoy" scope="col">1-yr change</th>
+          <th data-field="ppsf" scope="col">Price per sq ft</th><th data-field="active" scope="col">Active listings</th>
+          <th data-field="active_yoy" scope="col">1-yr change</th><th data-field="dom" scope="col">Median days on market</th>
+          <th data-field="reduced_share" scope="col">Share with price cut</th><th data-field="pending_ratio" scope="col">Pending ratio</th>
+        </tr></thead>
+        <tbody data-draw="hoodtable" data-source="hoods_latest"></tbody>
+      </table>
+    </div>
+    <figure class="st-card st-hfig" id="g-hood-lp" data-embeddable><h3>Median List Price by Neighborhood</h3><p class="st-sub">Realtor.com, by ZIP code, monthly</p>
+      <label class="st-hsel" for="g-hood-lp-sel">Neighborhood
+        <select class="dash-select" id="g-hood-lp-sel">
+          <option value="Old Town &amp; Near North">Old Town &amp; Near North</option>
+          <option value="Bucktown">Bucktown</option>
+          <option value="Humboldt Park">Humboldt Park</option>
+          <option value="Avondale">Avondale</option>
+          <option value="Irving Park">Irving Park</option>
+          <option value="Uptown">Uptown</option>
+          <option value="Edgewater">Edgewater</option>
+          <option value="Rogers Park">Rogers Park</option>
+          <option value="Lincoln Square">Lincoln Square</option>
+          <option value="Budlong Woods &amp; Peterson Park">Budlong Woods &amp; Peterson Park</option>
+        </select>
+      </label>
+      <div class="st-legend"><span><i data-i="0"></i>Selected neighborhood</span><span><i data-i="1"></i>Chicago metro</span></div>
+      <div class="st-chart dash-skeleton" data-draw="hoodline" data-source="hoods inventory" data-col="list_price" data-fmt="usd" data-metro="chi_list_price" data-period="month" role="img" aria-label="Line chart of median list price for the selected neighborhood and the Chicago metro"></div></figure>
+    <p class="st-cta">Buying or selling in one of these neighborhoods? <a href="#contact">Mike Carey</a> is a broker with Fulton Grace Realty and the DG Advisors Group, and has recent deals in each of them.</p>
+    <p class="st-pfoot">Source: Realtor.com Residential Data, by ZIP code · <a href="#p-hoods">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-mtg" data-key="mtg30">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=mtg30" data-field="date" data-period="week">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-mtg">Freddie Mac: 30-Year Mortgage Rate <span data-draw="dir" data-source="readings" data-where="metric=mtg30" data-field="change" data-words="Up,Down,Unchanged">—</span> to <span data-draw="v" data-source="readings" data-where="metric=mtg30" data-field="value" data-fmt="pct2">—</span></a></h3>
+    <p>Freddie Mac's weekly survey put the 30-year fixed rate at <b data-draw="v" data-source="readings" data-where="metric=mtg30" data-field="value" data-fmt="pct2">—</b>, <b data-draw="v" data-source="readings" data-where="metric=mtg30" data-field="change" data-fmt="ppS">—</b> from the prior week and <b data-draw="v" data-source="readings" data-where="metric=mtg30" data-field="yr_change" data-fmt="ppS">—</b> from a year ago. The 15-year fixed rate was <b data-draw="v" data-source="readings" data-where="metric=mtg15" data-field="value" data-fmt="pct2">—</b>.</p>
+    <p>The 10-year Treasury yield that week was <b data-draw="v" data-source="readings" data-where="metric=t10" data-field="value" data-fmt="pct2">—</b>, so the spread between the 30-year mortgage rate and the 10-year was <b data-draw="v" data-source="readings" data-where="metric=spread" data-field="value" data-fmt="pp">—</b>.</p>
+    <figure class="st-pfig" id="g-mtg" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Mortgage Rates and the 10-Year Treasury larger">
+        <div class="st-ptitle">Mortgage Rates and the 10-Year Treasury</div>
+        <div class="st-legend"><span><i data-i="0"></i>30-year fixed</span><span><i data-i="1"></i>15-year fixed</span><span><i data-i="2"></i>10-year Treasury</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="rates" data-cols="mtg30,mtg15,t10" data-fmt="pct" data-period="week" data-years="20" role="img" aria-label="Line chart of 30-year and 15-year mortgage rates and the 10-year Treasury yield"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>This graph shows the Freddie Mac 30-year and 15-year fixed rates, with the 10-year Treasury yield, over the last 20 years.</p>
+    </figure>
+    <figure class="st-pfig" id="g-spread" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show 30-Year Mortgage Spread over the 10-Year larger">
+        <div class="st-ptitle">30-Year Mortgage Spread over the 10-Year</div>
+        <div class="st-legend"><span><i data-i="0"></i>Spread, percentage points</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="rates" data-cols="spread" data-fmt="pp" data-period="week" data-years="20" role="img" aria-label="Line chart of the spread between the 30-year mortgage rate and the 10-year Treasury yield"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>The spread usually runs near 1.5 to 2 percentage points; it widens when lenders and investors see more risk.</p>
+    </figure>
+    <p class="st-pfoot">Source: Freddie Mac Primary Mortgage Market Survey and the Federal Reserve, via FRED · <a href="#p-mtg">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-ehs" data-key="existing_sales">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=existing_sales" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-ehs">Existing-Home Sales <span data-draw="dir" data-source="readings" data-where="metric=existing_sales" data-field="change" data-words="Increased,Decreased,Unchanged">—</span> to <span data-draw="v" data-source="readings" data-where="metric=existing_sales" data-field="value" data-fmt="mil2">—</span> SAAR in <span data-draw="asof" data-source="readings" data-where="metric=existing_sales" data-field="date" data-period="mname">—</span></a></h3>
+    <p>Existing home sales were at a seasonally adjusted annual rate of <b data-draw="v" data-source="readings" data-where="metric=existing_sales" data-field="value" data-fmt="mil2">—</b> in <span data-draw="asof" data-source="readings" data-where="metric=existing_sales" data-field="date" data-period="mname">—</span>, <span data-draw="dir" data-source="readings" data-where="metric=existing_sales" data-field="change" data-words="up,down,unchanged">—</span> <b data-draw="v" data-source="readings" data-where="metric=existing_sales" data-field="pct" data-fmt="pctA">—</b> from the prior month's <b data-draw="v" data-source="readings" data-where="metric=existing_sales" data-field="prior" data-fmt="mil2">—</b>.</p>
+    <figure class="st-pfig" id="g-ehs" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Existing Home Sales, Seasonally Adjusted Annual Rate larger">
+        <div class="st-ptitle">Existing Home Sales, Seasonally Adjusted Annual Rate</div>
+        <div class="st-legend"><span><i data-i="0"></i>Existing home sales</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="sales" data-cols="existing_sales" data-fmt="m" data-period="month" data-all="1" role="img" aria-label="Line chart of existing home sales over the last 12 months"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>NAR lets FRED publish only the last 12 months of existing home sales, so this graph can't show the long history.</p>
+    </figure>
+    <p class="st-pfoot">Source: National Association of Realtors, via FRED · <a href="#p-ehs">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-jobs" data-key="payroll_chg">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=payroll_chg" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-jobs"><span data-draw="asof" data-source="readings" data-where="metric=payroll_chg" data-field="date" data-period="mname">—</span> Employment Report: <span data-draw="v" data-source="readings" data-where="metric=payroll_chg" data-field="value" data-fmt="kSigned">—</span> Jobs, <span data-draw="v" data-source="readings" data-where="metric=unrate" data-field="value" data-fmt="pct1">—</span> Unemployment Rate</a></h3>
+    <p>Payroll employment changed by <b data-draw="v" data-source="readings" data-where="metric=payroll_chg" data-field="value" data-fmt="kS">—</b> in <span data-draw="asof" data-source="readings" data-where="metric=payroll_chg" data-field="date" data-period="mname">—</span>, after <b data-draw="v" data-source="readings" data-where="metric=payroll_chg" data-field="prior" data-fmt="kS">—</b> the month before. The unemployment rate was <b data-draw="v" data-source="readings" data-where="metric=unrate" data-field="value" data-fmt="pct1">—</b>, <b data-draw="v" data-source="readings" data-where="metric=unrate" data-field="change" data-fmt="ppS1">—</b> from the prior month.</p>
+    <p>The participation rate was <b data-draw="v" data-source="readings" data-where="metric=lfpr" data-field="value" data-fmt="pct1">—</b>, and the employment-population ratio for ages 25 to 54 was <b data-draw="v" data-source="readings" data-where="metric=prime_epop" data-field="value" data-fmt="pct1">—</b>. Construction employment was <b data-draw="v" data-source="readings" data-where="metric=constr_emp" data-field="value" data-fmt="k">—</b>, <b data-draw="v" data-source="readings" data-where="metric=constr_emp" data-field="yr_change" data-fmt="kS">—</b> from a year earlier.</p>
+    <figure class="st-pfig" id="g-pay" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Monthly Change in Payroll Jobs larger">
+        <div class="st-ptitle">Monthly Change in Payroll Jobs</div>
+        <div class="st-legend"><span><i data-i="0"></i>Jobs added</span><span><i class="st-neg"></i>Jobs lost</span></div>
+        <div class="st-chart dash-skeleton" data-draw="bar" data-source="labor" data-cols="payroll_chg" data-fmt="k" data-period="month" data-years="5" role="img" aria-label="Bar chart of the monthly change in payroll employment"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>This graph shows the monthly change in payroll jobs, in thousands, over the last 5 years. Months with job losses are in red.</p>
+    </figure>
+    <figure class="st-pfig" id="g-un" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Unemployment Rate larger">
+        <div class="st-ptitle">Unemployment Rate</div>
+        <div class="st-legend"><span><i data-i="0"></i>Unemployment rate</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="labor" data-cols="unrate" data-fmt="pct" data-period="month" data-years="40" data-zero="1" role="img" aria-label="Line chart of the US unemployment rate"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>The unemployment rate, seasonally adjusted, over the last 40 years.</p>
+    </figure>
+    <figure class="st-pfig" id="g-part" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Participation Rate and Prime-Age Employment larger">
+        <div class="st-ptitle">Participation Rate and Prime-Age Employment</div>
+        <div class="st-legend"><span><i data-i="0"></i>Participation rate</span><span><i data-i="1"></i>Employment-population ratio, 25 to 54</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="labor" data-cols="lfpr,prime_epop" data-fmt="pct" data-period="month" data-years="40" role="img" aria-label="Line chart of the participation rate and prime-age employment-population ratio"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>The participation rate falls as the population ages; the prime-age ratio avoids that effect.</p>
+    </figure>
+    <p class="st-pfoot">Source: Bureau of Labor Statistics, via FRED · <a href="#p-jobs">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-cpi" data-key="cpi_yoy">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=cpi_yoy" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-cpi">CPI: Headline Inflation <span data-draw="v" data-source="readings" data-where="metric=cpi_yoy" data-field="value" data-fmt="pct1">—</span> Year-over-Year in <span data-draw="asof" data-source="readings" data-where="metric=cpi_yoy" data-field="date" data-period="mname">—</span></a></h3>
+    <p>The consumer price index was up <b data-draw="v" data-source="readings" data-where="metric=cpi_yoy" data-field="value" data-fmt="pct1">—</b> from a year earlier in <span data-draw="asof" data-source="readings" data-where="metric=cpi_yoy" data-field="date" data-period="mname">—</span>, compared with <b data-draw="v" data-source="readings" data-where="metric=cpi_yoy" data-field="prior" data-fmt="pct1">—</b> the month before. Core CPI, which excludes food and energy, was up <b data-draw="v" data-source="readings" data-where="metric=core_cpi_yoy" data-field="value" data-fmt="pct1">—</b>.</p>
+    <p>Shelter prices were up <b data-draw="v" data-source="readings" data-where="metric=shelter_yoy" data-field="value" data-fmt="pct1">—</b> year-over-year, with rent of primary residence up <b data-draw="v" data-source="readings" data-where="metric=rent_yoy" data-field="value" data-fmt="pct1">—</b> and owners' equivalent rent up <b data-draw="v" data-source="readings" data-where="metric=oer_yoy" data-field="value" data-fmt="pct1">—</b>. Core PCE, the Fed's preferred measure, was up <b data-draw="v" data-source="readings" data-where="metric=core_pce_yoy" data-field="value" data-fmt="pct1">—</b> as of <span data-draw="asof" data-source="readings" data-where="metric=core_pce_yoy" data-field="date" data-period="mname">—</span>, and the effective fed funds rate averaged <b data-draw="v" data-source="readings" data-where="metric=fed_funds" data-field="value" data-fmt="pct2">—</b> in <span data-draw="asof" data-source="readings" data-where="metric=fed_funds" data-field="date" data-period="month">—</span>. The Fed's target range is now <b data-draw="fv" data-source="fed_target" data-row="0" data-field="lower" data-fmt="pct2">—</b> to <b data-draw="fv" data-source="fed_target" data-row="0" data-field="upper" data-fmt="pct2">—</b>, in effect since <span data-draw="fdate" data-source="fed_target" data-row="0" data-field="date">—</span>.</p>
+    <figure class="st-pfig" id="g-cpi" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Consumer Prices, Year-over-Year Change larger">
+        <div class="st-ptitle">Consumer Prices, Year-over-Year Change</div>
+        <div class="st-legend"><span><i data-i="0"></i>CPI</span><span><i data-i="1"></i>Core CPI</span><span><i data-i="2"></i>PCE</span><span><i data-i="3"></i>Core PCE</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="inflation" data-cols="cpi_yoy,core_cpi_yoy,pce_yoy,core_pce_yoy" data-fmt="pct" data-period="month" data-years="20" data-zero="1" role="img" aria-label="Line chart of CPI, core CPI, PCE and core PCE inflation"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Headline and core inflation over the last 20 years, measured by the CPI and the PCE price index.</p>
+    </figure>
+    <figure class="st-pfig" id="g-shelter" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Shelter and Rent, Year-over-Year Change larger">
+        <div class="st-ptitle">Shelter and Rent, Year-over-Year Change</div>
+        <div class="st-legend"><span><i data-i="0"></i>Shelter</span><span><i data-i="1"></i>Rent of primary residence</span><span><i data-i="2"></i>Owners' equivalent rent</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="inflation" data-cols="shelter_yoy,rent_yoy,oer_yoy" data-fmt="pct" data-period="month" data-years="20" data-zero="1" role="img" aria-label="Line chart of shelter, rent and owners' equivalent rent inflation"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Shelter is the largest part of the CPI, and it moves slowly because leases reset only once a year.</p>
+    </figure>
+    <p class="st-pfoot">Source: Bureau of Labor Statistics, Bureau of Economic Analysis and the Federal Reserve, via FRED · <a href="#p-cpi">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-inv" data-key="us_active_yoy">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=us_active_yoy" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-inv">Realtor.com: Active Listings <span data-draw="dir" data-source="readings" data-where="metric=us_active_yoy" data-field="value" data-words="Up,Down,Unchanged">—</span> <span data-draw="v" data-source="readings" data-where="metric=us_active_yoy" data-field="value" data-fmt="pctA">—</span> Year-over-Year in <span data-draw="asof" data-source="readings" data-where="metric=us_active_yoy" data-field="date" data-period="mname">—</span></a></h3>
+    <p>Realtor.com counted <b data-draw="v" data-source="readings" data-where="metric=us_active" data-field="value" data-fmt="int">—</b> active listings nationwide in <span data-draw="asof" data-source="readings" data-where="metric=us_active_yoy" data-field="date" data-period="mname">—</span>, <b data-draw="v" data-source="readings" data-where="metric=us_active_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier. The national median list price was <b data-draw="v" data-source="readings" data-where="metric=us_list_price" data-field="value" data-fmt="usd">—</b>, and the median home spent <b data-draw="v" data-source="readings" data-where="metric=us_dom" data-field="value" data-fmt="days">—</b> on the market.</p>
+    <p><b>Chicago:</b> active listings in the metro area were <b data-draw="v" data-source="readings" data-where="metric=chi_active" data-field="value" data-fmt="int">—</b>, <b data-draw="v" data-source="readings" data-where="metric=chi_active_yoy" data-field="value" data-fmt="pctS">—</b> year-over-year. The median list price was <b data-draw="v" data-source="readings" data-where="metric=chi_list_price" data-field="value" data-fmt="usd">—</b> (<b data-draw="v" data-source="readings" data-where="metric=chi_list_price" data-field="yr_pct" data-fmt="pctS">—</b> from a year ago), and median days on market was <b data-draw="v" data-source="readings" data-where="metric=chi_dom" data-field="value" data-fmt="days">—</b>.</p>
+    <figure class="st-pfig" id="g-inv" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Active Listings, Year-over-Year Change larger">
+        <div class="st-ptitle">Active Listings, Year-over-Year Change</div>
+        <div class="st-legend"><span><i data-i="0"></i>Chicago</span><span><i data-i="1"></i>US</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="inventory" data-cols="chi_active_yoy,us_active_yoy" data-fmt="pct" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart of year-over-year change in active listings, Chicago and US"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Realtor.com's data starts in mid-2016. Above zero means more homes for sale than a year earlier.</p>
+    </figure>
+    <figure class="st-pfig" id="g-lp" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Median List Price larger">
+        <div class="st-ptitle">Median List Price</div>
+        <div class="st-legend"><span><i data-i="0"></i>Chicago</span><span><i data-i="1"></i>US</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="inventory" data-cols="chi_list_price,us_list_price" data-fmt="usd" data-period="month" data-years="0" role="img" aria-label="Line chart of median list price, Chicago and US"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+    </figure>
+    <figure class="st-pfig" id="g-dom" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Median Days on Market larger">
+        <div class="st-ptitle">Median Days on Market</div>
+        <div class="st-legend"><span><i data-i="0"></i>Chicago</span><span><i data-i="1"></i>US</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="inventory" data-cols="chi_dom,us_dom" data-fmt="days" data-period="month" data-years="0" role="img" aria-label="Line chart of median days on market, Chicago and US"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Days on market is not seasonally adjusted, so it rises every winter.</p>
+    </figure>
+    <p class="st-pfoot">Source: Realtor.com, via FRED · <a href="#p-inv">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-starts" data-key="starts">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=starts" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-starts">Housing Starts <span data-draw="dir" data-source="readings" data-where="metric=starts" data-field="change" data-words="Increased,Decreased,Unchanged">—</span> to <span data-draw="v" data-source="readings" data-where="metric=starts" data-field="value" data-fmt="mil3">—</span> Annual Rate in <span data-draw="asof" data-source="readings" data-where="metric=starts" data-field="date" data-period="mname">—</span></a></h3>
+    <p>Housing starts were at a seasonally adjusted annual rate of <b data-draw="v" data-source="readings" data-where="metric=starts" data-field="value" data-fmt="thous">—</b> in <span data-draw="asof" data-source="readings" data-where="metric=starts" data-field="date" data-period="mname">—</span>, <b data-draw="v" data-source="readings" data-where="metric=starts" data-field="pct" data-fmt="pctS">—</b> from the prior month and <b data-draw="v" data-source="readings" data-where="metric=starts" data-field="yr_pct" data-fmt="pctS">—</b> from a year earlier. Single-family starts were <b data-draw="v" data-source="readings" data-where="metric=starts_1f" data-field="value" data-fmt="thous">—</b>, and starts of buildings with 5 or more units were <b data-draw="v" data-source="readings" data-where="metric=starts_5p" data-field="value" data-fmt="thous">—</b>.</p>
+    <p>Building permits were at a rate of <b data-draw="v" data-source="readings" data-where="metric=permits" data-field="value" data-fmt="thous">—</b>, and completions were <b data-draw="v" data-source="readings" data-where="metric=completions" data-field="value" data-fmt="thous">—</b>. There were <b data-draw="v" data-source="readings" data-where="metric=under_constr" data-field="value" data-fmt="thous">—</b> housing units under construction.</p>
+    <figure class="st-pfig" id="g-starts" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Total Housing Starts and Single-Family Housing Starts larger">
+        <div class="st-ptitle">Total Housing Starts and Single-Family Housing Starts</div>
+        <div class="st-legend"><span><i data-i="0"></i>Total</span><span><i data-i="1"></i>Single-family</span><span><i data-i="2"></i>5+ units</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="construction" data-cols="starts,starts_1f,starts_5p" data-fmt="k" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart of housing starts: total, single-family and 5+ units"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>This graph shows total, single-family and 5+ unit starts since 1960, in thousands at a seasonally adjusted annual rate.</p>
+    </figure>
+    <figure class="st-pfig" id="g-uc" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Housing Units Under Construction larger">
+        <div class="st-ptitle">Housing Units Under Construction</div>
+        <div class="st-legend"><span><i data-i="0"></i>Under construction</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="construction" data-cols="under_constr" data-fmt="k" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart of housing units under construction"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+    </figure>
+    <p class="st-pfoot">Source: Census Bureau and HUD, via FRED · <a href="#p-starts">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-nhs" data-key="new_sales">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=new_sales" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-nhs">New Home Sales <span data-draw="dir" data-source="readings" data-where="metric=new_sales" data-field="change" data-words="Increased,Decreased,Unchanged">—</span> to <span data-draw="v" data-source="readings" data-where="metric=new_sales" data-field="value" data-fmt="thous">—</span> Annual Rate in <span data-draw="asof" data-source="readings" data-where="metric=new_sales" data-field="date" data-period="mname">—</span></a></h3>
+    <p>Sales of new single-family homes were at a seasonally adjusted annual rate of <b data-draw="v" data-source="readings" data-where="metric=new_sales" data-field="value" data-fmt="thous">—</b> in <span data-draw="asof" data-source="readings" data-where="metric=new_sales" data-field="date" data-period="mname">—</span>, <b data-draw="v" data-source="readings" data-where="metric=new_sales" data-field="pct" data-fmt="pctS">—</b> from the prior month's <b data-draw="v" data-source="readings" data-where="metric=new_sales" data-field="prior" data-fmt="thous">—</b> and <b data-draw="v" data-source="readings" data-where="metric=new_sales" data-field="yr_pct" data-fmt="pctS">—</b> from a year earlier.</p>
+    <p>There were <b data-draw="v" data-source="readings" data-where="metric=new_for_sale" data-field="value" data-fmt="thous">—</b> new homes for sale, or <b data-draw="v" data-source="readings" data-where="metric=months_supply" data-field="value" data-fmt="n1">—</b> months of supply at the current sales pace. The median sales price was <b data-draw="v" data-source="readings" data-where="metric=new_median_price" data-field="value" data-fmt="usd">—</b>.</p>
+    <figure class="st-pfig" id="g-nhs" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show New Home Sales larger">
+        <div class="st-ptitle">New Home Sales</div>
+        <div class="st-legend"><span><i data-i="0"></i>New single-family sales</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="sales" data-cols="new_sales" data-fmt="k" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart of new home sales"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>New home sales since 1963, in thousands at a seasonally adjusted annual rate.</p>
+    </figure>
+    <figure class="st-pfig" id="g-supply" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Months of Supply, New Homes larger">
+        <div class="st-ptitle">Months of Supply, New Homes</div>
+        <div class="st-legend"><span><i data-i="0"></i>Months of supply</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="sales" data-cols="months_supply" data-fmt="n" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart of months of supply of new homes"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+    </figure>
+    <p class="st-pfoot">Source: Census Bureau and HUD, via FRED · <a href="#p-nhs">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-cs" data-key="cs_nat_yoy">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=cs_nat_yoy" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-cs">Case-Shiller: National House Prices <span data-draw="dir" data-source="readings" data-where="metric=cs_nat_yoy" data-field="value" data-words="Up,Down,Unchanged">—</span> <span data-draw="v" data-source="readings" data-where="metric=cs_nat_yoy" data-field="value" data-fmt="pctA">—</span> Year-over-Year in <span data-draw="asof" data-source="readings" data-where="metric=cs_nat_yoy" data-field="date" data-period="mname">—</span></a></h3>
+    <p>The S&amp;P Cotality Case-Shiller national index was up <b data-draw="v" data-source="readings" data-where="metric=cs_nat_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier in <span data-draw="asof" data-source="readings" data-where="metric=cs_nat_yoy" data-field="date" data-period="mname">—</span>, after <b data-draw="v" data-source="readings" data-where="metric=cs_nat_yoy" data-field="prior" data-fmt="pctS">—</b> the month before. The 20-city composite was <b data-draw="v" data-source="readings" data-where="metric=cs_20_yoy" data-field="value" data-fmt="pctS">—</b> year-over-year, and the FHFA purchase-only index was <b data-draw="v" data-source="readings" data-where="metric=fhfa_yoy" data-field="value" data-fmt="pctS">—</b>.</p>
+    <p><b>Chicago:</b> prices were <b data-draw="v" data-source="readings" data-where="metric=cs_chi_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier, compared with <b data-draw="v" data-source="readings" data-where="metric=cs_chi_yoy" data-field="prior" data-fmt="pctS">—</b> the month before.</p>
+    <figure class="st-pfig" id="g-cs" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Case-Shiller House Prices, Year-over-Year Change larger">
+        <div class="st-ptitle">Case-Shiller House Prices, Year-over-Year Change</div>
+        <div class="st-legend"><span><i data-i="0"></i>National</span><span><i data-i="1"></i>20-city</span><span><i data-i="2"></i>Chicago</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="cs_nat_yoy,cs_20_yoy,cs_chi_yoy" data-fmt="pct" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart of Case-Shiller year-over-year change: national, 20-city and Chicago"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Seasonally adjusted, since the series began.</p>
+    </figure>
+    <figure class="st-pfig" id="g-real" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Real House Prices larger">
+        <div class="st-ptitle">Real House Prices</div>
+        <div class="st-legend"><span><i data-i="0"></i>National</span><span><i data-i="1"></i>Chicago</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="real_nat,real_chi" data-fmt="idx" data-period="month" data-years="0" role="img" aria-label="Line chart of inflation-adjusted house prices, national and Chicago"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Case-Shiller divided by the CPI, January 2000 = 100.</p>
+    </figure>
+    <figure class="st-pfig" id="g-p2r" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Price-to-Rent Ratio larger">
+        <div class="st-ptitle">Price-to-Rent Ratio</div>
+        <div class="st-legend"><span><i data-i="0"></i>National</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="price_rent" data-fmt="idx" data-period="month" data-years="0" role="img" aria-label="Line chart of the house price to rent ratio"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Case-Shiller national divided by owners' equivalent rent, January 2000 = 100.</p>
+    </figure>
+    <p class="st-pfoot">Source: S&amp;P Cotality Case-Shiller and FHFA, via FRED · <a href="#p-cs">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-claims" data-key="initial_4wk">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=initial_4wk" data-field="date" data-period="week">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-claims">Weekly Initial Unemployment Claims: 4-Week Average <span data-draw="dir" data-source="readings" data-where="metric=initial_4wk" data-field="change" data-words="Increased,Decreased,Unchanged">—</span> to <span data-draw="v" data-source="readings" data-where="metric=initial_4wk" data-field="value" data-fmt="int">—</span></a></h3>
+    <p>Initial claims were <b data-draw="v" data-source="readings" data-where="metric=initial" data-field="value" data-fmt="int">—</b>, and the 4-week moving average was <b data-draw="v" data-source="readings" data-where="metric=initial_4wk" data-field="value" data-fmt="int">—</b>, <b data-draw="v" data-source="readings" data-where="metric=initial_4wk" data-field="change" data-fmt="intS">—</b> from the week before. Continued claims were <b data-draw="v" data-source="readings" data-where="metric=continued" data-field="value" data-fmt="int">—</b>.</p>
+    <figure class="st-pfig" id="g-claims" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Weekly Claims larger">
+        <div class="st-ptitle">Weekly Claims</div>
+        <div class="st-legend"><span><i data-i="0"></i>Initial, 4-week average</span><span><i data-i="1"></i>Continued</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="claims" data-cols="initial_4wk,continued" data-fmt="int" data-period="week" data-years="10" data-zero="1" role="img" aria-label="Line chart of initial and continued unemployment claims"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+    </figure>
+    <p class="st-pfoot">Source: Department of Labor, via FRED · <a href="#p-claims">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-gdp" data-key="gdp_growth">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=gdp_growth" data-field="date" data-period="quarter">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-gdp">GDP: Real Growth at <span data-draw="v" data-source="readings" data-where="metric=gdp_growth" data-field="value" data-fmt="pct1">—</span> Annualized Rate in <span data-draw="asof" data-source="readings" data-where="metric=gdp_growth" data-field="date" data-period="quarter">—</span></a></h3>
+    <p>Real GDP grew at a <b data-draw="v" data-source="readings" data-where="metric=gdp_growth" data-field="value" data-fmt="pct1">—</b> annual rate in <span data-draw="asof" data-source="readings" data-where="metric=gdp_growth" data-field="date" data-period="quarter">—</span>, after <b data-draw="v" data-source="readings" data-where="metric=gdp_growth" data-field="prior" data-fmt="pct1">—</b> the quarter before. Residential investment was <b data-draw="v" data-source="readings" data-where="metric=resinv_gdp" data-field="value" data-fmt="pct1">—</b> of GDP.</p>
+    <p>The delinquency rate on single-family mortgages at banks was <b data-draw="v" data-source="readings" data-where="metric=delinq" data-field="value" data-fmt="pct2">—</b> as of <span data-draw="asof" data-source="readings" data-where="metric=delinq" data-field="date" data-period="quarter">—</span>. The homeownership rate was <b data-draw="v" data-source="readings" data-where="metric=homeown" data-field="value" data-fmt="pct1">—</b>, and the rental vacancy rate was <b data-draw="v" data-source="readings" data-where="metric=rent_vacancy" data-field="value" data-fmt="pct1">—</b>.</p>
+    <figure class="st-pfig" id="g-gdp" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Real GDP Growth, Annualized larger">
+        <div class="st-ptitle">Real GDP Growth, Annualized</div>
+        <div class="st-legend"><span><i data-i="0"></i>Growth</span><span><i class="st-neg"></i>Contraction</span></div>
+        <div class="st-chart dash-skeleton" data-draw="bar" data-source="quarterly" data-cols="gdp_growth" data-fmt="pct" data-period="quarter" data-years="20" role="img" aria-label="Bar chart of quarterly real GDP growth"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+    </figure>
+    <figure class="st-pfig" id="g-ri" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Residential Investment as a Percent of GDP larger">
+        <div class="st-ptitle">Residential Investment as a Percent of GDP</div>
+        <div class="st-legend"><span><i data-i="0"></i>Residential investment</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="quarterly" data-cols="resinv_gdp" data-fmt="pct" data-period="quarter" data-years="0" role="img" aria-label="Line chart of residential investment as a percent of GDP"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Residential investment is usually one of the first parts of the economy to turn before a recession, and one of the first to recover.</p>
+    </figure>
+    <figure class="st-pfig" id="g-delinq" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Mortgage Delinquency Rate larger">
+        <div class="st-ptitle">Mortgage Delinquency Rate</div>
+        <div class="st-legend"><span><i data-i="0"></i>Delinquency rate</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="quarterly" data-cols="delinq" data-fmt="pct" data-period="quarter" data-years="0" data-zero="1" role="img" aria-label="Line chart of the single-family mortgage delinquency rate"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+    </figure>
+    <p class="st-pfoot">Source: Bureau of Economic Analysis, Federal Reserve and Census Bureau, via FRED · <a href="#p-gdp">Permalink</a></p>
+  </article>
+  <article class="st-post" id="p-retail" data-key="retail_yoy">
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=retail_yoy" data-field="date" data-period="month">—</span></h2>
+    <h3 class="st-ptitle-h"><a href="#p-retail">Retail Sales <span data-draw="dir" data-source="readings" data-where="metric=retail_yoy" data-field="value" data-words="Up,Down,Unchanged">—</span> <span data-draw="v" data-source="readings" data-where="metric=retail_yoy" data-field="value" data-fmt="pctA">—</span> Year-over-Year in <span data-draw="asof" data-source="readings" data-where="metric=retail_yoy" data-field="date" data-period="mname">—</span></a></h3>
+    <p>Retail sales were <b data-draw="v" data-source="readings" data-where="metric=retail_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier in <span data-draw="asof" data-source="readings" data-where="metric=retail_yoy" data-field="date" data-period="mname">—</span>. Industrial production was <b data-draw="v" data-source="readings" data-where="metric=indpro_yoy" data-field="value" data-fmt="pctS">—</b> year-over-year, and light vehicle sales were at a <b data-draw="v" data-source="readings" data-where="metric=vehicle_sales" data-field="value" data-fmt="mil2">—</b> annual rate.</p>
+    <figure class="st-pfig" id="g-retail" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Retail Sales and Industrial Production, Year-over-Year larger">
+        <div class="st-ptitle">Retail Sales and Industrial Production, Year-over-Year</div>
+        <div class="st-legend"><span><i data-i="0"></i>Retail sales</span><span><i data-i="1"></i>Industrial production</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="activity" data-cols="retail_yoy,indpro_yoy" data-fmt="pct" data-period="month" data-years="20" data-zero="1" role="img" aria-label="Line chart of year-over-year change in retail sales and industrial production"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+    </figure>
+    <figure class="st-pfig" id="g-veh" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Light Vehicle Sales larger">
+        <div class="st-ptitle">Light Vehicle Sales</div>
+        <div class="st-legend"><span><i data-i="0"></i>Vehicle sales</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="activity" data-cols="vehicle_sales" data-fmt="m" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart of light vehicle sales"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Millions, seasonally adjusted annual rate.</p>
+    </figure>
+    <p class="st-pfoot">Source: Census Bureau, Federal Reserve and BEA, via FRED · <a href="#p-retail">Permalink</a></p>
+  </article>
+</div>
+<aside class="st-side" aria-label="Sidebar">
+  <div class="st-agent" id="contact">
+    <b>Mike Carey</b>
+    <span>Real estate broker · Fulton Grace Realty</span>
+    <span>DG Advisors Group, Chicago</span>
+    <a href="mailto:mike@dgadvisorsgroup.com">mike@dgadvisorsgroup.com</a>
+    <a href="tel:+18123613749">812-361-3749</a>
+  </div>
+  <h4>Latest posts</h4>
+  <ul>
+      <li data-key="vix"><a href="#p-week">Weighing the week</a></li>
+      <li data-key="mtg30"><a href="#p-mtg">Mortgage rates</a></li>
+      <li data-key="existing_sales"><a href="#p-ehs">Existing home sales</a></li>
+      <li data-key="payroll_chg"><a href="#p-jobs">Employment report</a></li>
+      <li data-key="cpi_yoy"><a href="#p-cpi">CPI</a></li>
+      <li data-key="us_active_yoy"><a href="#p-inv">Active listings</a></li>
+      <li data-key="chi_active"><a href="#p-hoods">Chicago neighborhoods</a></li>
+      <li data-key="starts"><a href="#p-starts">Housing starts</a></li>
+      <li data-key="new_sales"><a href="#p-nhs">New home sales</a></li>
+      <li data-key="cs_nat_yoy"><a href="#p-cs">Case-Shiller</a></li>
+      <li data-key="initial_4wk"><a href="#p-claims">Weekly claims</a></li>
+      <li data-key="gdp_growth"><a href="#p-gdp">GDP</a></li>
+      <li data-key="retail_yoy"><a href="#p-retail">Retail sales</a></li>
+  </ul>
+  <h4>Graph galleries</h4>
+  <ul>
+      <li><a href="#overview">Latest readings</a></li>
+      <li><a href="#chicago">Chicago</a></li>
+      <li><a href="#neighborhoods">Neighborhoods</a></li>
+      <li><a href="#prices">House prices</a></li>
+      <li><a href="#building">Construction</a></li>
+      <li><a href="#market">Sales &amp; rates</a></li>
+      <li><a href="#finance">Housing finance</a></li>
+      <li><a href="#inflation">Inflation</a></li>
+      <li><a href="#jobs">Jobs</a></li>
+      <li><a href="#activity">Growth</a></li>
+  </ul>
+  <h4 id="reading-list">Reading list</h4>
+  <p>Sources Jeff Miller featured in his weekly posts, and newer ones in the same spirit.</p>
+  <h5>Weekly market and economy</h5>
+  <ul class="st-rl">
+    <li><a href="https://calculatedrisk.substack.com/" target="_blank" rel="noopener">Calculated Risk newsletter</a><span>Bill McBride on housing and the economy, release by release.</span></li>
+    <li><a href="https://abnormalreturns.com/" target="_blank" rel="noopener">Abnormal Returns</a><span>Daily links to the best investing and economics writing.</span></li>
+    <li><a href="https://bonddad.blogspot.com/" target="_blank" rel="noopener">The Bonddad Blog</a><span>New Deal democrat's weekly high-frequency indicators.</span></li>
+    <li><a href="https://www.advisorperspectives.com/dshort" target="_blank" rel="noopener">Advisor Perspectives (dshort)</a><span>Jill Mislinski's charts, including the "Big Four" recession indicators.</span></li>
+    <li><a href="https://ritholtz.com/" target="_blank" rel="noopener">The Big Picture</a><span>Barry Ritholtz's daily reads and commentary.</span></li>
+  </ul>
+  <h5>Earnings and valuation</h5>
+  <ul class="st-rl">
+    <li><a href="https://seekingalpha.com/author/brian-gilmartin-cfa/analysis" target="_blank" rel="noopener">Brian Gilmartin on Seeking Alpha</a><span>S&amp;P 500 forward earnings, a Miller regular.</span></li>
+    <li><a href="https://insight.factset.com/topic/earnings" target="_blank" rel="noopener">FactSet Earnings Insight</a><span>John Butters' weekly earnings season scorecard.</span></li>
+    <li><a href="https://yardeni.com/" target="_blank" rel="noopener">Yardeni Research</a><span>Ed Yardeni on earnings, valuation and the macro picture.</span></li>
+  </ul>
+  <h5>Nowcasts and calendars</h5>
+  <ul class="st-rl">
+    <li><a href="https://www.atlantafed.org/cqer/research/gdpnow" target="_blank" rel="noopener">Atlanta Fed GDPNow</a><span>A running estimate of this quarter's GDP growth.</span></li>
+    <li><a href="https://www.newyorkfed.org/research/policy/nowcast" target="_blank" rel="noopener">NY Fed Staff Nowcast</a><span>Another real-time GDP estimate, updated weekly.</span></li>
+    <li><a href="https://www.econoday.com/" target="_blank" rel="noopener">Econoday calendar</a><span>The week ahead: release dates and forecasts.</span></li>
+  </ul>
+  <h5>Investing and trading psychology</h5>
+  <ul class="st-rl">
+    <li><a href="https://www.crossingwallstreet.com/" target="_blank" rel="noopener">Crossing Wall Street</a><span>Eddy Elfenbein's long-term investing blog.</span></li>
+    <li><a href="https://disciplinefunds.com/" target="_blank" rel="noopener">Discipline Funds</a><span>Cullen Roche's practical approach to portfolios.</span></li>
+    <li><a href="https://traderfeed.blogspot.com/" target="_blank" rel="noopener">TraderFeed</a><span>Brett Steenbarger on trader psychology.</span></li>
+  </ul>
+  <h5>The original</h5>
+  <ul class="st-rl">
+    <li><a href="https://seekingalpha.com/author/jeff-miller/analysis" target="_blank" rel="noopener">Jeff Miller's archive</a><span>Years of "Weighing the Week Ahead" posts on Seeking Alpha.</span></li>
+  </ul>
+  <h4>About</h4>
+  <p>Each post is written from the newest FRED release and updates when the data does. Posts are ordered by data date, newest first. The format follows Bill McBride's <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a>; this page has none of his text or analysis and isn't affiliated with him.</p>
+</aside>
+</div>
+</section>
+
+<section class="st-view" id="dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+<nav class="st-bar" aria-label="Sections">
+  <a href="#overview">Overview</a><a href="#chicago">Chicago</a><a href="#neighborhoods">Neighborhoods</a><a href="#prices">Prices</a><a href="#building">Construction &amp; new homes</a><a href="#market">Sales, inventory &amp; rates</a><a href="#finance">Housing finance</a><a href="#inflation">Inflation</a><a href="#jobs">Jobs</a><a href="#activity">Growth</a>
+  <label for="st-range">Charts show
+    <select class="dash-select" id="st-range">
+      <option value="5">Last 5 years</option>
+      <option value="10" selected>Last 10 years</option>
+      <option value="20">Last 20 years</option>
+      <option value="40">Last 40 years</option>
+      <option value="0">All available</option>
+    </select>
+  </label>
+</nav>
+
+<section class="st-sec" id="overview">
+  <h2>Latest readings</h2>
+  <div class="st-tiles">
+    <div class="st-tile" id="t-mtg30" data-embeddable><div class="st-tl">30-year mortgage rate</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=mtg30" data-field="value" data-fmt="pct2">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=mtg30" data-field="change" data-fmt="ppS" data-good="down">—</span> vs prior week</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=mtg30" data-field="date" data-period="week">—</div></div>
+    <div class="st-tile" id="t-cschi" data-embeddable><div class="st-tl">Chicago home prices, 1-yr change</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=cs_chi_yoy" data-field="value" data-fmt="pctS">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=cs_chi_yoy" data-field="change" data-fmt="ppS" data-good="none">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=cs_chi_yoy" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-csnat" data-embeddable><div class="st-tl">US home prices, 1-yr change</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=cs_nat_yoy" data-field="value" data-fmt="pctS">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=cs_nat_yoy" data-field="change" data-fmt="ppS" data-good="none">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=cs_nat_yoy" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-starts" data-embeddable><div class="st-tl">Housing starts (annual rate)</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=starts" data-field="value" data-fmt="k">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=starts" data-field="change" data-fmt="kS" data-good="none">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=starts" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-newsales" data-embeddable><div class="st-tl">New home sales (annual rate)</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=new_sales" data-field="value" data-fmt="k">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=new_sales" data-field="change" data-fmt="kS" data-good="up">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=new_sales" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-supply" data-embeddable><div class="st-tl">New homes, months of supply</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=months_supply" data-field="value" data-fmt="n1">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=months_supply" data-field="change" data-fmt="n1S" data-good="none">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=months_supply" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-existing" data-embeddable><div class="st-tl">Existing home sales (annual rate)</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=existing_sales" data-field="value" data-fmt="m2">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=existing_sales" data-field="change" data-fmt="m2S" data-good="up">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=existing_sales" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-inv" data-embeddable><div class="st-tl">US active listings, 1-yr change</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=us_active_yoy" data-field="value" data-fmt="pctS">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=us_active_yoy" data-field="change" data-fmt="ppS" data-good="none">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=us_active_yoy" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-unrate" data-embeddable><div class="st-tl">Unemployment rate</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=unrate" data-field="value" data-fmt="pct1">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=unrate" data-field="change" data-fmt="ppS1" data-good="down">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=unrate" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-payroll" data-embeddable><div class="st-tl">Jobs added</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=payroll_chg" data-field="value" data-fmt="kS">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=payroll_chg" data-field="change" data-fmt="kS" data-good="up">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=payroll_chg" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-cpi" data-embeddable><div class="st-tl">CPI inflation, 1-yr</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=cpi_yoy" data-field="value" data-fmt="pct1">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=cpi_yoy" data-field="change" data-fmt="ppS" data-good="down">—</span> vs prior month</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=cpi_yoy" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-ff" data-embeddable><div class="st-tl">Fed funds target range</div><div class="st-tv"><span data-draw="fv" data-source="fed_target" data-row="0" data-field="lower" data-fmt="pct2">—</span>–<span data-draw="fv" data-source="fed_target" data-row="0" data-field="upper" data-fmt="pct2">—</span></div><div class="st-tc">Effective rate averaged <span data-draw="v" data-source="latest" data-where="metric=fed_funds" data-field="value" data-fmt="pct2">—</span> in <span data-draw="asof" data-source="latest" data-where="metric=fed_funds" data-field="date" data-period="month">—</span></div><div class="st-td">Since <span data-draw="fdate" data-source="fed_target" data-row="0" data-field="date">—</span></div></div>
+  </div>
+</section>
+
+<section class="st-sec" id="chicago">
+  <h2>Chicago</h2>
+  <p class="st-note">Chicago metro area. Listings data from Realtor.com; prices from S&amp;P Case-Shiller.</p>
+  <div class="st-tiles">
+    <div class="st-tile" id="t-chiact" data-embeddable><div class="st-tl">Active listings</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=chi_active" data-field="value" data-fmt="int">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=chi_active" data-field="change" data-fmt="intS" data-good="none">—</span> vs a year ago</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=chi_active" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-chilp" data-embeddable><div class="st-tl">Median list price</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=chi_list_price" data-field="value" data-fmt="usd">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=chi_list_price" data-field="change" data-fmt="usdS" data-good="none">—</span> vs a year ago</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=chi_list_price" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-chidom" data-embeddable><div class="st-tl">Median days on market</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=chi_dom" data-field="value" data-fmt="days">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=chi_dom" data-field="change" data-fmt="daysS" data-good="down">—</span> vs a year ago</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=chi_dom" data-field="date" data-period="month">—</div></div>
+    <div class="st-tile" id="t-chiun" data-embeddable><div class="st-tl">Unemployment rate (not seasonally adj.)</div><div class="st-tv" data-draw="v" data-source="latest" data-where="metric=chi_unrate" data-field="value" data-fmt="pct1">—</div><div class="st-tc"><span data-draw="chg" data-source="latest" data-where="metric=chi_unrate" data-field="change" data-fmt="ppS1" data-good="down">—</span> vs a year ago</div><div class="st-td" data-draw="asof" data-source="latest" data-where="metric=chi_unrate" data-field="date" data-period="month">—</div></div>
+  </div>
+  <div class="st-grid" style="margin-top: var(--cds-gap-md)">
+    <figure class="st-card" id="c-chi-cs" data-embeddable><h3>Chicago vs US home prices, 1-yr change</h3><p class="st-sub">Case-Shiller, seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>Chicago</span><span><i data-i="1"></i>US national</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="cs_chi_yoy,cs_nat_yoy" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of Chicago and US Case-Shiller year-over-year price change"></div></figure>
+    <figure class="st-card" id="c-chi-act" data-embeddable><h3>Active listings, 1-yr change</h3><p class="st-sub">Realtor.com</p>
+      <div class="st-legend"><span><i data-i="0"></i>Chicago</span><span><i data-i="1"></i>US</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="inventory" data-cols="chi_active_yoy,us_active_yoy" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of year-over-year change in active listings, Chicago and US"></div></figure>
+    <figure class="st-card" id="c-chi-lp" data-embeddable><h3>Median list price</h3><p class="st-sub">Realtor.com</p>
+      <div class="st-legend"><span><i data-i="0"></i>Chicago</span><span><i data-i="1"></i>US</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="inventory" data-cols="chi_list_price,us_list_price" data-fmt="usd" data-period="month" role="img" aria-label="Line chart of median list price, Chicago and US"></div></figure>
+    <figure class="st-card" id="c-chi-dom" data-embeddable><h3>Median days on market</h3><p class="st-sub">Realtor.com, not seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>Chicago</span><span><i data-i="1"></i>US</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="inventory" data-cols="chi_dom,us_dom" data-fmt="days" data-period="month" role="img" aria-label="Line chart of median days on market, Chicago and US"></div></figure>
+    <figure class="st-card" id="c-chi-un" data-embeddable><h3>Unemployment rate</h3><p class="st-sub">Chicago metro (not seasonally adjusted) and US</p>
+      <div class="st-legend"><span><i data-i="0"></i>Chicago</span><span><i data-i="1"></i>US</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="labor" data-cols="chi_unrate,unrate" data-fmt="pct" data-period="month" role="img" aria-label="Line chart of the unemployment rate, Chicago metro and US"></div></figure>
+  </div>
+</section>
+
+<section class="st-sec" id="neighborhoods">
+  <h2>Neighborhoods</h2>
+  <p class="st-note">Realtor.com listing data for the Chicago neighborhoods where Mike Carey works, as of <span data-draw="hasof" data-source="hoods_latest" data-row="0" data-field="date">—</span>. Each neighborhood is shown by the ZIP code that covers most of it, so the edges don't match exactly. Pending ratio is pending listings divided by active ones; above 1 means homes are going under contract faster than they're listed.</p>
+    <div class="st-twrap" id="t-hoods" data-embeddable>
+      <table class="st-table" data-source="hoods_latest" data-row-key="hood">
+        <thead><tr>
+          <th data-field="hood" scope="col">Neighborhood</th><th data-field="zip" scope="col">ZIP</th>
+          <th data-field="list_price" scope="col">Median list price</th><th data-field="list_price_yoy" scope="col">1-yr change</th>
+          <th data-field="ppsf" scope="col">Price per sq ft</th><th data-field="active" scope="col">Active listings</th>
+          <th data-field="active_yoy" scope="col">1-yr change</th><th data-field="dom" scope="col">Median days on market</th>
+          <th data-field="reduced_share" scope="col">Share with price cut</th><th data-field="pending_ratio" scope="col">Pending ratio</th>
+        </tr></thead>
+        <tbody data-draw="hoodtable" data-source="hoods_latest"></tbody>
+      </table>
+    </div>
+  <div class="st-grid" style="margin-top: var(--cds-gap-md)">
+    <figure class="st-card st-hfig" id="c-hood-lp" data-embeddable><h3>Median list price</h3><p class="st-sub">Realtor.com, by ZIP code, monthly</p>
+      <label class="st-hsel" for="c-hood-lp-sel">Neighborhood
+        <select class="dash-select" id="c-hood-lp-sel">
+          <option value="Old Town &amp; Near North">Old Town &amp; Near North</option>
+          <option value="Bucktown">Bucktown</option>
+          <option value="Humboldt Park">Humboldt Park</option>
+          <option value="Avondale">Avondale</option>
+          <option value="Irving Park">Irving Park</option>
+          <option value="Uptown">Uptown</option>
+          <option value="Edgewater">Edgewater</option>
+          <option value="Rogers Park">Rogers Park</option>
+          <option value="Lincoln Square">Lincoln Square</option>
+          <option value="Budlong Woods &amp; Peterson Park">Budlong Woods &amp; Peterson Park</option>
+        </select>
+      </label>
+      <div class="st-legend"><span><i data-i="0"></i>Selected neighborhood</span><span><i data-i="1"></i>Chicago metro</span></div>
+      <div class="st-chart dash-skeleton" data-draw="hoodline" data-source="hoods inventory" data-col="list_price" data-fmt="usd" data-metro="chi_list_price" data-period="month" role="img" aria-label="Line chart of median list price for the selected neighborhood and the Chicago metro"></div></figure>
+    <figure class="st-card st-hfig" id="c-hood-act" data-embeddable><h3>Active listings</h3><p class="st-sub">Realtor.com, by ZIP code, monthly</p>
+      <label class="st-hsel" for="c-hood-act-sel">Neighborhood
+        <select class="dash-select" id="c-hood-act-sel">
+          <option value="Old Town &amp; Near North">Old Town &amp; Near North</option>
+          <option value="Bucktown">Bucktown</option>
+          <option value="Humboldt Park">Humboldt Park</option>
+          <option value="Avondale">Avondale</option>
+          <option value="Irving Park">Irving Park</option>
+          <option value="Uptown">Uptown</option>
+          <option value="Edgewater">Edgewater</option>
+          <option value="Rogers Park">Rogers Park</option>
+          <option value="Lincoln Square">Lincoln Square</option>
+          <option value="Budlong Woods &amp; Peterson Park">Budlong Woods &amp; Peterson Park</option>
+        </select>
+      </label>
+      <div class="st-legend"><span><i data-i="0"></i>Selected neighborhood</span></div>
+      <div class="st-chart dash-skeleton" data-draw="hoodline" data-source="hoods" data-col="active" data-fmt="int" data-period="month" role="img" aria-label="Line chart of active listings for the selected neighborhood"></div></figure>
+    <figure class="st-card st-hfig" id="c-hood-dom" data-embeddable><h3>Median days on market</h3><p class="st-sub">Realtor.com, by ZIP code, monthly</p>
+      <label class="st-hsel" for="c-hood-dom-sel">Neighborhood
+        <select class="dash-select" id="c-hood-dom-sel">
+          <option value="Old Town &amp; Near North">Old Town &amp; Near North</option>
+          <option value="Bucktown">Bucktown</option>
+          <option value="Humboldt Park">Humboldt Park</option>
+          <option value="Avondale">Avondale</option>
+          <option value="Irving Park">Irving Park</option>
+          <option value="Uptown">Uptown</option>
+          <option value="Edgewater">Edgewater</option>
+          <option value="Rogers Park">Rogers Park</option>
+          <option value="Lincoln Square">Lincoln Square</option>
+          <option value="Budlong Woods &amp; Peterson Park">Budlong Woods &amp; Peterson Park</option>
+        </select>
+      </label>
+      <div class="st-legend"><span><i data-i="0"></i>Selected neighborhood</span><span><i data-i="1"></i>Chicago metro</span></div>
+      <div class="st-chart dash-skeleton" data-draw="hoodline" data-source="hoods inventory" data-col="dom" data-fmt="days" data-metro="chi_dom" data-period="month" role="img" aria-label="Line chart of median days on market for the selected neighborhood and the Chicago metro"></div></figure>
+  </div>
+  <p class="st-cta">Buying or selling in one of these neighborhoods? <a href="#contact">Mike Carey</a> is a broker with Fulton Grace Realty and the DG Advisors Group, and has recent deals in each of them.</p>
+</section>
+
+<section class="st-sec" id="prices">
+  <h2>House prices</h2>
+  <div class="st-grid">
+    <figure class="st-card" id="c-cs-yoy" data-embeddable><h3>Case-Shiller, 1-yr change</h3><p class="st-sub">Seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>National</span><span><i data-i="1"></i>20-city</span><span><i data-i="2"></i>Chicago</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="cs_nat_yoy,cs_20_yoy,cs_chi_yoy" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of Case-Shiller year-over-year change: national, 20-city and Chicago"></div></figure>
+    <figure class="st-card" id="c-cs-lvl" data-embeddable><h3>Case-Shiller index</h3><p class="st-sub">Seasonally adjusted, January 2000 = 100</p>
+      <div class="st-legend"><span><i data-i="0"></i>National</span><span><i data-i="1"></i>20-city</span><span><i data-i="2"></i>Chicago</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="cs_nat,cs_20,cs_chi" data-fmt="idx" data-period="month" role="img" aria-label="Line chart of Case-Shiller index levels: national, 20-city and Chicago"></div></figure>
+    <figure class="st-card" id="c-real" data-embeddable><h3>Real (inflation-adjusted) house prices</h3><p class="st-sub">Case-Shiller deflated by CPI, January 2000 = 100</p>
+      <div class="st-legend"><span><i data-i="0"></i>National</span><span><i data-i="1"></i>Chicago</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="real_nat,real_chi" data-fmt="idx" data-period="month" role="img" aria-label="Line chart of inflation-adjusted house prices, national and Chicago"></div></figure>
+    <figure class="st-card" id="c-p2r" data-embeddable><h3>Price-to-rent ratio</h3><p class="st-sub">Case-Shiller national ÷ CPI owners' equivalent rent, January 2000 = 100</p>
+      <div class="st-legend"><span><i data-i="0"></i>National</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="price_rent" data-fmt="idx" data-period="month" role="img" aria-label="Line chart of the house price to rent ratio"></div></figure>
+    <figure class="st-card" id="c-fhfa" data-embeddable><h3>FHFA purchase-only index, 1-yr change</h3><p class="st-sub">Seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>US</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="prices" data-cols="fhfa_yoy" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of FHFA purchase-only house price index year-over-year change"></div></figure>
+  </div>
+</section>
+
+<section class="st-sec" id="building">
+  <h2>Construction &amp; new homes</h2>
+  <div class="st-grid">
+    <figure class="st-card" id="c-starts" data-embeddable><h3>Housing starts</h3><p class="st-sub">Thousands, seasonally adjusted annual rate</p>
+      <div class="st-legend"><span><i data-i="0"></i>Total</span><span><i data-i="1"></i>Single-family</span><span><i data-i="2"></i>5+ units</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="construction" data-cols="starts,starts_1f,starts_5p" data-fmt="k" data-zero="1" data-period="month" role="img" aria-label="Line chart of housing starts: total, single-family and 5+ units"></div></figure>
+    <figure class="st-card" id="c-permits" data-embeddable><h3>Permits and completions</h3><p class="st-sub">Thousands, seasonally adjusted annual rate</p>
+      <div class="st-legend"><span><i data-i="0"></i>Permits</span><span><i data-i="1"></i>Completions</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="construction" data-cols="permits,completions" data-fmt="k" data-zero="1" data-period="month" role="img" aria-label="Line chart of building permits and completions"></div></figure>
+    <figure class="st-card" id="c-uc" data-embeddable><h3>Housing units under construction</h3><p class="st-sub">Thousands, seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>Total</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="construction" data-cols="under_constr" data-fmt="k" data-zero="1" data-period="month" role="img" aria-label="Line chart of housing units under construction"></div></figure>
+    <figure class="st-card" id="c-nhs" data-embeddable><h3>New home sales</h3><p class="st-sub">Thousands, seasonally adjusted annual rate</p>
+      <div class="st-legend"><span><i data-i="0"></i>New single-family sales</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="sales" data-cols="new_sales" data-fmt="k" data-zero="1" data-period="month" role="img" aria-label="Line chart of new home sales"></div></figure>
+    <figure class="st-card" id="c-supply" data-embeddable><h3>New homes: months of supply</h3><p class="st-sub">Homes for sale ÷ monthly sales pace</p>
+      <div class="st-legend"><span><i data-i="0"></i>Months</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="sales" data-cols="months_supply" data-fmt="n" data-zero="1" data-period="month" role="img" aria-label="Line chart of months of supply of new homes"></div></figure>
+    <figure class="st-card" id="c-nfs" data-embeddable><h3>New homes for sale</h3><p class="st-sub">Thousands, seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>For sale</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="sales" data-cols="new_for_sale" data-fmt="k" data-zero="1" data-period="month" role="img" aria-label="Line chart of new homes for sale"></div></figure>
+    <figure class="st-card" id="c-nhp" data-embeddable><h3>Median new home price</h3><p class="st-sub">US, not seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>Median sales price</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="sales" data-cols="new_median_price" data-fmt="usd" data-period="month" role="img" aria-label="Line chart of the median new home sales price"></div></figure>
+  </div>
+</section>
+
+<section class="st-sec" id="market">
+  <h2>Sales, inventory &amp; mortgage rates</h2>
+  <div class="st-grid">
+    <figure class="st-card" id="c-ehs" data-embeddable><h3>Existing home sales</h3><p class="st-sub">Millions, seasonally adjusted annual rate. NAR lets FRED publish only the last 12 months.</p>
+      <div class="st-legend"><span><i data-i="0"></i>Existing home sales</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="sales" data-cols="existing_sales" data-fmt="m" data-period="month" data-all="1" role="img" aria-label="Line chart of existing home sales over the last 12 months"></div></figure>
+    <figure class="st-card" id="c-inv" data-embeddable><h3>Active listings</h3><p class="st-sub">Realtor.com, US (thousands)</p>
+      <div class="st-legend"><span><i data-i="0"></i>US active listings</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="inventory" data-cols="us_active" data-fmt="int" data-zero="1" data-period="month" role="img" aria-label="Line chart of US active listings"></div></figure>
+    <figure class="st-card" id="c-mtg" data-embeddable><h3>Mortgage rates</h3><p class="st-sub">Freddie Mac weekly survey, and the 10-year Treasury yield</p>
+      <div class="st-legend"><span><i data-i="0"></i>30-year fixed</span><span><i data-i="1"></i>15-year fixed</span><span><i data-i="2"></i>10-year Treasury</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="rates" data-cols="mtg30,mtg15,t10" data-fmt="pct" data-period="week" role="img" aria-label="Line chart of 30-year and 15-year mortgage rates and the 10-year Treasury yield"></div></figure>
+    <figure class="st-card" id="c-spread" data-embeddable><h3>Mortgage spread over the 10-year</h3><p class="st-sub">30-year mortgage rate minus 10-year Treasury yield, percentage points</p>
+      <div class="st-legend"><span><i data-i="0"></i>Spread</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="rates" data-cols="spread" data-fmt="pp" data-period="week" role="img" aria-label="Line chart of the spread between the 30-year mortgage rate and the 10-year Treasury yield"></div></figure>
+  </div>
+</section>
+
+<section class="st-sec" id="finance">
+  <h2>Housing finance &amp; tenure</h2>
+  <div class="st-grid">
+    <figure class="st-card" id="c-delinq" data-embeddable><h3>Mortgage delinquency rate</h3><p class="st-sub">Single-family residential mortgages, all banks, % (quarterly)</p>
+      <div class="st-legend"><span><i data-i="0"></i>Delinquency rate</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="quarterly" data-cols="delinq" data-fmt="pct" data-zero="1" data-period="quarter" role="img" aria-label="Line chart of the single-family mortgage delinquency rate"></div></figure>
+    <figure class="st-card" id="c-own" data-embeddable><h3>Homeownership rate</h3><p class="st-sub">Census Housing Vacancy Survey, % (quarterly)</p>
+      <div class="st-legend"><span><i data-i="0"></i>Homeownership</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="quarterly" data-cols="homeown" data-fmt="pct" data-period="quarter" role="img" aria-label="Line chart of the homeownership rate"></div></figure>
+    <figure class="st-card" id="c-vac" data-embeddable><h3>Rental vacancy rate</h3><p class="st-sub">Census Housing Vacancy Survey, % (quarterly)</p>
+      <div class="st-legend"><span><i data-i="0"></i>Rental vacancy</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="quarterly" data-cols="rent_vacancy" data-fmt="pct" data-period="quarter" role="img" aria-label="Line chart of the rental vacancy rate"></div></figure>
+    <figure class="st-card" id="c-ri" data-embeddable><h3>Residential investment as a share of GDP</h3><p class="st-sub">%, quarterly</p>
+      <div class="st-legend"><span><i data-i="0"></i>Residential investment ÷ GDP</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="quarterly" data-cols="resinv_gdp" data-fmt="pct" data-period="quarter" role="img" aria-label="Line chart of residential investment as a percent of GDP"></div></figure>
+    <figure class="st-card" id="c-debt" data-embeddable><h3>Household mortgage debt</h3><p class="st-sub">Federal Reserve Financial Accounts, trillions of dollars (quarterly)</p>
+      <div class="st-legend"><span><i data-i="0"></i>Mortgage debt</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="quarterly" data-cols="mtg_debt_t" data-fmt="tril" data-zero="1" data-period="quarter" role="img" aria-label="Line chart of household mortgage debt"></div></figure>
+    <figure class="st-card" id="c-nw" data-embeddable><h3>Household net worth</h3><p class="st-sub">Households and nonprofits, trillions of dollars (quarterly)</p>
+      <div class="st-legend"><span><i data-i="0"></i>Net worth</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="quarterly" data-cols="net_worth_t" data-fmt="tril" data-zero="1" data-period="quarter" role="img" aria-label="Line chart of household net worth"></div></figure>
+  </div>
+</section>
+
+<section class="st-sec" id="inflation">
+  <h2>Inflation &amp; interest rates</h2>
+  <div class="st-grid">
+    <figure class="st-card" id="c-cpi" data-embeddable><h3>Consumer prices, 1-yr change</h3><p class="st-sub">CPI and PCE price index, headline and core (excluding food and energy)</p>
+      <div class="st-legend"><span><i data-i="0"></i>CPI</span><span><i data-i="1"></i>Core CPI</span><span><i data-i="2"></i>PCE</span><span><i data-i="3"></i>Core PCE</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="inflation" data-cols="cpi_yoy,core_cpi_yoy,pce_yoy,core_pce_yoy" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of CPI, core CPI, PCE and core PCE inflation"></div></figure>
+    <figure class="st-card" id="c-shelter" data-embeddable><h3>Shelter and rent inflation, 1-yr change</h3><p class="st-sub">CPI components</p>
+      <div class="st-legend"><span><i data-i="0"></i>Shelter</span><span><i data-i="1"></i>Rent of primary residence</span><span><i data-i="2"></i>Owners' equivalent rent</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="inflation" data-cols="shelter_yoy,rent_yoy,oer_yoy" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of shelter, rent and owners' equivalent rent inflation"></div></figure>
+    <figure class="st-card" id="c-ff" data-embeddable><h3>Effective fed funds rate</h3><p class="st-sub">Monthly average, so it lags a change in the Fed's target range</p>
+      <div class="st-legend"><span><i data-i="0"></i>Fed funds</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="inflation" data-cols="fed_funds" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of the effective federal funds rate"></div></figure>
+  </div>
+</section>
+
+<section class="st-sec" id="jobs">
+  <h2>Jobs</h2>
+  <div class="st-grid">
+    <figure class="st-card" id="c-pay" data-embeddable><h3>Monthly change in payroll jobs</h3><p class="st-sub">Thousands, seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>Jobs added</span><span><i class="st-neg"></i>Jobs lost</span></div>
+      <div class="st-chart dash-skeleton" data-draw="bar" data-source="labor" data-cols="payroll_chg" data-fmt="k" data-period="month" data-maxyears="5" role="img" aria-label="Bar chart of the monthly change in payroll employment"></div></figure>
+    <figure class="st-card" id="c-un" data-embeddable><h3>Unemployment rate</h3><p class="st-sub">%, seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>Unemployment rate</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="labor" data-cols="unrate" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of the US unemployment rate"></div></figure>
+    <figure class="st-card" id="c-part" data-embeddable><h3>Participation and prime-age employment</h3><p class="st-sub">Labor force participation rate, and employment-population ratio ages 25–54</p>
+      <div class="st-legend"><span><i data-i="0"></i>Participation rate</span><span><i data-i="1"></i>Prime-age employment ratio</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="labor" data-cols="lfpr,prime_epop" data-fmt="pct" data-period="month" role="img" aria-label="Line chart of the participation rate and prime-age employment-population ratio"></div></figure>
+    <figure class="st-card" id="c-claims" data-embeddable><h3>Weekly unemployment claims</h3><p class="st-sub">Initial claims (4-week average) and continued claims</p>
+      <div class="st-legend"><span><i data-i="0"></i>Initial, 4-week avg</span><span><i data-i="1"></i>Continued</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="claims" data-cols="initial_4wk,continued" data-fmt="int" data-zero="1" data-period="week" role="img" aria-label="Line chart of initial and continued unemployment claims"></div></figure>
+    <figure class="st-card" id="c-cons" data-embeddable><h3>Construction employment</h3><p class="st-sub">Thousands, seasonally adjusted</p>
+      <div class="st-legend"><span><i data-i="0"></i>Construction jobs</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="labor" data-cols="constr_emp" data-fmt="k" data-period="month" role="img" aria-label="Line chart of construction employment"></div></figure>
+    <figure class="st-card" id="c-jolts" data-embeddable><h3>Job openings</h3><p class="st-sub">JOLTS, thousands</p>
+      <div class="st-legend"><span><i data-i="0"></i>Openings</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="labor" data-cols="openings" data-fmt="k" data-zero="1" data-period="month" role="img" aria-label="Line chart of job openings"></div></figure>
+  </div>
+</section>
+
+<section class="st-sec" id="activity">
+  <h2>Economic growth</h2>
+  <div class="st-grid">
+    <figure class="st-card" id="c-gdp" data-embeddable><h3>Real GDP growth</h3><p class="st-sub">Quarter over quarter, annualized %</p>
+      <div class="st-legend"><span><i data-i="0"></i>Growth</span><span><i class="st-neg"></i>Contraction</span></div>
+      <div class="st-chart dash-skeleton" data-draw="bar" data-source="quarterly" data-cols="gdp_growth" data-fmt="pct" data-period="quarter" role="img" aria-label="Bar chart of quarterly real GDP growth"></div></figure>
+    <figure class="st-card" id="c-retail" data-embeddable><h3>Retail sales and industrial production, 1-yr change</h3><p class="st-sub">Retail sales are nominal; industrial production is an output index</p>
+      <div class="st-legend"><span><i data-i="0"></i>Retail sales</span><span><i data-i="1"></i>Industrial production</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="activity" data-cols="retail_yoy,indpro_yoy" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of year-over-year change in retail sales and industrial production"></div></figure>
+    <figure class="st-card" id="c-veh" data-embeddable><h3>Light vehicle sales</h3><p class="st-sub">Millions, seasonally adjusted annual rate</p>
+      <div class="st-legend"><span><i data-i="0"></i>Vehicle sales</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="activity" data-cols="vehicle_sales" data-fmt="m" data-zero="1" data-period="month" role="img" aria-label="Line chart of light vehicle sales"></div></figure>
+  </div>
+</section>
+
+<details class="st-foot" id="notes">
+  <summary>About this data</summary>
+  <ul>
+    <li>Every series comes from FRED, the St. Louis Fed's public database. Original publishers include S&amp;P/Cotality Case-Shiller, FHFA, the Census Bureau, NAR, Realtor.com, Freddie Mac, the Bureau of Labor Statistics, the Bureau of Economic Analysis and the Federal Reserve. A scheduled task pulls the newest releases each week.</li>
+    <li>"1-yr change" is the percent change from the same month a year earlier. Real house prices divide Case-Shiller by the CPI. The price-to-rent ratio divides Case-Shiller by owners' equivalent rent. Both are rebased to January 2000 = 100.</li>
+    <li>Not included: NAR's full existing-home-sales history, inventory and median price (NAR licenses it and FRED shows only 12 months), local MLS reports from individual markets, and Tom Lawler's early reads, which are private.</li>
+    <li>Chart selection follows the series Bill McBride tracks at <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a> and his <a href="https://calculatedrisk.substack.com/" target="_blank" rel="noopener">newsletter</a>, which has his analysis. This page has none of his text or data and isn't affiliated with him.</li>
+  </ul>
+</details>
+</section>
+</div>
+<footer class="st-sitefoot">
+  <p>Data from FRED (Federal Reserve Bank of St. Louis), Realtor.com and the original publishers named in each post, refreshed every Friday. Nothing here is investment advice. Format inspired by Bill McBride's Calculated Risk and Jeff Miller's Weighing the Week Ahead; not affiliated with either.</p>
+  <p>© Mike Carey · Fulton Grace Realty · <a href="mailto:mike@dgadvisorsgroup.com">Contact</a></p>
+</footer>
+</div>
+<script>
+// Latest value of each series used in the posts, with the prior observation and the one a year earlier
+dash.calc('readings', {
+  title: 'Latest readings for posts',
+  description: 'Newest value of each series the posts quote, with the previous observation and the one a year earlier.',
+  inputs: ['rates', 'sales', 'labor', 'inflation', 'inventory', 'construction', 'prices', 'claims', 'quarterly', 'activity', 'risk_weekly', 'risk_monthly'],
+  fn: (rates, sales, labor, inflation, inventory, construction, prices, claims, quarterly, activity, risk_weekly, risk_monthly) => {
+    const src = { rates, sales, labor, inflation, inventory, construction, prices, claims, quarterly, activity, risk_weekly, risk_monthly };
+    // [dataset, columns, observations in a year]
+    const spec = [
+      ['rates', 'mtg30 mtg15 t10 spread', 52],
+      ['sales', 'existing_sales new_sales months_supply new_median_price new_for_sale', 12],
+      ['labor', 'payroll_chg unrate lfpr prime_epop constr_emp openings chi_unrate', 12],
+      ['inflation', 'cpi_yoy core_cpi_yoy pce_yoy core_pce_yoy shelter_yoy rent_yoy oer_yoy fed_funds', 12],
+      ['inventory', 'us_active us_active_yoy chi_active chi_active_yoy us_list_price chi_list_price us_dom chi_dom', 12],
+      ['construction', 'starts starts_1f starts_5p permits completions under_constr', 12],
+      ['prices', 'cs_nat_yoy cs_20_yoy cs_chi_yoy fhfa_yoy real_nat real_chi price_rent', 12],
+      ['claims', 'initial initial_4wk continued', 52],
+      ['quarterly', 'gdp_growth delinq homeown rent_vacancy resinv_gdp', 4],
+      ['activity', 'retail_yoy indpro_yoy vehicle_sales', 12],
+      ['risk_weekly', 'stlfsi nfci vix hy_spread t10y2y t10y3m breakeven10 wei sp500', 52],
+      ['risk_monthly', 'sahm rec_prob cfnai sentiment', 12]
+    ];
+    const r3 = (v) => v == null || !isFinite(v) ? null : Math.round(v * 1000) / 1000;
+    const out = [];
+    spec.forEach(([name, cols, yr]) => {
+      const rows = Array.isArray(src[name]) ? src[name] : [];
+      cols.split(' ').forEach((col) => {
+        const obs = rows.filter((r) => r[col] != null && r[col] !== '').map((r) => ({ date: r.date, v: +r[col] }));
+        if (!obs.length) return;
+        const n = obs.length, last = obs[n - 1];
+        const prior = n > 1 ? obs[n - 2].v : null;
+        const ago = n > yr ? obs[n - 1 - yr].v : null;
+        out.push({
+          metric: col, date: last.date, value: last.v, prior: prior,
+          change: prior == null ? null : r3(last.v - prior),
+          pct: prior ? r3((last.v / prior - 1) * 100) : null,
+          yr_value: ago, yr_change: ago == null ? null : r3(last.v - ago),
+          yr_pct: ago ? r3((last.v / ago - 1) * 100) : null
+        });
+      });
+    });
+    return out;
+  }
+});
+</script>
+
+<script>
+window.ST = window.ST || { years: 10 };
+(function () {
+  var parse = d3.utcParse('%Y-%m-%d');
+  var sign = function (v, s) { return (v > 0 ? '+' : v < 0 ? '−' : '') + s; };
+  var abs = Math.abs;
+  ST.parse = parse;
+  // Value formats, by data-fmt
+  ST.fmt = function (t, v) {
+    if (v == null || isNaN(v)) return '—';
+    switch (t) {
+      case 'pct': return d3.format('.1f')(v) + '%';
+      case 'pct1': return d3.format('.1f')(v) + '%';
+      case 'pct2': return d3.format('.2f')(v) + '%';
+      case 'pctA': return d3.format('.1f')(abs(v)) + '%';
+      case 'mil2': return d3.format('.2f')(v) + ' million';
+      case 'mil3': return d3.format('.3f')(v / 1000) + ' million';
+      case 'thous': return d3.format(',')(Math.round(v * 1000));
+      case 'kSigned': return sign(v, d3.format(',')(Math.round(abs(v * 1000))));
+      case 'pctS': return sign(v, d3.format('.1f')(abs(v)) + '%');
+      case 'pp': return d3.format('.2f')(v) + ' pts';
+      case 'ppS': return sign(v, d3.format('.2f')(abs(v)) + ' pts');
+      case 'ppS1': return sign(v, d3.format('.1f')(abs(v)) + ' pts');
+      case 'k': return d3.format(',')(Math.round(v)) + 'k';
+      case 'kS': return sign(v, d3.format(',')(Math.round(abs(v))) + 'k');
+      case 'm': case 'm2': return d3.format('.2f')(v) + 'M';
+      case 'm2S': return sign(v, d3.format('.2f')(abs(v)) + 'M');
+      case 'n': case 'n1': return d3.format('.1f')(v);
+      case 'n2': return d3.format('.2f')(v);
+      case 'n1S': return sign(v, d3.format('.1f')(abs(v)));
+      case 'idx': return d3.format('.1f')(v);
+      case 'int': return d3.format(',')(Math.round(v));
+      case 'intS': return sign(v, d3.format(',')(Math.round(abs(v))));
+      case 'usd': return '$' + d3.format(',')(Math.round(v));
+      case 'usdS': return sign(v, '$' + d3.format(',')(Math.round(abs(v))));
+      case 'days': return Math.round(v) + ' days';
+      case 'daysS': return sign(v, Math.round(abs(v)) + ' days');
+      case 'tril': return '$' + d3.format('.1f')(v) + 'T';
+      default: return String(v);
+    }
+  };
+  // Axis tick labels: short versions of the same units
+  ST.axis = function (t, scale, n) {
+    var f = scale.tickFormat(n, ',~f');
+    var g = scale.tickFormat(n, '~s');
+    return function (v) {
+      if (t === 'pct' || t === 'pp') return f(v) + (t === 'pct' ? '%' : '');
+      if (t === 'k') return f(v) + 'k';
+      if (t === 'm') return f(v) + 'M';
+      if (t === 'usd') return '$' + g(v).replace('k', 'K');
+      if (t === 'tril') return '$' + f(v) + 'T';
+      if (t === 'int') return g(v).replace('k', 'K');
+      return f(v);
+    };
+  };
+  ST.when = function (period, d) {
+    var dt = typeof d === 'string' ? parse(d) : d;
+    if (!dt) return '—';
+    if (period === 'week') return 'Week of ' + d3.utcFormat('%b %-d, %Y')(dt);
+    if (period === 'mname') return d3.utcFormat('%B')(dt);
+    if (period === 'quarter') return 'Q' + (Math.floor(dt.getUTCMonth() / 3) + 1) + ' ' + dt.getUTCFullYear();
+    return d3.utcFormat('%b %Y')(dt);
+  };
+  ST.row = function (el) {
+    var q = dash.data(el.dataset.source);
+    if (q.status !== 'ok') return { status: q.status };
+    var w = (el.dataset.where || '').split('=');
+    var r = q.data.find(function (x) { return String(x[w[0]]) === w[1]; });
+    return { status: 'ok', row: r };
+  };
+  ST.unskel = function (el, status) { if (status !== 'loading') el.classList.remove('dash-skeleton'); };
+
+  // Legend swatches take the series colors
+  document.querySelectorAll('.st-legend i[data-i]').forEach(function (i) { i.style.background = dash.colors[+i.dataset.i]; });
+  document.querySelectorAll('.st-legend i.st-neg').forEach(function (i) { i.style.background = 'var(--cds-chart-status-critical)'; });
+
+  // Range control redraws every chart
+  document.querySelectorAll('#st-range').forEach(function (sel) {
+    sel.addEventListener('change', function () { ST.years = +sel.value; dash.draw('line'); dash.draw('bar'); });
+  });
+  // Neighborhood menus redraw their own charts
+  document.querySelectorAll('.st-hfig select').forEach(function (s) {
+    s.addEventListener('change', function () { dash.draw('hoodline'); });
+  });
+
+  // Views: Posts and Dashboard. Only `hidden` and aria are set here.
+  function openView(name) {
+    document.querySelectorAll('.st-view').forEach(function (v) { v.hidden = v.id !== name; });
+    document.querySelectorAll('.st-tabs [role="tab"]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('aria-controls') === name)); });
+  }
+  ST.openView = openView;
+  document.querySelectorAll('.st-tabs [role="tab"]').forEach(function (b) {
+    b.addEventListener('click', function () { var n = b.getAttribute('aria-controls'); openView(n); dash.setLink(n); });
+  });
+  function go(hash) {
+    var t = hash && document.getElementById(hash.slice(1));
+    if (!t) return false;
+    var v = t.closest('.st-view');
+    if (v && v.hidden) openView(v.id);
+    if (!t.classList.contains('st-view')) requestAnimationFrame(function () { t.scrollIntoView({ block: 'start' }); });
+    return true;
+  }
+  document.querySelectorAll('.st a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (ev) { if (go(a.getAttribute('href'))) { ev.preventDefault(); dash.setLink(a.getAttribute('href').slice(1)); } });
+  });
+  if (location.hash) go(location.hash);
+
+  // Click a post's graph for a larger image
+  document.querySelectorAll('.st-pbox').forEach(function (box) {
+    function toggle() {
+      var f = box.closest('.st-pfig'); if (!f) return;
+      f.classList.toggle('st-big');
+      box.setAttribute('aria-label', (f.classList.contains('st-big') ? 'Show smaller: ' : 'Show larger: ') + (box.querySelector('.st-ptitle') || {}).textContent);
+      dash.draw('line'); dash.draw('bar');
+    }
+    box.addEventListener('click', toggle);
+    box.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } });
+  });
+
+  // Newest data first: order posts and the sidebar list by each post's data date
+  dash.onData(function () {
+    var q = dash.data('readings');
+    if (q.status !== 'ok' || !Array.isArray(q.data)) return;
+    var when = {};
+    q.data.forEach(function (r) { var d = ST.parse(r.date); if (d) when[r.metric] = d.getTime(); });
+    document.querySelectorAll('.st-post[data-key], .st-side li[data-key]').forEach(function (el) {
+      var t = when[el.dataset.key];
+      el.style.order = t ? String(-Math.round(t / 86400000)) : '0';
+    });
+  });
+})();
+</script>
+
+<script>
+// Single values: headline numbers, changes and dates
+dash.draw('v', function (el) {
+  var r = ST.row(el);
+  if (r.status !== 'ok' || !r.row) { el.textContent = '—'; return; }
+  el.textContent = ST.fmt(el.dataset.fmt, r.row[el.dataset.field]);
+});
+dash.draw('chg', function (el) {
+  var r = ST.row(el);
+  el.classList.remove('st-good', 'st-bad');
+  if (r.status !== 'ok' || !r.row || r.row.change == null) { el.textContent = '—'; return; }
+  var v = r.row.change, g = el.dataset.good;
+  el.textContent = ST.fmt(el.dataset.fmt, v);
+  if (v !== 0 && g !== 'none') el.classList.add((v > 0) === (g === 'up') ? 'st-good' : 'st-bad');
+});
+dash.draw('dir', function (el) {
+  var r = ST.row(el);
+  var w = (el.dataset.words || 'Up,Down,Unchanged').split(',');
+  var v = r.status === 'ok' && r.row ? r.row[el.dataset.field] : null;
+  el.textContent = v == null || isNaN(v) ? '—' : +v > 0 ? w[0] : +v < 0 ? w[1] : w[2];
+});
+dash.draw('hasof', function (el) {
+  var q = dash.data('hoods_latest');
+  var r = q.status === 'ok' && q.data.length ? q.data[0] : null;
+  el.textContent = r ? (el.dataset.period === 'mname' ? d3.utcFormat('%B %Y')(ST.parse(r.date)) : ST.when('month', r.date)) : '—';
+});
+dash.draw('hoodtable', function (tb) {
+  var q = dash.data('hoods_latest');
+  tb.replaceChildren();
+  var cols = [['hood', null], ['zip', null], ['list_price', 'usd'], ['list_price_yoy', 'pctS'], ['ppsf', 'usd'], ['active', 'int'], ['active_yoy', 'pctS'], ['dom', 'days'], ['reduced_share', 'pct'], ['pending_ratio', 'pr']];
+  if (q.status !== 'ok') {
+    var tr0 = document.createElement('tr'), td0 = document.createElement('td');
+    td0.colSpan = cols.length; td0.textContent = q.status === 'error' ? "This table's data didn't load." : '—';
+    tr0.appendChild(td0); tb.appendChild(tr0); return;
+  }
+  q.data.forEach(function (r) {
+    var tr = document.createElement('tr');
+    cols.forEach(function (c) {
+      var td = document.createElement('td'), v = r[c[0]];
+      td.textContent = !c[1] ? String(v == null ? '—' : v) : c[1] === 'pr' ? (v == null ? '—' : d3.format('.2f')(v)) : ST.fmt(c[1], v);
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+});
+dash.draw('fv', function (el) {
+  var q = dash.data(el.dataset.source);
+  var r = q.status === 'ok' && q.data.length ? q.data[+el.dataset.row || 0] : null;
+  el.textContent = r ? ST.fmt(el.dataset.fmt, +r[el.dataset.field]) : '—';
+});
+dash.draw('fdate', function (el) {
+  var q = dash.data(el.dataset.source);
+  var r = q.status === 'ok' && q.data.length ? q.data[+el.dataset.row || 0] : null;
+  var d = r && ST.parse(r[el.dataset.field]);
+  el.textContent = d ? d3.utcFormat('%b %-d, %Y')(d) : '—';
+});
+// The good and the bad: each snapshot indicator that moved, sorted by whether the move is good news
+dash.draw('goodbad', function (ul) {
+  var q = dash.data('readings');
+  ul.replaceChildren();
+  if (q.status !== 'ok') { var l0 = document.createElement('li'); l0.textContent = q.status === 'error' ? "This list's data didn't load." : '—'; ul.appendChild(l0); return; }
+  // metric, name, which direction is good, format
+  var spec = [['stlfsi', 'Financial stress (St. Louis Fed)', 'down', 'n2'], ['nfci', 'Financial conditions index (Chicago Fed)', 'down', 'n2'],
+    ['vix', 'The VIX', 'down', 'n1'], ['hy_spread', 'The high-yield spread', 'down', 'pp'], ['t10y2y', 'The 10-year minus 2-year curve', 'up', 'pp'],
+    ['t10y3m', 'The 10-year minus 3-month curve', 'up', 'pp'], ['wei', 'The Weekly Economic Index', 'up', 'n2'], ['sahm', 'The Sahm rule indicator', 'down', 'pp'],
+    ['rec_prob', 'Recession probability', 'down', 'pct1'], ['cfnai', 'The Chicago Fed activity index', 'up', 'n2'], ['sentiment', 'Consumer sentiment', 'up', 'n1'],
+    ['sp500', 'The S&P 500', 'up', 'int'], ['initial_4wk', 'Initial jobless claims (4-week average)', 'down', 'int'], ['mtg30', 'The 30-year mortgage rate', 'down', 'pct2']];
+  var by = {};
+  q.data.forEach(function (r) { by[r.metric] = r; });
+  var n = 0;
+  spec.forEach(function (s) {
+    var r = by[s[0]];
+    if (!r || r.change == null || r.change === 0 || r.prior == null) return;
+    var good = (r.change > 0) === (s[2] === 'up');
+    if ((ul.dataset.kind === 'good') !== good) return;
+    var li = document.createElement('li');
+    function num(field) {
+      var b = document.createElement('b');
+      b.dataset.source = 'readings'; b.dataset.where = 'metric=' + s[0]; b.dataset.field = field;
+      b.textContent = ST.fmt(s[3], r[field]); return b;
+    }
+    li.append(s[1] + (r.change > 0 ? ' rose to ' : ' fell to '), num('value'), ' from ', num('prior'), '.');
+    ul.appendChild(li); n++;
+  });
+  if (!n) { var l1 = document.createElement('li'); l1.textContent = 'Nothing this week.'; ul.appendChild(l1); }
+});
+dash.draw('asof', function (el) {
+  var r = ST.row(el);
+  el.textContent = r.status === 'ok' && r.row ? ST.when(el.dataset.period, r.row.date) : '—';
+});
+</script>
+
+<script>
+// Charts: line and bar, sized from their box, with a tooltip kept inside the chart
+(function () {
+  function rowsFor(el) {
+    var q = dash.data(el.dataset.source);
+    if (q.status !== 'ok') return { status: q.status };
+    var cols = el.dataset.cols.split(',');
+    var all = q.data.map(function (r) {
+      var o = { date: ST.parse(r.date) };
+      cols.forEach(function (c) { o[c] = r[c] == null || r[c] === '' ? null : +r[c]; });
+      return o;
+    }).filter(function (o) { return o.date && cols.some(function (c) { return o[c] != null; }); });
+    var yrs = el.dataset.all ? 0 : el.dataset.years != null ? +el.dataset.years : ST.years;
+    if (el.dataset.maxyears && (!yrs || yrs > +el.dataset.maxyears)) yrs = +el.dataset.maxyears;
+    if (yrs && all.length) {
+      var end = all[all.length - 1].date, start = d3.utcYear.offset(end, -yrs);
+      all = all.filter(function (o) { return o.date >= start; });
+    }
+    return { status: 'ok', rows: all, cols: cols };
+  }
+
+  function fail(el, status) {
+    ST.unskel(el, status);
+    if (status === 'loading') return;
+    el.replaceChildren();
+    if (status === 'error') { var p = document.createElement('p'); p.className = 'st-fail'; p.textContent = "This chart's data didn't load."; el.appendChild(p); }
+    else el.textContent = '—';
+  }
+
+  function frame(el, ext, fmt) {
+    var W = Math.max(260, el.clientWidth), H = el.closest('.st-big') ? 420 : 220;
+    var y = d3.scaleLinear().domain(ext).nice(5);
+    var tf = ST.axis(fmt, y, 5);
+    var svg = d3.create('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', el.getAttribute('aria-label') || '');
+    el.replaceChildren(svg.node());
+    var probe = svg.append('text').attr('class', 'st-ax').append('tspan');
+    var ml = 0;
+    y.ticks(5).forEach(function (t) { probe.text(tf(t)); ml = Math.max(ml, probe.node().getComputedTextLength()); });
+    probe.node().parentNode.remove();
+    var m = { t: 8, r: 18, b: 24, l: Math.ceil(ml) + 10 };
+    y.range([H - m.b, m.t]);
+    return { svg: svg, y: y, tf: tf, W: W, H: H, m: m };
+  }
+
+  function xAxis(F, x) {
+    var n = Math.max(2, Math.floor((F.W - F.m.l - F.m.r) / 80));
+    F.svg.append('g').attr('transform', 'translate(0,' + (F.H - F.m.b) + ')')
+      .call(d3.axisBottom(x).ticks(n).tickSizeOuter(0));
+    F.svg.append('g').attr('transform', 'translate(' + F.m.l + ',0)')
+      .call(d3.axisLeft(F.y).ticks(5).tickFormat(F.tf).tickSize(-(F.W - F.m.l - F.m.r)))
+      .call(function (g) { g.select('.domain').remove(); });
+  }
+
+  function tooltip(el, F, x, rows, cols, colors, fmt, period, bandW) {
+    var tip = document.createElement('div');
+    tip.className = 'st-tip'; tip.hidden = true; el.appendChild(tip);
+    var guide = F.svg.append('line').attr('y1', F.m.t).attr('y2', F.H - F.m.b)
+      .style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    var bis = d3.bisector(function (d) { return d.date; }).center;
+    F.svg.append('rect').attr('x', F.m.l).attr('y', F.m.t).attr('width', F.W - F.m.l - F.m.r)
+      .attr('height', F.H - F.m.t - F.m.b).style('fill', 'transparent')
+      .on('pointermove', function (ev) {
+        var px = d3.pointer(ev)[0], i = bis(rows, x.invert ? x.invert(px) : null);
+        if (!x.invert) { i = Math.max(0, Math.min(rows.length - 1, Math.floor((px - F.m.l) / bandW))); }
+        var r = rows[i]; if (!r) return;
+        var cx = x.invert ? x(r.date) : x(r.date) + bandW / 2;
+        guide.attr('x1', cx).attr('x2', cx).style('display', null);
+        tip.replaceChildren();
+        var h = document.createElement('div'); h.textContent = ST.when(period, r.date); tip.appendChild(h);
+        cols.forEach(function (c, k) {
+          if (r[c] == null) return;
+          var line = document.createElement('p'); line.style.margin = '2px 0 0';
+          var dot = document.createElement('span'); dot.style.background = colors[k];
+          line.appendChild(dot); line.appendChild(document.createTextNode(ST.fmt(fmt, r[c])));
+          tip.appendChild(line);
+        });
+        tip.hidden = false;
+        var tw = tip.offsetWidth;
+        tip.style.left = Math.max(0, Math.min(F.W - tw, cx + 10 > F.W - tw ? cx - tw - 10 : cx + 10)) + 'px';
+        tip.style.top = F.m.t + 'px';
+      })
+      .on('pointerleave', function () { tip.hidden = true; guide.style('display', 'none'); });
+  }
+
+  dash.draw('line', function (el) {
+    var d = rowsFor(el);
+    if (d.status !== 'ok' || !d.rows.length) return fail(el, d.status === 'ok' ? 'empty' : d.status);
+    ST.unskel(el, 'ok');
+    var rows = d.rows, cols = d.cols, fmt = el.dataset.fmt;
+    var vals = [];
+    rows.forEach(function (r) { cols.forEach(function (c) { if (r[c] != null) vals.push(r[c]); }); });
+    var ext = d3.extent(vals);
+    if (el.dataset.zero) { ext[0] = Math.min(0, ext[0]); ext[1] = Math.max(0, ext[1]); }
+    if (ext[0] === ext[1]) { ext[0] -= 1; ext[1] += 1; }
+    var F = frame(el, ext, fmt);
+    var x = d3.scaleUtc().domain(d3.extent(rows, function (r) { return r.date; })).range([F.m.l, F.W - F.m.r]);
+    xAxis(F, x);
+    if (F.y.domain()[0] < 0 && F.y.domain()[1] > 0) {
+      F.svg.append('line').attr('x1', F.m.l).attr('x2', F.W - F.m.r).attr('y1', F.y(0)).attr('y2', F.y(0))
+        .style('stroke', 'var(--cds-chart-reference)');
+    }
+    var colors = cols.map(function (c, k) { return dash.colors[k]; });
+    cols.forEach(function (c, k) {
+      var line = d3.line().defined(function (r) { return r[c] != null; })
+        .x(function (r) { return x(r.date); }).y(function (r) { return F.y(r[c]); });
+      F.svg.append('path').datum(rows).attr('d', line)
+        .style('fill', 'none').style('stroke', colors[k]).style('stroke-width', 1.75);
+    });
+    if (rows.length <= 24) {
+      cols.forEach(function (c, k) {
+        F.svg.append('g').selectAll('circle').data(rows.filter(function (r) { return r[c] != null; })).join('circle')
+          .attr('cx', function (r) { return x(r.date); }).attr('cy', function (r) { return F.y(r[c]); }).attr('r', 2.5)
+          .style('fill', colors[k]);
+      });
+    }
+    tooltip(el, F, x, rows, cols, colors, fmt, el.dataset.period);
+  });
+
+  dash.draw('bar', function (el) {
+    var d = rowsFor(el);
+    if (d.status !== 'ok' || !d.rows.length) return fail(el, d.status === 'ok' ? 'empty' : d.status);
+    ST.unskel(el, 'ok');
+    var c = d.cols[0], fmt = el.dataset.fmt;
+    var rows = d.rows.filter(function (r) { return r[c] != null; });
+    var ext = d3.extent(rows, function (r) { return r[c]; });
+    ext[0] = Math.min(0, ext[0]); ext[1] = Math.max(0, ext[1]);
+    var F = frame(el, ext, fmt);
+    var t = d3.scaleUtc().domain(d3.extent(rows, function (r) { return r.date; })).range([F.m.l, F.W - F.m.r]);
+    var bandW = (F.W - F.m.l - F.m.r) / rows.length;
+    var x = function (dt) { return F.m.l + d3.bisector(function (r) { return r.date; }).left(rows, dt) * bandW; };
+    xAxis(F, t);
+    F.svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', function (r, i) { return F.m.l + i * bandW + bandW * 0.1; })
+      .attr('width', Math.max(1, bandW * 0.8))
+      .attr('y', function (r) { return F.y(Math.max(0, r[c])); })
+      .attr('height', function (r) { return Math.abs(F.y(r[c]) - F.y(0)); })
+      .style('fill', function (r) { return r[c] < 0 ? 'var(--cds-chart-status-critical)' : dash.colors[0]; });
+    F.svg.append('line').attr('x1', F.m.l).attr('x2', F.W - F.m.r).attr('y1', F.y(0)).attr('y2', F.y(0))
+      .style('stroke', 'var(--cds-chart-axis)');
+    tooltip(el, F, x, rows, [c], [dash.colors[0]], fmt, el.dataset.period, bandW);
+  });
+  // One neighborhood's history, chosen in the chart's own menu, with the Chicago metro where it compares
+  dash.draw('hoodline', function (el) {
+    var q = dash.data('hoods');
+    var fig = el.closest('figure'), sel = fig && fig.querySelector('select');
+    var hood = sel ? sel.value : '';
+    var metroCol = el.dataset.metro, m = metroCol ? dash.data('inventory') : null;
+    var st = q.status !== 'ok' ? q.status : (m && m.status !== 'ok' ? m.status : 'ok');
+    if (st !== 'ok') return fail(el, st);
+    var col = el.dataset.col, fmt = el.dataset.fmt;
+    var metro = {};
+    if (m) m.data.forEach(function (r) { if (r[metroCol] != null && r[metroCol] !== '') metro[r.date] = +r[metroCol]; });
+    var rows = q.data.filter(function (r) { return r.hood === hood && r[col] != null; }).map(function (r) {
+      return { date: ST.parse(r.date), a: +r[col], b: metroCol && metro[r.date] != null ? metro[r.date] : null };
+    }).filter(function (r) { return r.date; });
+    if (!rows.length) return fail(el, 'empty');
+    ST.unskel(el, 'ok');
+    var cols = metroCol ? ['a', 'b'] : ['a'];
+    var vals = [];
+    rows.forEach(function (r) { cols.forEach(function (c) { if (r[c] != null) vals.push(r[c]); }); });
+    var ext = d3.extent(vals);
+    if (fmt === 'int') ext[0] = Math.min(0, ext[0]);
+    if (ext[0] === ext[1]) { ext[0] -= 1; ext[1] += 1; }
+    var F = frame(el, ext, fmt);
+    var x = d3.scaleUtc().domain(d3.extent(rows, function (r) { return r.date; })).range([F.m.l, F.W - F.m.r]);
+    xAxis(F, x);
+    var colors = cols.map(function (c, k) { return dash.colors[k]; });
+    cols.forEach(function (c, k) {
+      F.svg.append('path').datum(rows).attr('d', d3.line().defined(function (r) { return r[c] != null; })
+        .x(function (r) { return x(r.date); }).y(function (r) { return F.y(r[c]); }))
+        .style('fill', 'none').style('stroke', colors[k]).style('stroke-width', 1.75);
+    });
+    tooltip(el, F, x, rows, cols, colors, fmt, 'month');
+  });
+})();
+</script>
+</body>
+</html>
