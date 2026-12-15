@@ -971,6 +971,8 @@ window.ST = window.ST || { years: 10 };
   var sign = function (v, s) { return (v > 0 ? '+' : v < 0 ? '−' : '') + s; };
   var abs = Math.abs;
   ST.parse = parse;
+  // One more decimal, for two readings that round to the same value
+  ST.finer = { n1: 'n2', n2: 'n3', pp: 'pp3', pct1: 'pct2', pct2: 'pct3' };
   // Value formats, by data-fmt
   ST.fmt = function (t, v) {
     if (v == null || isNaN(v)) return '—';
@@ -993,6 +995,9 @@ window.ST = window.ST || { years: 10 };
       case 'm2S': return sign(v, d3.format('.2f')(abs(v)) + 'M');
       case 'n': case 'n1': return d3.format('.1f')(v);
       case 'n2': return d3.format('.2f')(v);
+      case 'n3': return d3.format('.3f')(v);
+      case 'pp3': return d3.format('.3f')(v) + ' pts';
+      case 'pct3': return d3.format('.3f')(v) + '%';
       case 'n1S': return sign(v, d3.format('.1f')(abs(v)));
       case 'idx': return d3.format('.1f')(v);
       case 'int': return d3.format(',')(Math.round(v));
@@ -1178,7 +1183,16 @@ dash.draw('goodbad', function (ul) {
       b.dataset.source = 'readings'; b.dataset.where = 'metric=' + s[0]; b.dataset.field = field;
       b.textContent = ST.fmt(s[3], r[field]); return b;
     }
-    li.append(s[1] + (r.change > 0 ? ' rose to ' : ' fell to '), num('value'), ' from ', num('prior'), '.');
+    // If both readings look the same at the usual precision, show more decimals; skip it if they still match
+    var fmt = s[3], fv = ST.fmt(fmt, r.value), fp = ST.fmt(fmt, r.prior);
+    if (fv === fp) {
+      var finer = ST.finer[fmt];
+      if (!finer) return;
+      fmt = finer; fv = ST.fmt(fmt, r.value); fp = ST.fmt(fmt, r.prior);
+      if (fv === fp) return;
+    }
+    function num2(field) { var b = num(field); b.textContent = ST.fmt(fmt, r[field]); return b; }
+    li.append(s[1] + (r.change > 0 ? ' rose to ' : ' fell to '), num2('value'), ' from ', num2('prior'), '.');
     ul.appendChild(li); n++;
   });
   if (!n) { var l1 = document.createElement('li'); l1.textContent = 'Nothing this week.'; ul.appendChild(l1); }
