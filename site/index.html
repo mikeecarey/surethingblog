@@ -187,7 +187,7 @@ a { color: var(--series-1); }
       </table>
     </div>
     <h4 class="st-h4">The good and the bad</h4>
-    <p class="st-note">Every snapshot indicator that moved since its prior reading, sorted by whether the move was good or bad for the economy.</p>
+    <p class="st-note">Snapshot indicators that moved more than a small amount since their prior reading, sorted by whether the move was good or bad for the economy. Tiny moves are left out as noise.</p>
     <div class="st-gb">
       <div><h5>The good</h5><ul data-draw="goodbad" data-kind="good" data-source="readings"></ul></div>
       <div><h5>The bad</h5><ul data-draw="goodbad" data-kind="bad" data-source="readings"></ul></div>
@@ -1163,18 +1163,20 @@ dash.draw('goodbad', function (ul) {
   var q = dash.data('readings');
   ul.replaceChildren();
   if (q.status !== 'ok') { var l0 = document.createElement('li'); l0.textContent = q.status === 'error' ? "This list's data didn't load." : '—'; ul.appendChild(l0); return; }
-  // metric, name, which direction is good, format
-  var spec = [['stlfsi', 'Financial stress (St. Louis Fed)', 'down', 'n2'], ['nfci', 'Financial conditions index (Chicago Fed)', 'down', 'n2'],
-    ['vix', 'The VIX', 'down', 'n1'], ['hy_spread', 'The high-yield spread', 'down', 'pp'], ['t10y2y', 'The 10-year minus 2-year curve', 'up', 'pp'],
-    ['t10y3m', 'The 10-year minus 3-month curve', 'up', 'pp'], ['wei', 'The Weekly Economic Index', 'up', 'n2'], ['sahm', 'The Sahm rule indicator', 'down', 'pp'],
-    ['rec_prob', 'Recession probability', 'down', 'pct1'], ['cfnai', 'The Chicago Fed activity index', 'up', 'n2'], ['sentiment', 'Consumer sentiment', 'up', 'n1'],
-    ['sp500', 'The S&P 500', 'up', 'int'], ['initial_4wk', 'Initial jobless claims (4-week average)', 'down', 'int'], ['mtg30', 'The 30-year mortgage rate', 'down', 'pct2']];
+  // metric, name, which direction is good, format, smallest move that counts (smaller moves are noise and left out)
+  var spec = [['stlfsi', 'Financial stress (St. Louis Fed)', 'down', 'n2', 0.05], ['nfci', 'Financial conditions index (Chicago Fed)', 'down', 'n2', 0.02],
+    ['vix', 'The VIX', 'down', 'n1', 1], ['hy_spread', 'The high-yield spread', 'down', 'pp', 0.05], ['t10y2y', 'The 10-year minus 2-year curve', 'up', 'pp', 0.05],
+    ['t10y3m', 'The 10-year minus 3-month curve', 'up', 'pp', 0.05], ['wei', 'The Weekly Economic Index', 'up', 'n2', 0.1], ['sahm', 'The Sahm rule indicator', 'down', 'pp', 0.05],
+    ['rec_prob', 'Recession probability', 'down', 'pct1', 1], ['cfnai', 'The Chicago Fed activity index', 'up', 'n2', 0.1], ['sentiment', 'Consumer sentiment', 'up', 'n1', 1],
+    ['sp500', 'The S&P 500', 'up', 'int', 0, 1], ['initial_4wk', 'Initial jobless claims (4-week average)', 'down', 'int', 2000], ['mtg30', 'The 30-year mortgage rate', 'down', 'pct2', 0.05]];
   var by = {};
   q.data.forEach(function (r) { by[r.metric] = r; });
   var n = 0;
   spec.forEach(function (s) {
     var r = by[s[0]];
     if (!r || r.change == null || r.change === 0 || r.prior == null) return;
+    // s[5] is a percent threshold (stock prices); otherwise s[4] is in the indicator's own units
+    if (s[5] ? Math.abs(r.pct) < s[5] : Math.abs(r.change) < s[4]) return;
     var good = (r.change > 0) === (s[2] === 'up');
     if ((ul.dataset.kind === 'good') !== good) return;
     var li = document.createElement('li');
