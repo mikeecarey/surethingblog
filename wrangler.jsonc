@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers: the site is just the static files in site/.
+  // Without this file, builds of any branch other than main fail.
+  "name": "surethingblog",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": "./site" }
+}
