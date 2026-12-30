@@ -1,6 +1,7 @@
 """Sure Thing extra datasets: risk_weekly, risk_monthly, fed_target (FRED) and hoods, hoods_latest (Realtor.com ZIP data).
 Usage: python3 extra.py <outdir>   (needs network access to fred.stlouisfed.org and econdata.s3-us-west-2.amazonaws.com)"""
-import csv, io, json, os, subprocess, sys, datetime as dt
+import csv, io, json, os, re, subprocess, sys, datetime as dt
+from email.utils import parsedate_to_datetime
 from concurrent.futures import ThreadPoolExecutor
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 CODE = open(os.path.abspath(__file__)).read()
@@ -23,10 +24,16 @@ def fred(sid):
 def write(name, rows, source):
     meta = [{"label": "extra.py", "value": CODE, "type": "code", "lang": "python"},
             {"label": "Source", "value": source}, {"label": "Built", "value": BUILT}]
-    json.dump({"rows": rows, "meta": meta}, open(os.path.join(OUT, name + ".json"), "w"), separators=(",", ":"))
+    path = os.path.join(OUT, name + ".json")
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    # Keep the old file when nothing changed, so a run with no new data commits nothing
+    if old.get("rows") == rows and [m for m in old["meta"] if m["label"] == "Source"] == [m for m in meta if m["label"] == "Source"]:
+        print(name, "unchanged")
+        return
+    json.dump({"rows": rows, "meta": meta}, open(path, "w"), separators=(",", ":"))
     print(name, len(rows), rows[0]["date"] if rows else "-", rows[-1]["date"] if rows else "-")
 
-WEEKLY = {"stlfsi": "STLFSI4", "nfci": "NFCI", "t10y2y": "T10Y2Y", "t10y3m": "T10Y3M", "vix": "VIXCLS", "breakeven10": "T10YIE",
+WEEKLY = {"stlfsi": "STLFSI4", "nfci": "NFCI", "t10y2y": "T10Y2Y", "t10y3m": "T10Y3M", "vix": "VIXCLS", "breakeven5": "T5YIE", "breakeven10": "T10YIE",
           "hy_spread": "BAMLH0A0HYM2", "sp500": "SP500", "wei": "WEI", "t2": "DGS2", "fed_upper": "DFEDTARU", "fed_lower": "DFEDTARL"}
 MONTHLY = {"sahm": "SAHMREALTIME", "rec_prob": "RECPROUSM156N", "cfnai": "CFNAI", "usrec": "USREC", "sentiment": "UMCSENT"}
 ids = sorted(set(WEEKLY.values()) | set(MONTHLY.values()))
@@ -69,7 +76,17 @@ order = {h: i for i, (h, _) in enumerate(HOODS)}
 def num(x, scale=1, nd=2):
     try: return round(float(x) * scale, nd)
     except (TypeError, ValueError): return None
-p = subprocess.Popen(["curl", "-sS", "--fail", "https://econdata.s3-us-west-2.amazonaws.com/Reports/Core/RDC_Inventory_Core_Metrics_Zip_History.csv"], stdout=subprocess.PIPE, text=True)
+URL = "https://econdata.s3-us-west-2.amazonaws.com/Reports/Core/RDC_Inventory_Core_Metrics_Zip_History.csv"
+# The file is about 850 MB and changes once a month: skip it unless it is newer than our copy
+head = subprocess.run(["curl", "-sSI", "-m", "60", "--fail", URL], capture_output=True, check=True, text=True).stdout
+modified = parsedate_to_datetime(re.findall(r"(?im)^last-modified: *(.+?)\s*$", head)[-1]).strftime("%Y-%m-%dT%H:%MZ")
+have = os.path.join(OUT, "hoods.json")
+if os.path.exists(have) and "--hoods" not in sys.argv:
+    built = next(m["value"] for m in json.load(open(have))["meta"] if m["label"] == "Built")
+    if built > modified:
+        print("hoods: Realtor.com file unchanged since", modified)
+        raise SystemExit(0)
+p = subprocess.Popen(["curl", "-sS", "--fail", URL], stdout=subprocess.PIPE, text=True)
 rows = []
 for r in csv.DictReader(p.stdout):
     z = r["postal_code"]
