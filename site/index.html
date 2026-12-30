@@ -180,9 +180,9 @@ a { color: var(--series-1); }
   <p>One standing post per release, always showing the newest data and every graph. Newest first.</p>
   <div class="st-topiclist">
   <article class="st-post" id="p-week" data-key="vix">
-    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=vix" data-field="date" data-period="week">—</span></h2>
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=vix" data-field="date" data-period="weekend">—</span></h2>
     <h3 class="st-ptitle-h"><a href="#p-week">Weighing the Week: Indicator Snapshot</a></h3>
-    <p>A weekly check on financial stress, the yield curve and recession risk, in the spirit of Jeff Miller's old "Weighing the Week Ahead" posts. The St. Louis Fed's financial stress index was <b data-draw="v" data-source="readings" data-where="metric=stlfsi" data-field="value" data-fmt="n2">—</b>, the VIX closed the week at <b data-draw="v" data-source="readings" data-where="metric=vix" data-field="value" data-fmt="n1">—</b>, and the 10-year minus 2-year yield curve stood at <b data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="value" data-fmt="pp">—</b>. The Sahm rule indicator was <b data-draw="v" data-source="readings" data-where="metric=sahm" data-field="value" data-fmt="pp">—</b>; a reading of 0.50 or more has marked the start of past recessions.</p>
+    <p>A weekly check on financial stress, the yield curve and recession risk, in the spirit of Jeff Miller's old "Weighing the Week Ahead" posts. The St. Louis Fed's financial stress index was <b data-draw="v" data-source="readings" data-where="metric=stlfsi" data-field="value" data-fmt="n2">—</b>, the VIX was last at <b data-draw="v" data-source="readings" data-where="metric=vix" data-field="value" data-fmt="n1">—</b>, and the 10-year minus 2-year yield curve stood at <b data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="value" data-fmt="pp">—</b>. The Sahm rule indicator was <b data-draw="v" data-source="readings" data-where="metric=sahm" data-field="value" data-fmt="pp">—</b>; a reading of 0.50 or more has marked the start of past recessions.</p>
     <h4 class="st-h4">The indicator snapshot</h4>
     <div class="st-twrap" id="t-snap" data-embeddable>
       <table class="st-table st-snap">
@@ -1078,6 +1078,7 @@ window.ST = window.ST || { years: 10 };
   ST.when = function (period, d) {
     var dt = typeof d === 'string' ? parse(d) : d;
     if (!dt) return '—';
+    if (period === 'weekend') return 'Week ending ' + d3.utcFormat('%b %-d, %Y')(dt);
     if (period === 'week') return 'Week of ' + d3.utcFormat('%b %-d, %Y')(dt);
     if (period === 'mname') return d3.utcFormat('%B')(dt);
     if (period === 'quarter') return 'Q' + (Math.floor(dt.getUTCMonth() / 3) + 1) + ' ' + dt.getUTCFullYear();
