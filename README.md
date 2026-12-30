@@ -11,4 +11,4 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
 
 To preview locally: `cd site && python3 -m http.server`, then open http://localhost:8000.
 
-Hosting: Cloudflare Workers static assets, configured in `wrangler.jsonc`.
+Hosting: Cloudflare Workers static assets, serving `site` and redeploying on each push to `main`.
