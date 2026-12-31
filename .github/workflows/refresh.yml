@@ -1,10 +1,14 @@
-name: Weekly data refresh
+name: Daily refresh
 on:
   schedule:
-    - cron: "20 14 * * 5"   # Fridays, 8:20 AM Chicago standard time
+    # GitHub runs these in UTC, so Chicago times move an hour later in summer
+    - cron: "40 17 * * *"   # 11:40 AM Central (12:40 PM in summer): after the morning releases and Freddie Mac
+    - cron: "20 1 * * *"    # 7:20 PM Central (8:20 PM in summer): tomorrow's calendar and the day's rates
   workflow_dispatch: {}
 permissions:
   contents: write
+concurrency:
+  group: refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -20,10 +24,18 @@ jobs:
           python3 scripts/build.py site/data
       - name: Build the neighborhood, Fed range and indicator datasets
         run: python3 scripts/extra.py site/data
+      - name: Write today's posts
+        id: posts
+        # A post that can't be written fails the run at the end, after everything else is published
+        continue-on-error: true
+        run: python3 scripts/daily.py site/data
       - name: Commit if anything changed
         run: |
           git config user.name "surething-refresh"
           git config user.email "actions@users.noreply.github.com"
           git add site/data
-          git diff --cached --quiet && echo "No new data" || git commit -m "Weekly data refresh $(date -u +%Y-%m-%d)"
+          git diff --cached --quiet && echo "No new data" || git commit -m "Daily refresh $(TZ=America/Chicago date '+%Y-%m-%d %H:%M')"
           git push
+      - name: Report a post that could not be written
+        if: steps.posts.outcome == 'failure'
+        run: echo "A post could not be written; see the 'Write today's posts' step." && exit 1

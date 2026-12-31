@@ -47,7 +47,11 @@ def write(name, rows, series, start=None):
     meta = [{"label": "build.py", "value": CODE, "type": "code", "lang": "python"},
             {"label": "Source", "value": "FRED (Federal Reserve Bank of St. Louis), series: " + ", ".join(series)},
             {"label": "Built", "value": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}]
-    with open(os.path.join(OUT, name + ".json"), "w") as f:
+    path = os.path.join(OUT, name + ".json")
+    if os.path.exists(path) and json.load(open(path))["rows"] == rows:
+        print(name, "unchanged")          # keep the old file, so a run with no new data commits nothing
+        return rows
+    with open(path, "w") as f:
         json.dump({"rows": rows, "meta": meta}, f, separators=(",", ":"))
     print(name, len(rows), rows[-1]["date"] if rows else "-")
     return rows

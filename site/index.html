@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sure Thing: Chicago housing and the economy, every week</title>
-<meta name="description" content="Weekly posts and charts on Chicago housing, mortgage rates, jobs, inflation and recession risk, written from the latest public data. By Mike Carey, Chicago real estate broker.">
+<title>Sure Thing: Chicago housing and the economy, every day</title>
+<meta name="description" content="Daily posts and charts on Chicago housing, mortgage rates, jobs, inflation and recession risk, written from the latest public data. By Mike Carey, Chicago real estate broker.">
 <meta property="og:title" content="Sure Thing">
-<meta property="og:description" content="Chicago housing and the economy, every week.">
+<meta property="og:description" content="Chicago housing and the economy, every day.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3a5f'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -20,7 +20,7 @@
   --cds-pad-sm: 6px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-radius: 6px;
   --cds-chart-grid: #eceef1; --cds-chart-axis: #c7ccd3; --cds-chart-reference: #9aa1ab; --cds-chart-muted: #b8bec7; --cds-chart-status-critical: #c0392b;
   --cds-text-secondary: #5d636e; --cds-surface-popover: #ffffff; --cds-border: #dfe2e7; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.12);
-  --series-1: #1f5fa8; --series-2: #d1495b; --series-3: #2a9d8f; --series-4: #e09f3e; --series-5: #6d597a; --series-6: #7a8b99;
+  --series-1: #1f5fa8; --series-2: #d1495b; --series-3: #2a9d8f; --series-4: #e09f3e; --series-5: #6d597a; --series-6: #7a8b99; --st-recession: #d6e4f3; --st-ink-line: #1b1d21;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -28,7 +28,7 @@
     --color-ok: #4cc28a; --color-bad: #ef6b5c;
     --cds-chart-grid: #262a30; --cds-chart-axis: #3a4048; --cds-chart-reference: #6b727c; --cds-text-secondary: #a3a9b3;
     --cds-surface-popover: #23272c; --cds-border: #30353c;
-    --series-1: #6aa5e8; --series-2: #f07386; --series-3: #4fc1b3; --series-4: #f0b45e; --series-5: #a88bbd; --series-6: #9aabb9;
+    --series-1: #4a8fdc; --series-2: #dd5f74; --series-3: #35a597; --series-4: #f0b45e; --series-5: #a88bbd; --series-6: #9aabb9; --st-recession: #263444; --cds-chart-muted: #59616c; --st-ink-line: #e8eaed;
   }
 }
 html { background: var(--color-bg); }
@@ -41,6 +41,18 @@ a { color: var(--series-1); }
 .dash-skeleton::after { content: ""; position: absolute; inset: 8px 0; border-radius: var(--cds-radius); background: linear-gradient(90deg, var(--cds-chart-grid), var(--color-border-line), var(--cds-chart-grid)); background-size: 200% 100%; opacity: .6; }
 @media (prefers-reduced-motion: no-preference) { .dash-skeleton::after { animation: st-shimmer 1.4s linear infinite; } }
 @keyframes st-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.st-dayhead { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-md); }
+.st-daily .st-post { margin-bottom: var(--cds-gap-lg); }
+.st-daily ul.st-plist { margin: 0 0 var(--cds-gap-md); padding-left: 1.2em; max-width: 44em; }
+.st-daily .st-plist li { margin: 0 0 6px; }
+.st-pnote { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-family: var(--font-anthropic-sans); }
+.st-older { font: inherit; background: none; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); color: var(--color-fg); padding: 8px 14px; cursor: pointer; margin-bottom: var(--cds-gap-xl); }
+.st-older:hover { background: var(--cds-chart-grid); }
+.st-topics { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
+.st-topics + p { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-lg); }
+.st-src { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--cds-gap-md); font-family: var(--font-anthropic-sans); font-size: 12px; color: var(--color-fg-muted); margin-top: 6px; }
+.st-src i { display: inline-block; width: 12px; height: 10px; background: var(--st-recession); border: 1px solid var(--color-border-line); margin-right: 5px; vertical-align: -1px; }
+.st-now { paint-order: stroke; stroke: var(--color-panel); stroke-width: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .st-sitefoot { margin-top: var(--cds-gap-xl); padding-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .st-sitefoot a { color: inherit; }
 
@@ -95,6 +107,7 @@ a { color: var(--series-1); }
 .st-post { border-bottom: 1px solid var(--color-border-line); padding-bottom: var(--cds-gap-lg); margin-bottom: var(--cds-gap-lg); font-family: var(--font-anthropic-serif); line-height: 1.6; }
 .st-post p { margin: 0 0 var(--cds-gap-md); max-width: 44em; }
 .st-post b, .st-post span[data-draw="v"] { font-variant-numeric: tabular-nums; }
+.st-topiclist { display: flex; flex-direction: column; }
 .st-day { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); text-transform: uppercase; letter-spacing: .06em; color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
 .st-ptitle-h { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); line-height: 1.3; margin: 0 0 var(--cds-gap-md); }
 .st-ptitle-h a { text-decoration: none; }
@@ -104,6 +117,7 @@ a { color: var(--series-1); }
 .st-pbox { border: 1px solid var(--color-border-line); background: var(--color-panel); padding: var(--cds-pad-md); cursor: zoom-in; }
 .st-big .st-pbox { cursor: zoom-out; }
 .st-ptitle { font-family: var(--font-anthropic-sans); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-body); text-align: center; }
+.st-pbox { font-family: var(--font-anthropic-sans); }
 .st-pbox .st-legend { justify-content: center; }
 .st-pfig figcaption { font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
 .st-pfig > p { font-size: var(--cds-font-size-body); }
@@ -150,7 +164,7 @@ a { color: var(--series-1); }
 <header class="st-head" id="top">
   <h1>Sure Thing</h1>
   <p class="st-by">By <a href="#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty</p>
-  <p class="st-sub">Housing and economic data from FRED, refreshed weekly. Chart selection inspired by Bill McBride's <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a>; this is an independent page and not affiliated with him.</p>
+  <p class="st-sub">Housing and economic data from FRED, checked for new releases every day. Chart selection inspired by Bill McBride's <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a>; this is an independent page and not affiliated with him.</p>
   <p class="st-take" id="takeaway">Chicago home prices are <b data-draw="v" data-source="latest" data-where="metric=cs_chi_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier, against <b data-draw="v" data-source="latest" data-where="metric=cs_nat_yoy" data-field="value" data-fmt="pctS">—</b> nationally (Case-Shiller, <span data-draw="asof" data-source="latest" data-where="metric=cs_chi_yoy" data-field="date" data-period="month">—</span>). The 30-year mortgage rate is <b data-draw="v" data-source="latest" data-where="metric=mtg30" data-field="value" data-fmt="pct2">—</b>, <b data-draw="v" data-source="latest" data-where="metric=mtg30_yr" data-field="change" data-fmt="ppS">—</b> from a year ago. Unemployment is <b data-draw="v" data-source="latest" data-where="metric=unrate" data-field="value" data-fmt="pct1">—</b> and CPI inflation <b data-draw="v" data-source="latest" data-where="metric=cpi_yoy" data-field="value" data-fmt="pct1">—</b>.</p>
   <div class="st-tabs" role="tablist" aria-label="Views">
     <button type="button" role="tab" id="tab-posts" aria-controls="posts" aria-selected="true">Posts</button>
@@ -161,10 +175,14 @@ a { color: var(--series-1); }
 <section class="st-view" id="posts" role="tabpanel" aria-labelledby="tab-posts">
 <div class="st-blog">
 <div class="st-main">
+  <div class="st-daily" id="daily" data-draw="daily" data-source="posts"></div>
+  <h2 class="st-topics" id="topics">Every topic, latest numbers</h2>
+  <p>One standing post per release, always showing the newest data and every graph. Newest first.</p>
+  <div class="st-topiclist">
   <article class="st-post" id="p-week" data-key="vix">
-    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=vix" data-field="date" data-period="week">—</span></h2>
+    <h2 class="st-day"><span data-draw="asof" data-source="readings" data-where="metric=vix" data-field="date" data-period="weekend">—</span></h2>
     <h3 class="st-ptitle-h"><a href="#p-week">Weighing the Week: Indicator Snapshot</a></h3>
-    <p>A weekly check on financial stress, the yield curve and recession risk, in the spirit of Jeff Miller's old "Weighing the Week Ahead" posts. The St. Louis Fed's financial stress index was <b data-draw="v" data-source="readings" data-where="metric=stlfsi" data-field="value" data-fmt="n2">—</b>, the VIX closed the week at <b data-draw="v" data-source="readings" data-where="metric=vix" data-field="value" data-fmt="n1">—</b>, and the 10-year minus 2-year yield curve stood at <b data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="value" data-fmt="pp">—</b>. The Sahm rule indicator was <b data-draw="v" data-source="readings" data-where="metric=sahm" data-field="value" data-fmt="pp">—</b>; a reading of 0.50 or more has marked the start of past recessions.</p>
+    <p>A weekly check on financial stress, the yield curve and recession risk, in the spirit of Jeff Miller's old "Weighing the Week Ahead" posts. The St. Louis Fed's financial stress index was <b data-draw="v" data-source="readings" data-where="metric=stlfsi" data-field="value" data-fmt="n2">—</b>, the VIX was last at <b data-draw="v" data-source="readings" data-where="metric=vix" data-field="value" data-fmt="n1">—</b>, and the 10-year minus 2-year yield curve stood at <b data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="value" data-fmt="pp">—</b>. The Sahm rule indicator was <b data-draw="v" data-source="readings" data-where="metric=sahm" data-field="value" data-fmt="pp">—</b>; a reading of 0.50 or more has marked the start of past recessions.</p>
     <h4 class="st-h4">The indicator snapshot</h4>
     <div class="st-twrap" id="t-snap" data-embeddable>
       <table class="st-table st-snap">
@@ -176,6 +194,7 @@ a { color: var(--series-1); }
         <tr><th scope="row">High-yield bond spread</th><td><span data-draw="v" data-source="readings" data-where="metric=hy_spread" data-field="value" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=hy_spread" data-field="prior" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=hy_spread" data-field="yr_value" data-fmt="pp">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=hy_spread" data-field="date" data-period="week">—</span></td><td class="st-mean">Extra yield on junk bonds over Treasuries; it widens when credit risk rises.</td></tr>
         <tr><th scope="row">Yield curve: 10-year minus 2-year</th><td><span data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="value" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="prior" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=t10y2y" data-field="yr_value" data-fmt="pp">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=t10y2y" data-field="date" data-period="week">—</span></td><td class="st-mean">Below zero (inverted) has come before most recessions.</td></tr>
         <tr><th scope="row">Yield curve: 10-year minus 3-month</th><td><span data-draw="v" data-source="readings" data-where="metric=t10y3m" data-field="value" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=t10y3m" data-field="prior" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=t10y3m" data-field="yr_value" data-fmt="pp">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=t10y3m" data-field="date" data-period="week">—</span></td><td class="st-mean">The Fed's preferred version of the recession signal.</td></tr>
+        <tr><th scope="row">5-year breakeven inflation</th><td><span data-draw="v" data-source="readings" data-where="metric=breakeven5" data-field="value" data-fmt="pct2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=breakeven5" data-field="prior" data-fmt="pct2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=breakeven5" data-field="yr_value" data-fmt="pct2">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=breakeven5" data-field="date" data-period="week">—</span></td><td class="st-mean">The bond market's expected inflation rate over 5 years.</td></tr>
         <tr><th scope="row">10-year breakeven inflation</th><td><span data-draw="v" data-source="readings" data-where="metric=breakeven10" data-field="value" data-fmt="pct2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=breakeven10" data-field="prior" data-fmt="pct2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=breakeven10" data-field="yr_value" data-fmt="pct2">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=breakeven10" data-field="date" data-period="week">—</span></td><td class="st-mean">The bond market's expected inflation rate over 10 years.</td></tr>
         <tr><th scope="row">NY Fed Weekly Economic Index</th><td><span data-draw="v" data-source="readings" data-where="metric=wei" data-field="value" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=wei" data-field="prior" data-fmt="n2">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=wei" data-field="yr_value" data-fmt="n2">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=wei" data-field="date" data-period="week">—</span></td><td class="st-mean">Scaled to 4-quarter GDP growth; around 2 to 3 is a normal pace.</td></tr>
         <tr><th scope="row">Sahm rule recession indicator</th><td><span data-draw="v" data-source="readings" data-where="metric=sahm" data-field="value" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=sahm" data-field="prior" data-fmt="pp">—</span></td><td><span data-draw="v" data-source="readings" data-where="metric=sahm" data-field="yr_value" data-fmt="pp">—</span></td><td class="st-asof"><span data-draw="asof" data-source="readings" data-where="metric=sahm" data-field="date" data-period="month">—</span></td><td class="st-mean">A reading of 0.50 or more has marked the start of every recession since 1970.</td></tr>
@@ -211,19 +230,37 @@ a { color: var(--series-1); }
       <p>Below zero, the curve is inverted.</p>
     </figure>
     <figure class="st-pfig" id="g-recess" data-embeddable>
-      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Recession Indicators larger">
-        <div class="st-ptitle">Recession Indicators</div>
-        <div class="st-legend"><span><i data-i="0"></i>Sahm rule (points)</span><span><i data-i="1"></i>Recession probability (%)</span></div>
-        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_monthly" data-cols="sahm,rec_prob" data-fmt="n" data-period="month" data-years="40" data-zero="1" role="img" aria-label="Line chart of the Sahm rule indicator and the Chauvet-Piger recession probability"></div>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Sahm Rule Recession Indicator larger">
+        <div class="st-ptitle">Sahm Rule Recession Indicator</div>
+        <div class="st-legend"><span><i data-i="0"></i>Sahm rule, percentage points</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_monthly" data-cols="sahm" data-fmt="pp" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart: Sahm Rule Recession Indicator"></div>
       </div>
       <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
-      <p>The two use different units: the Sahm rule is in percentage points, and the probability runs 0 to 100.</p>
+      <p>A reading of 0.50 or more has marked the start of past recessions.</p>
+    </figure>
+    <figure class="st-pfig" id="g-recprob" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Recession Probability larger">
+        <div class="st-ptitle">Recession Probability</div>
+        <div class="st-legend"><span><i data-i="0"></i>Chauvet-Piger model</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_monthly" data-cols="rec_prob" data-fmt="pct" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart: Recession Probability"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>The model's estimate of the chance the economy is in recession in a given month.</p>
     </figure>
     <figure class="st-pfig" id="g-vix" data-embeddable>
-      <div class="st-pbox" tabindex="0" role="button" aria-label="Show VIX and High-Yield Spread larger">
-        <div class="st-ptitle">VIX and High-Yield Spread</div>
-        <div class="st-legend"><span><i data-i="0"></i>VIX</span><span><i data-i="1"></i>High-yield spread (points)</span></div>
-        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_weekly" data-cols="vix,hy_spread" data-fmt="n" data-period="week" data-years="10" data-zero="1" role="img" aria-label="Line chart of the VIX and the high-yield bond spread"></div>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show VIX larger">
+        <div class="st-ptitle">VIX</div>
+        <div class="st-legend"><span><i data-i="0"></i>VIX, last close of each week</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_weekly" data-cols="vix" data-fmt="n1" data-period="week" data-years="20" data-zero="1" role="img" aria-label="Line chart: VIX"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Expected stock volatility. Readings above about 25 signal elevated fear.</p>
+    </figure>
+    <figure class="st-pfig" id="g-hy" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show High-Yield Bond Spread larger">
+        <div class="st-ptitle">High-Yield Bond Spread</div>
+        <div class="st-legend"><span><i data-i="0"></i>High-yield spread, percentage points</span></div>
+        <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_weekly" data-cols="hy_spread" data-fmt="pp" data-period="week" data-years="10" data-zero="1" role="img" aria-label="Line chart: High-Yield Bond Spread"></div>
       </div>
       <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
       <p>FRED carries only about three years of the high-yield spread.</p>
@@ -371,6 +408,15 @@ a { color: var(--series-1); }
     <h3 class="st-ptitle-h"><a href="#p-inv">Realtor.com: Active Listings <span data-draw="dir" data-source="readings" data-where="metric=us_active_yoy" data-field="value" data-words="Up,Down,Unchanged">—</span> <span data-draw="v" data-source="readings" data-where="metric=us_active_yoy" data-field="value" data-fmt="pctA">—</span> Year-over-Year in <span data-draw="asof" data-source="readings" data-where="metric=us_active_yoy" data-field="date" data-period="mname">—</span></a></h3>
     <p>Realtor.com counted <b data-draw="v" data-source="readings" data-where="metric=us_active" data-field="value" data-fmt="int">—</b> active listings nationwide in <span data-draw="asof" data-source="readings" data-where="metric=us_active_yoy" data-field="date" data-period="mname">—</span>, <b data-draw="v" data-source="readings" data-where="metric=us_active_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier. The national median list price was <b data-draw="v" data-source="readings" data-where="metric=us_list_price" data-field="value" data-fmt="usd">—</b>, and the median home spent <b data-draw="v" data-source="readings" data-where="metric=us_dom" data-field="value" data-fmt="days">—</b> on the market.</p>
     <p><b>Chicago:</b> active listings in the metro area were <b data-draw="v" data-source="readings" data-where="metric=chi_active" data-field="value" data-fmt="int">—</b>, <b data-draw="v" data-source="readings" data-where="metric=chi_active_yoy" data-field="value" data-fmt="pctS">—</b> year-over-year. The median list price was <b data-draw="v" data-source="readings" data-where="metric=chi_list_price" data-field="value" data-fmt="usd">—</b> (<b data-draw="v" data-source="readings" data-where="metric=chi_list_price" data-field="yr_pct" data-fmt="pctS">—</b> from a year ago), and median days on market was <b data-draw="v" data-source="readings" data-where="metric=chi_dom" data-field="value" data-fmt="days">—</b>.</p>
+    <figure class="st-pfig" id="g-inv-season" data-embeddable>
+      <div class="st-pbox" tabindex="0" role="button" aria-label="Show Chicago Active Listings by Year larger">
+        <div class="st-ptitle">Chicago Active Listings by Year</div>
+        <div class="st-legend"></div>
+        <div class="st-chart dash-skeleton" data-draw="season" data-source="inventory" data-cols="chi_active" data-fmt="int" data-period="month" data-years="0" data-zero="1" role="img" aria-label="Line chart: Chicago Active Listings by Year"></div>
+      </div>
+      <figcaption><b><i>Click on graph for larger image.</i></b></figcaption>
+      <p>Each line is one calendar year. Inventory normally peaks in the second half of the year and falls in the winter.</p>
+    </figure>
     <figure class="st-pfig" id="g-inv" data-embeddable>
       <div class="st-pbox" tabindex="0" role="button" aria-label="Show Active Listings, Year-over-Year Change larger">
         <div class="st-ptitle">Active Listings, Year-over-Year Change</div>
@@ -550,6 +596,7 @@ a { color: var(--series-1); }
     </figure>
     <p class="st-pfoot">Source: Census Bureau, Federal Reserve and BEA, via FRED · <a href="#p-retail">Permalink</a></p>
   </article>
+  </div>
 </div>
 <aside class="st-side" aria-label="Sidebar">
   <div class="st-agent" id="contact">
@@ -559,7 +606,7 @@ a { color: var(--series-1); }
     <a href="mailto:mike@dgadvisorsgroup.com">mike@dgadvisorsgroup.com</a>
     <a href="tel:+18123613749">812-361-3749</a>
   </div>
-  <h4>Latest posts</h4>
+  <h4>Topics</h4>
   <ul>
       <li data-key="vix"><a href="#p-week">Weighing the week</a></li>
       <li data-key="mtg30"><a href="#p-mtg">Mortgage rates</a></li>
@@ -621,12 +668,13 @@ a { color: var(--series-1); }
     <li><a href="https://seekingalpha.com/author/jeff-miller/analysis" target="_blank" rel="noopener">Jeff Miller's archive</a><span>Years of "Weighing the Week Ahead" posts on Seeking Alpha.</span></li>
   </ul>
   <h4>About</h4>
-  <p>Each post is written from the newest FRED release and updates when the data does. Posts are ordered by data date, newest first. The format follows Bill McBride's <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a>; this page has none of his text or analysis and isn't affiliated with him.</p>
+  <p>New posts go up when a release comes out, with a look ahead most evenings, the week's schedule on Saturday and Weighing the Week on Sunday. They're written automatically from the published data. The rhythm and format follow Bill McBride's <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a> and Jeff Miller's Weighing the Week Ahead; this page has none of their text or analysis and isn't affiliated with either.</p>
 </aside>
 </div>
 </section>
 
 <section class="st-view" id="dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+<p class="st-note">Light blue bars on the charts mark recessions, as dated by the National Bureau of Economic Research.</p>
 <nav class="st-bar" aria-label="Sections">
   <a href="#overview">Overview</a><a href="#chicago">Chicago</a><a href="#neighborhoods">Neighborhoods</a><a href="#prices">Prices</a><a href="#building">Construction &amp; new homes</a><a href="#market">Sales, inventory &amp; rates</a><a href="#finance">Housing finance</a><a href="#inflation">Inflation</a><a href="#jobs">Jobs</a><a href="#activity">Growth</a>
   <label for="st-range">Charts show
@@ -859,6 +907,9 @@ a { color: var(--series-1); }
     <figure class="st-card" id="c-ff" data-embeddable><h3>Effective fed funds rate</h3><p class="st-sub">Monthly average, so it lags a change in the Fed's target range</p>
       <div class="st-legend"><span><i data-i="0"></i>Fed funds</span></div>
       <div class="st-chart dash-skeleton" data-draw="line" data-source="inflation" data-cols="fed_funds" data-fmt="pct" data-zero="1" data-period="month" role="img" aria-label="Line chart of the effective federal funds rate"></div></figure>
+    <figure class="st-card" id="c-breakeven" data-embeddable><h3>Breakeven inflation</h3><p class="st-sub">Average inflation the Treasury market is pricing over the next 5 and 10 years, % (weekly)</p>
+      <div class="st-legend"><span><i data-i="0"></i>5-year</span><span><i data-i="1"></i>10-year</span></div>
+      <div class="st-chart dash-skeleton" data-draw="line" data-source="risk_weekly" data-cols="breakeven5,breakeven10" data-fmt="pct2" data-period="week" role="img" aria-label="Line chart of 5-year and 10-year breakeven inflation rates"></div></figure>
   </div>
 </section>
 
@@ -913,7 +964,7 @@ a { color: var(--series-1); }
 </section>
 </div>
 <footer class="st-sitefoot">
-  <p>Data from FRED (Federal Reserve Bank of St. Louis), Realtor.com and the original publishers named in each post, refreshed every Friday. Nothing here is investment advice. Format inspired by Bill McBride's Calculated Risk and Jeff Miller's Weighing the Week Ahead; not affiliated with either.</p>
+  <p>Data from FRED (Federal Reserve Bank of St. Louis), Realtor.com and the original publishers named in each post, checked for new releases twice a day. Posts are written automatically from the data. Nothing here is investment advice. Format inspired by Bill McBride's Calculated Risk and Jeff Miller's Weighing the Week Ahead; not affiliated with either.</p>
   <p>© Mike Carey · Fulton Grace Realty · <a href="mailto:mike@dgadvisorsgroup.com">Contact</a></p>
 </footer>
 </div>
@@ -937,7 +988,7 @@ dash.calc('readings', {
       ['claims', 'initial initial_4wk continued', 52],
       ['quarterly', 'gdp_growth delinq homeown rent_vacancy resinv_gdp', 4],
       ['activity', 'retail_yoy indpro_yoy vehicle_sales', 12],
-      ['risk_weekly', 'stlfsi nfci vix hy_spread t10y2y t10y3m breakeven10 wei sp500', 52],
+      ['risk_weekly', 'stlfsi nfci vix hy_spread t10y2y t10y3m breakeven5 breakeven10 wei sp500', 52],
       ['risk_monthly', 'sahm rec_prob cfnai sentiment', 12]
     ];
     const r3 = (v) => v == null || !isFinite(v) ? null : Math.round(v * 1000) / 1000;
@@ -1027,6 +1078,7 @@ window.ST = window.ST || { years: 10 };
   ST.when = function (period, d) {
     var dt = typeof d === 'string' ? parse(d) : d;
     if (!dt) return '—';
+    if (period === 'weekend') return 'Week ending ' + d3.utcFormat('%b %-d, %Y')(dt);
     if (period === 'week') return 'Week of ' + d3.utcFormat('%b %-d, %Y')(dt);
     if (period === 'mname') return d3.utcFormat('%B')(dt);
     if (period === 'quarter') return 'Q' + (Math.floor(dt.getUTCMonth() / 3) + 1) + ' ' + dt.getUTCFullYear();
@@ -1077,16 +1129,18 @@ window.ST = window.ST || { years: 10 };
   if (location.hash) go(location.hash);
 
   // Click a post's graph for a larger image
-  document.querySelectorAll('.st-pbox').forEach(function (box) {
+  ST.zoom = function (box) {
     function toggle() {
       var f = box.closest('.st-pfig'); if (!f) return;
       f.classList.toggle('st-big');
       box.setAttribute('aria-label', (f.classList.contains('st-big') ? 'Show smaller: ' : 'Show larger: ') + (box.querySelector('.st-ptitle') || {}).textContent);
-      dash.draw('line'); dash.draw('bar');
+      ST.redraw();
     }
     box.addEventListener('click', toggle);
     box.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } });
-  });
+  };
+  ST.redraw = function () { dash.draw('line'); dash.draw('bar'); dash.draw('season'); };
+  document.querySelectorAll('.st-pbox').forEach(ST.zoom);
 
   // Newest data first: order posts and the sidebar list by each post's data date
   dash.onData(function () {
@@ -1219,6 +1273,7 @@ dash.draw('asof', function (el) {
     }).filter(function (o) { return o.date && cols.some(function (c) { return o[c] != null; }); });
     var yrs = el.dataset.all ? 0 : el.dataset.years != null ? +el.dataset.years : ST.years;
     if (el.dataset.maxyears && (!yrs || yrs > +el.dataset.maxyears)) yrs = +el.dataset.maxyears;
+    if (el.dataset.until) { var cut = ST.parse(el.dataset.until); all = all.filter(function (o) { return o.date <= cut; }); }
     if (yrs && all.length) {
       var end = all[all.length - 1].date, start = d3.utcYear.offset(end, -yrs);
       all = all.filter(function (o) { return o.date >= start; });
@@ -1235,7 +1290,7 @@ dash.draw('asof', function (el) {
   }
 
   function frame(el, ext, fmt) {
-    var W = Math.max(260, el.clientWidth), H = el.closest('.st-big') ? 420 : 220;
+    var W = Math.max(260, el.clientWidth), H = el.closest('.st-big') ? Math.min(560, Math.max(320, W * 0.5)) : el.closest('.st-pfig') ? (W < 440 ? 240 : 320) : 220;
     var y = d3.scaleLinear().domain(ext).nice(5);
     var tf = ST.axis(fmt, y, 5);
     var svg = d3.create('svg').attr('width', W).attr('height', H)
@@ -1248,6 +1303,50 @@ dash.draw('asof', function (el) {
     var m = { t: 8, r: 18, b: 24, l: Math.ceil(ml) + 10 };
     y.range([H - m.b, m.t]);
     return { svg: svg, y: y, tf: tf, W: W, H: H, m: m };
+  }
+
+  // Recessions as light bars behind the data, from FRED's monthly NBER indicator (USREC)
+  function recessions(el, F, x) {
+    var q = dash.data('risk_monthly');
+    if (q.status !== 'ok') { footer(el, false); return; }
+    if (!ST.rec || ST.rec.from !== q.data) {
+      var bars = [], on = null;
+      q.data.forEach(function (r) {
+        if (r.usrec == null) return;
+        var d = ST.parse(r.date);
+        if (+r.usrec && !on) { on = { a: d }; bars.push(on); }
+        if (+r.usrec) on.b = d3.utcMonth.offset(d, 1); else on = null;
+      });
+      ST.rec = { from: q.data, bars: bars };
+    }
+    var d0 = x.domain()[0], d1 = x.domain()[1];
+    var show = ST.rec.bars.filter(function (b) { return b.b > d0 && b.a < d1; });
+    F.svg.insert('g', ':first-child').selectAll('rect').data(show).join('rect')
+      .attr('x', function (b) { return x(b.a < d0 ? d0 : b.a); })
+      .attr('width', function (b) { return Math.max(1, x(b.b > d1 ? d1 : b.b) - x(b.a < d0 ? d0 : b.a)); })
+      .attr('y', F.m.t).attr('height', F.H - F.m.t - F.m.b).style('fill', 'var(--st-recession)');
+    footer(el, show.length > 0);
+  }
+  // Line under a post's graph: what the shading means, and the site's name on the graph itself
+  function footer(el, shaded, now) {
+    var box = el.closest('.st-pbox'); if (!box) return;
+    var f = box.querySelector('.st-src');
+    if (!f) { f = document.createElement('div'); f.className = 'st-src'; box.appendChild(f); }
+    if (now) { f.firstChild.appendChild(document.createTextNode((f.firstChild.childNodes.length ? ' · ' : '') + 'Dashed line: now, ' + now)); return; }
+    f.replaceChildren();
+    var a = document.createElement('span');
+    if (shaded) { a.appendChild(document.createElement('i')); a.appendChild(document.createTextNode('Recessions')); }
+    var b = document.createElement('span'); b.textContent = 'surethingblog.com';
+    f.append(a, b);
+  }
+  // Dashed line at the current level, labeled, on a post's single-series graph
+  function nowLine(el, F, x, rows, c, fmt) {
+    if (!el.closest('.st-pfig')) return;
+    var last = rows.filter(function (r) { return r[c] != null; }).pop(); if (!last) return;
+    var yy = F.y(last[c]);
+    F.svg.append('line').attr('x1', F.m.l).attr('x2', F.W - F.m.r).attr('y1', yy).attr('y2', yy)
+      .style('stroke', 'var(--st-ink-line)').style('stroke-dasharray', '5 4').style('stroke-width', 1);
+    footer(el, null, ST.fmt(fmt, last[c]));
   }
 
   function xAxis(F, x) {
@@ -1302,7 +1401,7 @@ dash.draw('asof', function (el) {
     if (ext[0] === ext[1]) { ext[0] -= 1; ext[1] += 1; }
     var F = frame(el, ext, fmt);
     var x = d3.scaleUtc().domain(d3.extent(rows, function (r) { return r.date; })).range([F.m.l, F.W - F.m.r]);
-    xAxis(F, x);
+    xAxis(F, x); recessions(el, F, x);
     if (F.y.domain()[0] < 0 && F.y.domain()[1] > 0) {
       F.svg.append('line').attr('x1', F.m.l).attr('x2', F.W - F.m.r).attr('y1', F.y(0)).attr('y2', F.y(0))
         .style('stroke', 'var(--cds-chart-reference)');
@@ -1312,7 +1411,7 @@ dash.draw('asof', function (el) {
       var line = d3.line().defined(function (r) { return r[c] != null; })
         .x(function (r) { return x(r.date); }).y(function (r) { return F.y(r[c]); });
       F.svg.append('path').datum(rows).attr('d', line)
-        .style('fill', 'none').style('stroke', colors[k]).style('stroke-width', 1.75);
+        .style('fill', 'none').style('stroke', colors[k]).style('stroke-width', 2);
     });
     if (rows.length <= 24) {
       cols.forEach(function (c, k) {
@@ -1321,6 +1420,7 @@ dash.draw('asof', function (el) {
           .style('fill', colors[k]);
       });
     }
+    if (cols.length === 1) nowLine(el, F, x, rows, cols[0], fmt);
     tooltip(el, F, x, rows, cols, colors, fmt, el.dataset.period);
   });
 
@@ -1336,7 +1436,7 @@ dash.draw('asof', function (el) {
     var t = d3.scaleUtc().domain(d3.extent(rows, function (r) { return r.date; })).range([F.m.l, F.W - F.m.r]);
     var bandW = (F.W - F.m.l - F.m.r) / rows.length;
     var x = function (dt) { return F.m.l + d3.bisector(function (r) { return r.date; }).left(rows, dt) * bandW; };
-    xAxis(F, t);
+    xAxis(F, t); recessions(el, F, t);
     F.svg.append('g').selectAll('rect').data(rows).join('rect')
       .attr('x', function (r, i) { return F.m.l + i * bandW + bandW * 0.1; })
       .attr('width', Math.max(1, bandW * 0.8))
@@ -1348,7 +1448,66 @@ dash.draw('asof', function (el) {
     tooltip(el, F, x, rows, [c], [dash.colors[0]], fmt, el.dataset.period, bandW);
   });
   // One neighborhood's history, chosen in the chart's own menu, with the Chicago metro where it compares
-  dash.draw('hoodline', function (el) {
+    // One line per calendar year: this year red, last year dashed blue, 2019 black, other years gray
+  dash.draw('season', function (el) {
+    var c = el.dataset.cols, d = rowsFor(el), fmt = el.dataset.fmt;
+    if (d.status !== 'ok' || !d.rows.length) return fail(el, d.status === 'ok' ? 'empty' : d.status);
+    ST.unskel(el, 'ok');
+    var by = d3.group(d.rows.filter(function (r) { return r[c] != null; }), function (r) { return r.date.getUTCFullYear(); });
+    var years = Array.from(by.keys()).sort(), now = years[years.length - 1];
+    var ext = d3.extent(d.rows, function (r) { return r[c]; }); ext[0] = 0;
+    var F = frame(el, ext, fmt);
+    F.m.r = 44;
+    var x = d3.scaleLinear().domain([0, 11]).range([F.m.l, F.W - F.m.r]);
+    var names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    F.svg.append('g').attr('transform', 'translate(0,' + (F.H - F.m.b) + ')')
+      .call(d3.axisBottom(x).tickValues(d3.range(0, 12, F.W < 480 ? 2 : 1)).tickFormat(function (i) { return names[i]; }).tickSizeOuter(0));
+    F.svg.append('g').attr('transform', 'translate(' + F.m.l + ',0)')
+      .call(d3.axisLeft(F.y).ticks(5).tickFormat(F.tf).tickSize(-(F.W - F.m.l - F.m.r)))
+      .call(function (g) { g.select('.domain').remove(); });
+    function look(y) {
+      return y === now ? ['var(--series-2)', 3, null] : y === now - 1 ? ['var(--series-1)', 2, '6 4'] : y === 2019 ? ['var(--st-ink-line)', 2, null] : ['var(--cds-chart-muted)', 1.25, null];
+    }
+    var line = d3.line().x(function (r) { return x(r.date.getUTCMonth()); }).y(function (r) { return F.y(r[c]); });
+    var key = years.filter(function (y) { return y === now || y === now - 1 || y === 2019; });
+    years.filter(function (y) { return key.indexOf(y) < 0; }).concat(key.slice().reverse().filter(function (y) { return y !== now; }), [now]).forEach(function (y) {
+      var s = look(y);
+      F.svg.append('path').attr('d', line(by.get(y))).style('fill', 'none').style('stroke', s[0]).style('stroke-width', s[1]).style('stroke-dasharray', s[2]);
+    });
+    // Name the three years at their ends, nudged apart when they would overlap
+    var ends = key.map(function (y) { var r = by.get(y), e = r[r.length - 1]; return { y: y, px: x(e.date.getUTCMonth()) + 6, py: F.y(e[c]) + 4 }; })
+      .sort(function (a, b) { return a.py - b.py; });
+    ends.forEach(function (e, i) { if (i && e.py - ends[i - 1].py < 15) e.py = ends[i - 1].py + 15; });
+    ends.forEach(function (e) { F.svg.append('text').attr('class', 'st-now').attr('x', e.px).attr('y', e.py).style('font-size', '13px').style('fill', 'var(--color-fg)').text(e.y); });
+    var legend = el.closest('.st-pbox') && el.closest('.st-pbox').querySelector('.st-legend');
+    if (legend) {
+      legend.replaceChildren();
+      key.slice().reverse().concat(['Other years']).forEach(function (y) {
+        var sp = document.createElement('span'), i = document.createElement('i'); i.style.background = look(y)[0];
+        sp.append(i, document.createTextNode(y)); legend.appendChild(sp);
+      });
+    }
+    footer(el, false);
+    var tip = document.createElement('div'); tip.className = 'st-tip'; tip.hidden = true; el.appendChild(tip);
+    F.svg.append('rect').attr('x', F.m.l).attr('y', F.m.t).attr('width', F.W - F.m.l - F.m.r).attr('height', F.H - F.m.t - F.m.b).style('fill', 'transparent')
+      .on('pointermove', function (ev) {
+        var m = Math.max(0, Math.min(11, Math.round(x.invert(d3.pointer(ev)[0]))));
+        tip.replaceChildren();
+        var h = document.createElement('div'); h.textContent = names[m]; tip.appendChild(h);
+        years.slice().reverse().forEach(function (y) {
+          var r = by.get(y).find(function (o) { return o.date.getUTCMonth() === m; }); if (!r) return;
+          var p = document.createElement('p'); p.style.margin = '2px 0 0';
+          var dot = document.createElement('span'); dot.style.background = look(y)[0];
+          p.append(dot, document.createTextNode(y + ': ' + ST.fmt(fmt, r[c]))); tip.appendChild(p);
+        });
+        tip.hidden = false;
+        var cx = x(m), tw = tip.offsetWidth;
+        tip.style.left = Math.max(0, cx + 10 > F.W - tw ? cx - tw - 10 : cx + 10) + 'px'; tip.style.top = F.m.t + 'px';
+      })
+      .on('pointerleave', function () { tip.hidden = true; });
+  });
+
+dash.draw('hoodline', function (el) {
     var q = dash.data('hoods');
     var fig = el.closest('figure'), sel = fig && fig.querySelector('select');
     var hood = sel ? sel.value : '';
@@ -1379,6 +1538,76 @@ dash.draw('asof', function (el) {
         .style('fill', 'none').style('stroke', colors[k]).style('stroke-width', 1.75);
     });
     tooltip(el, F, x, rows, cols, colors, fmt, 'month');
+  });
+})();
+</script>
+<script>
+// The daily feed: dated posts from data/posts.json, newest first, a week at a time
+(function () {
+  var shown = 0, days = 7, built = null;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) rich(e, text); return e; }
+  // **bold** is the only markup in a post
+  function rich(e, t) { String(t).split('**').forEach(function (p, i) { if (i % 2) { var b = document.createElement('b'); b.textContent = p; e.appendChild(b); } else e.appendChild(document.createTextNode(p)); }); }
+  function list(items) { var u = el('ul', 'st-plist'); items.forEach(function (t) { u.appendChild(el('li', '', t)); }); return u; }
+  function graph(c) {
+    var f = el('figure', 'st-pfig'), box = el('div', 'st-pbox');
+    box.tabIndex = 0; box.setAttribute('role', 'button'); box.setAttribute('aria-label', 'Show larger: ' + c.title);
+    box.appendChild(el('div', 'st-ptitle', c.title));
+    var lg = el('div', 'st-legend');
+    c.legend.forEach(function (n, i) { var s = el('span'), k = el('i'); k.style.background = dash.colors[i]; s.append(k, document.createTextNode(n)); lg.appendChild(s); });
+    box.appendChild(lg);
+    var ch = el('div', 'st-chart dash-skeleton');
+    var set = { draw: c.draw, source: c.source, cols: c.cols, fmt: c.fmt, period: c.period, years: c.years, until: c.until };
+    Object.keys(set).forEach(function (k) { ch.dataset[k] = set[k]; });
+    if (c.zero) ch.dataset.zero = '1';
+    ch.setAttribute('role', 'img'); ch.setAttribute('aria-label', 'Graph: ' + c.title);
+    box.appendChild(ch); f.appendChild(box); ST.zoom(box);
+    var cap = el('figcaption'), b = el('b'), i = el('i', '', 'Click on graph for larger image.'); b.appendChild(i); cap.appendChild(b); f.appendChild(cap);
+    if (c.caption) f.appendChild(el('p', '', c.caption));
+    return f;
+  }
+  function post(p) {
+    var a = el('article', 'st-post'); a.id = p.id;
+    var h = el('h3', 'st-ptitle-h'), l = el('a', '', p.title); l.href = '#' + p.id; h.appendChild(l); a.appendChild(h);
+    (p.body || []).forEach(function (t, i) { a.appendChild(el('p', '', t)); if (i === 0 && p.chart) a.appendChild(graph(p.chart)); });
+    if (p.list && p.list.length) a.appendChild(list(p.list));
+    if (p.good) {
+      var g = el('div', 'st-gb');
+      [['The good', p.good], ['The bad', p.bad]].forEach(function (x) { var d = el('div'); d.append(el('h5', '', x[0]), list(x[1])); g.appendChild(d); });
+      a.appendChild(g);
+    }
+    if (p.note) a.appendChild(el('p', 'st-pnote', p.note));
+    if (p.more) { var m = el('p', '', 'See '), ml = el('a', '', p.more[1]); ml.href = p.more[0]; m.append(ml, document.createTextNode('.')); a.appendChild(m); }
+    a.appendChild(el('p', 'st-pfoot', 'Posted ' + p.time + ' · Source: ' + p.source));
+    return a;
+  }
+  dash.draw('daily', function (root) {
+    var q = dash.data('posts');
+    if (q.status === 'loading') return;
+    if (q.status === 'error') { root.replaceChildren(el('p', 'st-fail', "The daily posts didn't load. Try refreshing the page.")); return; }
+    if (built === q.data && shown === days) return;
+    built = q.data; shown = days;
+    // A link to an older post opens the feed far enough back to include it
+    var want = location.hash.slice(1), dates = Array.from(new Set(q.data.map(function (p) { return p.day; })));
+    var target = q.data.find(function (p) { return p.id === want; });
+    if (target) { days = shown = Math.max(days, dates.indexOf(target.day) + 1); }
+    root.replaceChildren();
+    dates.slice(0, days).forEach(function (d) {
+      root.appendChild(el('h2', 'st-dayhead', d3.utcFormat('%A, %B %-d, %Y')(ST.parse(d))));
+      q.data.forEach(function (p) { if (p.day === d) root.appendChild(post(p)); });
+    });
+    if (dates.length > days) {
+      var b = el('button', 'st-older', 'Show older posts'); b.type = 'button';
+      b.addEventListener('click', function () { days += 7; dash.draw('daily'); });
+      root.appendChild(b);
+    }
+    ST.redraw();
+    if (target && !ST.jumped) { ST.jumped = true; document.getElementById(want).scrollIntoView(); }
+  });
+  document.getElementById('daily').addEventListener('click', function (ev) {
+    var a = ev.target.closest('a[href^="#"]'); if (!a) return;
+    var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    ev.preventDefault(); t.scrollIntoView({ block: 'start' }); dash.setLink(t.id);
   });
 })();
 </script>
