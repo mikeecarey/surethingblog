@@ -1569,7 +1569,7 @@ dash.draw('hoodline', function (el) {
   function post(p) {
     var a = el('article', 'st-post'); a.id = p.id;
     var h = el('h3', 'st-ptitle-h'), l = el('a', '', p.title); l.href = '#' + p.id; h.appendChild(l); a.appendChild(h);
-    (p.body || []).forEach(function (t, i) { a.appendChild(el('p', '', t)); if (i === 0 && p.chart) a.appendChild(graph(p.chart)); });
+    (p.body || []).forEach(function (t, i) { a.appendChild(typeof t === 'string' ? el('p', '', t) : graph(t)); if (i === 0 && p.chart) a.appendChild(graph(p.chart)); });
     if (p.list && p.list.length) a.appendChild(list(p.list));
     if (p.good) {
       var g = el('div', 'st-gb');
