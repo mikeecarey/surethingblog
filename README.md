@@ -15,6 +15,7 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
 - `site/neighborhoods/`: a report page for each of the 77 community areas and 17 smaller neighborhoods. **Don't edit these by hand**; every refresh rewrites them.
   - `scripts/neighborhoods.py`: sale prices since 2006 by neighborhood and type of home (Cook County), and the smaller neighborhoods' outlines.
   - `scripts/neighborhood_pages.py`: writes the pages, their list and `site/sitemap.xml`. The wording, names and nearby links are all here. To preview a change: `python3 scripts/neighborhood_pages.py site`.
+- `site/assets/more.js`: the "More" menu at the end of the tabs. A new page gets one line in its `PAGES` list, not a tab of its own.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 

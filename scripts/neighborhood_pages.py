@@ -295,6 +295,7 @@ def page(up, path, title, desc, body, here=False):
     <a href="{up}map.html">Map</a>
     <a href="{up}neighborhoods/"{' aria-current="page"' if here else ' aria-current="true"'}>Neighborhoods</a>
   </nav>
+  <script src="{up}assets/more.js"></script>
 {body}
 </div>
 <script src="{up}assets/neighborhoods.js"></script>
@@ -407,6 +408,6 @@ def write(path, text):
 slugs = {p["slug"] for p in places}; assert len(slugs) == len(places), "two neighborhoods share an address"
 n = write(os.path.join(OUT, "index.html"), listing()) + sum(write(os.path.join(OUT, p["slug"], "index.html"), report(p)) for p in places)
 for old in set(os.listdir(OUT)) - slugs - {"index.html"}: shutil.rmtree(os.path.join(OUT, old))
-pages = ["", "map.html", "neighborhoods/"] + [f"neighborhoods/{s}/" for s in sorted(slugs)]
+pages = [""] + sorted(f for f in os.listdir(SITE) if f.endswith(".html") and f != "index.html") + ["neighborhoods/"] + [f"neighborhoods/{s}/" for s in sorted(slugs)]
 write(os.path.join(SITE, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{URL}{p}</loc></url>\n" for p in pages) + "</urlset>\n")
 print(f"neighborhoods: {n} of {len(places) + 1} pages updated")

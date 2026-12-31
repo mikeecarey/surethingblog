@@ -19,7 +19,7 @@ body { margin: 0; color: var(--fg); background: var(--bg); font: 16px/1.5 system
 a { color: var(--accent); }
 h1, .brand, .big, .method h2 { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-weight: 400; }
 .brand { margin: 0; font-size: 30px; line-height: 1.2; } .brand a { color: inherit; text-decoration: none; }
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin: 12px 0 20px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 12px 0 20px; }
 .tabs a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tabs a[aria-current] { color: var(--fg); border-color: var(--fg); font-weight: 600; }
 h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
@@ -87,6 +87,5 @@ details summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; } .src
   .stage { grid-template-columns: minmax(0, 1fr); } .cols { grid-template-columns: 1fr; gap: 20px; } .find { max-width: none; margin-left: 0; order: 3; flex-basis: 100%; } .find input { font-size: 16px; }
 }
 @media (max-width: 560px) {
-  .tabs { gap: 0; } .tabs a { padding: 6px 8px; }
   .wrap { padding: 18px 14px 40px; } h1 { font-size: 26px; } .mapbox { height: 270px; min-height: 0; } .mapbox.tall { height: min(62vh, 520px); } .lede { font-size: 15px; margin-bottom: 14px; } .tabs { margin: 8px 0 14px; } .brand { font-size: 26px; } .seg button { padding: 8px 10px; font-size: 13px; } #levels { flex: 1; } #levels button { flex: 1; padding: 8px 4px; } #views { flex: 1 1 100%; } #views button { flex: 1; } .legend button { font-size: 11px; }
 }
