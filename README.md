@@ -6,6 +6,12 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
 - `scripts/fetch.sh` + `scripts/build.py` download the main FRED series and build `latest`, `prices`, `construction`, `sales`, `inventory`, `rates`, `quarterly`, `inflation`, `labor`, `claims`, `activity`.
 - `scripts/extra.py` builds `risk_weekly`, `risk_monthly`, `fed_target` (FRED) and `hoods`, `hoods_latest` (Realtor.com ZIP-level data).
 - `scripts/daily.py` writes the dated posts into `site/data/posts.json`: one per new release, plus Saturday's schedule, Sunday's Weighing the Week, and an evening look ahead. Its `FOMC`, `JOBS` and `CPI` dates need topping up each year.
+- `site/map.html` + `assets/map.js`, `assets/map.css`: the housing supply and demand map. Its data is in `site/data/map/`:
+  - `scripts/heatmap_market.py` scores states, metros, counties and ZIP codes (Realtor.com, Zillow). It downloads about 1.3 GB, only when a source file is newer. How the score works is at the top of the file.
+  - `scripts/heatmap_permits.py`: new homes permitted, by state and county (Census).
+  - `scripts/heatmap_chicago.py`: Chicago neighborhoods, tracts and block groups (city permits, Cook County sales).
+  - `scripts/heatmap_yearly.py`: Census vacancy, values and rents down to the tract. Run by hand once a year; steps are in the file.
+  - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 
