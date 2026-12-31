@@ -272,7 +272,7 @@
         if (l === 'metro') w.under = a[0];
         if (l === 'tract') { w.county = w.chunks; w.countyTable = a[3]; w.chunks = w.chunks.map(function (c) { var o = Object.create(c); o.stand = c; return o; }); }
       } else {
-        w.outline = a[0]; w.chunks = [chunkOf('c', a[2], '')]; var nm = a[6].ca_names;
+        w.outline = a[0]; w.chunks = [chunkOf('c', a[2], '')]; var nm = w.caNames = a[6].ca_names;
         w.labels = a[0].map(function (f) { return { name: nm[f.id], b: f.b, x: (f.b[0] + f.b[2]) / 2, y: (f.b[1] + f.b[3]) / 2 }; }).filter(function (l) { return l.name !== "O'Hare" || 1; }).sort(function (p, q) { return (q.b[2] - q.b[0]) - (p.b[2] - p.b[0]); });
         w.lines = { streets: shp.st || (shp.st = shapes(a[1], v, 'streets')) };
         w.streetNames = streetNames(a[1], v);
@@ -406,8 +406,14 @@
     if (r.build != null && r.units >= 2000) { if (s >= 60 && r.build < 4) t += ' Little is being built to ease that: ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; else if (s >= 60 && r.build >= 10) t += ' Builders are responding, with ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; else if (s < 40 && r.build >= 10) t += ' More are coming: ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; }
     return '<p class="say">' + t + '</p>';
   }
+  // The neighborhood report for a community area; addresses follow KNOWN in scripts/neighborhood_pages.py
+  var REPORT = { 6: 'lakeview', 30: 'little-village', 31: 'pilsen', 32: 'loop', 61: 'back-of-the-yards' };
+  function report(r) {
+    var n = world.caNames && world.caNames[r.ca]; if (S.view !== 'chicago' || !n) return '';
+    return '<p class="say"><a href="neighborhoods/' + (REPORT[r.ca] || n.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-')) + '/">Read the ' + esc(n.replace(/^The /, '')) + ' report</a></p>';
+  }
   function place(r) {
-    var P = $('panel'), small = r.loc !== undefined && r.base !== undefined, c = S.view === 'chicago' && S.level !== 'zip', h = '<div class="phead"><div><h2>' + esc(r.name) + '</h2>' + (r.sub ? '<p class="where">' + esc(r.sub) + '</p>' : '') + '</div><button type="button" class="close" id="x">Close</button></div>' + scoreHead(r.score) + say(r);
+    var P = $('panel'), small = r.loc !== undefined && r.base !== undefined, c = S.view === 'chicago' && S.level !== 'zip', h = '<div class="phead"><div><h2>' + esc(r.name) + '</h2>' + (r.sub ? '<p class="where">' + esc(r.sub) + '</p>' : '') + '</div><button type="button" class="close" id="x">Close</button></div>' + scoreHead(r.score) + say(r) + report(r);
     var key = '<p class="keyline">fewer buyers · fewer homes</p>';
     if (small) {
       h += '<h3>What makes up the score</h3>' + facts([[r.from + ' score (70%)', r.base == null ? null : int(r.base), r.base], ['This tract’s Census signal (30%)', r.loc == null ? null : int(r.loc), r.loc]]) + '<h3>In this tract</h3>' + facts([['Vacant, for sale or rent', fv('vac', r)], ['Median home value', fv('price', r)], ['Value change over five years', r.value5 == null ? null : spct0(r.value5)], ['Median rent', fv('rent', r)], ['Rent change over five years', r.rent5 == null ? null : spct0(r.rent5)], ['Homes', r.units == null ? null : int(r.units)], ['Homes added in five years', fv('grow', r)]]) + '<p class="note">Census figures cover ' + info.census + '. Small-area estimates can be off by a wide margin.</p>';

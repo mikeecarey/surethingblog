@@ -12,6 +12,9 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_chicago.py`: Chicago neighborhoods, tracts and block groups (city permits, Cook County sales).
   - `scripts/heatmap_yearly.py`: Census vacancy, values and rents down to the tract. Run by hand once a year; steps are in the file.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
+- `site/neighborhoods/`: a report page for each of the 77 community areas and 17 smaller neighborhoods. **Don't edit these by hand**; every refresh rewrites them.
+  - `scripts/neighborhoods.py`: sale prices since 2006 by neighborhood and type of home (Cook County), and the smaller neighborhoods' outlines.
+  - `scripts/neighborhood_pages.py`: writes the pages, their list and `site/sitemap.xml`. The wording, names and nearby links are all here. To preview a change: `python3 scripts/neighborhood_pages.py site`.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 
