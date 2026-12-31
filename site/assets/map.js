@@ -59,7 +59,7 @@
       tract: { name: 'Census tracts', one: 'tract', has: ['score', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 },
       bg: { name: 'Block groups', one: 'block group', has: ['score', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 } } }
   };
-  var S = { view: 'us', level: 'county', m: 'score', pick: null, only: null, back: null, permits: false, st: '' };
+  var S = { view: 'us', level: 'county', m: 'score', pick: null, only: null, back: null, permits: false, lmi: false, st: '' };
   var ORIGIN = { us: [0, 0], chicago: [0, 4651000] };
 
   // ---------- shapes
@@ -130,14 +130,19 @@
       return t;
     });
   }
+  // Low-to-moderate income: tract median family income under 80% of the metropolitan division's (FFIEC)
+  function lmi(id) { var p = info.income && info.income.by[id.slice(0, 11)]; return p != null && p < 80; }
+  function incomeLevel(p) { return p == null ? 'Not known' : p < 50 ? 'Low' : p < 80 ? 'Moderate' : p < 120 ? 'Middle' : 'Upper'; }
+  function lmiOn() { return S.lmi && S.view === 'chicago'; }
   function chi(level) {
     var k = 'chi' + level; if (tables[k]) return tables[k];
-    return tables[k] = Promise.all([level === 'zip' ? table('zip') : get('chicago/' + level), get('chicago/areas'), get('chicago/meta')]).then(function (a) {
+    return tables[k] = Promise.all([level === 'zip' ? table('zip') : get('chicago/' + level), get('chicago/areas'), get('chicago/meta'), get('chicago/income')]).then(function (a) {
+      var inc = info.income = a[3]; if (!inc.by) { inc.by = {}; inc.ids.forEach(function (id, i) { inc.by[id] = inc.pct[i]; }); inc.n = inc.ids.filter(lmi).length; }
       info.chi = a[2]; info.listings = a[2].listings; if (level === 'zip') return a[0];
       var t = rows(a[0]), nm = a[1].ca_names;
       Object.keys(t).forEach(function (id) {
         var r = t[id], c = nm[r.ca] || ''; r.zip = a[1].bg_zip[id];
-        if (level === 'ca') { r.name = r.names; r.sub = 'Community area ' + id; }
+        if (level === 'ca') { var in_ = inc.ids.filter(function (t) { return a[1].tract_ca[t] === id; }); r.tracts = in_.length; r.lmi = in_.filter(lmi).length; r.name = r.names; r.sub = 'Community area ' + id; }
         else if (level === 'tract') { r.name = 'Census tract ' + (+id.slice(5) / 100); r.sub = c; }
         else { r.name = 'Block group ' + id.slice(11) + ', tract ' + (+id.slice(5, 11) / 100); r.sub = c + (r.zip ? ' · ZIP ' + r.zip : ''); }
       });
@@ -207,7 +212,14 @@
     }
     ctx.setTransform(dpr * m[0], 0, 0, dpr * m[0], dpr * m[1], dpr * m[2]); ctx.lineJoin = 'round';
     var px = 1 / m[0];
+    var only = lmiOn() && world.outline;
+    if (only) {     // color only the low-to-moderate income tracts
+      if (!shp.lmi) shape('chitract', 'chi-tract', 'chicago').then(function (f) { shp.lmi = new Path2D(); f.forEach(function (t) { if (lmi(t.id)) shp.lmi.addPath(t.path); }); kick(); });
+      ctx.fillStyle = C.land; world.outline.forEach(function (f) { ctx.fill(f.path, 'evenodd'); });
+      ctx.save(); ctx.clip(shp.lmi || new Path2D());
+    }
     active().forEach(function (a) { paint(a[0], m, a[1]); });
+    if (only) ctx.restore();
     if (world.states && !((S.level === 'zip' || S.level === 'tract') && T.k > 14)) { ctx.strokeStyle = C.edge2; ctx.lineWidth = (T.k > 6 ? 1.3 : .8) * px; world.states.forEach(function (f) { if (seen(f.b, m)) ctx.stroke(f.path); }); }
     if (world.outline) { ctx.strokeStyle = C.edge2; ctx.lineWidth = 1 * px; world.outline.forEach(function (f) { ctx.stroke(f.path); }); }
     if (world.lines) {
@@ -342,6 +354,7 @@
 
   // ---------- hover and click
   function where(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function incomeText(id) { var p = info.income.by[id.slice(0, 11)]; return p == null ? 'Income level not known' : incomeLevel(p) + ' income tract, ' + Math.floor(p) + '% of area median'; }
   function dotText(d) { return '<b>' + esc(d.at) + '</b>' + int(d.u) + (d.u === 1 ? ' new home' : ' new homes') + (d.est ? ' (from the permit text)' : '') + '<br><span>Permitted ' + day(d.day) + '</span>'; }
   function tip(e) {
     if (e.pointerType === 'touch' || e.buttons || moving) return; var p = where(e), h = hit(p[0], p[1]), t = $('tip'); cv.style.cursor = h ? 'pointer' : '';
@@ -349,7 +362,7 @@
   }
   function showTip(h, p) {
     var t = $('tip'); if (h.dot) t.innerHTML = dotText(h.dot);
-    else { var v = value(h.r), m = M[S.m]; t.innerHTML = '<b>' + esc(h.r.name) + '</b>' + (h.r.sub ? '<span>' + esc(h.r.sub) + '</span><br>' : '') + (v == null ? '<span>Not enough data</span>' : S.m === 'score' ? int(v) + ' · ' + verdict(v) : m.f(v) + ' <span>' + esc(m.name.toLowerCase()) + '</span>'); }
+    else { var v = value(h.r), m = M[S.m]; t.innerHTML = '<b>' + esc(h.r.name) + '</b>' + (h.r.sub ? '<span>' + esc(h.r.sub) + '</span><br>' : '') + (v == null ? '<span>Not enough data</span>' : S.m === 'score' ? int(v) + ' · ' + verdict(v) : m.f(v) + ' <span>' + esc(m.name.toLowerCase()) + '</span>') + (lmiOn() && (S.level === 'tract' || S.level === 'bg') ? '<br><span>' + incomeText(h.r.id) + '</span>' : ''); }
     t.hidden = false; var w = t.offsetWidth, hh = t.offsetHeight; t.style.left = Math.max(6, Math.min(W - w - 6, p[0] + 14)) + 'px'; t.style.top = (p[1] + hh + 24 > H ? p[1] - hh - 12 : p[1] + 16) + 'px';
   }
   cv.addEventListener('pointermove', tip); cv.addEventListener('pointerleave', function () { $('tip').hidden = true; });
@@ -363,7 +376,7 @@
     seg('levels', Object.keys(v.levels).map(function (k) { return [k, narrow && SHORT[k] || v.levels[k].name]; }), S.level, function (x) { go({ level: x }, true); });
     seg('measures', l.has.map(function (k) { return [k, M[k].name]; }), S.m, function (x) { S.m = x; S.only = null; S.back = null; ui(); link(); });
     var on = $('measures').querySelector('[aria-pressed="true"]'); if (on) { var c = $('measures'); if (on.offsetLeft < c.scrollLeft || on.offsetLeft + on.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = on.offsetLeft - c.offsetLeft - 20; }
-    legend(); timeline(); $('permitwrap').hidden = S.view !== 'chicago'; asof(); panel(); hint(); kick();
+    legend(); timeline(); $('permitwrap').hidden = $('lmiwrap').hidden = S.view !== 'chicago'; $('lmi').checked = S.lmi; asof(); panel(); hint(); kick();
   }
   function legend() {
     var m = M[S.m], c = bins(m), n = c.length, L = $('legend'), t = function (v) { return m.money ? (v >= 1e6 ? '$' + v / 1e6 + 'M' : v >= 1e4 ? '$' + v / 1e3 + 'K' : '$' + int(v)) : (v < 0 ? '−' : '') + Math.abs(v); }, u = m.u || '';
@@ -385,6 +398,7 @@
   }
   $('time').oninput = function () { if (!hist) return; S.back = +this.value === hist.months.length - 1 ? null : +this.value; $('timelab').textContent = month(hist.months[+this.value]); asof(); kick(); if (!S.pick) panel(); };
   $('permits').onchange = function () { S.permits = this.checked; $('tip').hidden = true; asof(); kick(); };
+  $('lmi').onchange = function () { S.lmi = this.checked; $('tip').hidden = true; asof(); if (!S.pick) panel(); link(); kick(); };
   function asof() {
     var m = M[S.m], ch = S.view === 'chicago' && S.level !== 'zip', t = ((ch && LONGCHI[S.m]) || m.long || 'Supply vs. demand score') + (ch && S.level === 'bg' && S.m === 'yoy' ? ' (whole census tract)' : ''), d = info.chi || {}, when;
     if (ch && (S.m === 'yoy' || S.m === 'price' || S.m === 'pace')) when = 'sales recorded through ' + month(d.sales_through);
@@ -394,7 +408,7 @@
     else when = 'three months through ' + month(info.listings);
     if (S.m === 'yoy' || S.m === 'price' || S.m === 'rent' || S.m === 'rent_yoy') when = when.replace('three months through ', '');
     if (S.back != null && hist) when = 'three months through ' + month(hist.months[S.back]);
-    $('asof').textContent = t + ': ' + when + '.' + (S.permits && d.permits_through ? ' New buildings: permits from ' + day(d.since) + ' to ' + day(d.permits_through) + ', bigger dots mean more homes.' : '') + ' Areas left blank have too little data. Click a color to see only those areas.';
+    $('asof').textContent = t + ': ' + when + '.' + (S.permits && d.permits_through ? ' New buildings: permits from ' + day(d.since) + ' to ' + day(d.permits_through) + ', bigger dots mean more homes.' : '') + (lmiOn() && info.income ? ' Showing the ' + info.income.n + ' of ' + info.income.ids.length + ' census tracts where median family income is under 80% of the metro area’s, the definition bank regulators use (FFIEC, ' + info.income.years + ' Census survey).' : '') + (lmiOn() ? ' Other tracts, and areas with too little data, are left blank.' : ' Areas left blank have too little data.') + ' Click a color to see only those areas.';
   }
 
   // ---------- side panel
@@ -424,6 +438,8 @@
       h += '<h3>What makes up the score</h3>' + facts([['ZIP code score (60%)', r.zipscore == null ? null : int(r.zipscore), r.zipscore], ['Local signal (40%)', r.local == null ? null : int(r.local), r.local]]);
       h += '<h3>Recorded sales, last 12 months</h3>' + facts([['Homes sold', r.sold == null ? null : int(r.sold)], ['Median price', fv('price', r)], [S.level === 'bg' ? 'Price change, past year (tract)' : 'Price change from a year ago', fv('yoy', r)], ['Sold per 100 homes', fv('pace', r)]]);
       h += '<h3>Supply</h3>' + facts([['Months of supply (ZIP)', fv('mos', r)], ['Days on the market (ZIP)', fv('dom', r)], ['Vacant, for sale or rent', fv('vac', r)], ['New homes permitted, last year', r.added == null ? null : int(r.added)], ['Homes lost to demolition or conversion', r.removed == null ? null : int(r.removed)], ['Homes', r.units == null ? null : int(r.units)]]);
+      if (S.level === 'ca') h += '<h3>Income level (FFIEC)</h3>' + facts([['Low-to-moderate income tracts', r.lmi + ' of ' + r.tracts]]);
+      else { var ip = info.income.by[r.id.slice(0, 11)]; h += '<h3>Income level (FFIEC)</h3>' + facts([['Census tract income level', incomeLevel(ip)], ['Median family income vs. metro area', ip == null ? null : Math.floor(ip) + '%']]); }
       if (r.yoy == null) h += '<p class="note">Too few sales here in both years to measure a price change.</p>';
     } else {
       var p = r.parts || {};
@@ -453,7 +469,7 @@
     var ids = S.view === 'chicago' ? world.chunks[0].feats.map(function (f) { return f.id; }) : null, stOf = {};
     if (S.view === 'us' && lv === 'zip') world.chunks.forEach(function (c) { c.feats.forEach(function (f) { stOf[f.id] = c.st; }); });
     var list = (ids ? ids.map(function (i) { return tb[i]; }) : Object.keys(tb).map(function (i) { return tb[i]; })).filter(function (r) {
-      if (!r || value(r) == null) return false; if (S.view === 'us' && !(r.act >= (S.st ? 20 : l.floor))) return false;
+      if (!r || value(r) == null) return false; if (lmiOn() && (S.level === 'tract' || S.level === 'bg') && !lmi(r.id)) return false; if (S.view === 'us' && !(r.act >= (S.st ? 20 : l.floor))) return false;
       if (S.view === 'chicago' && r.units != null && r.units < 200) return false; if (S.view === 'chicago' && S.level !== 'zip' && S.m === 'yoy' && r.sold < 20) return false;
       return !S.st || lv === 'state' || (lv === 'metro' ? r.name.split(', ')[1].split('-').indexOf(FIPS[S.st]) >= 0 : lv === 'zip' ? stOf[r.id] === S.st : r.id.slice(0, 2) === S.st);
     }).sort(function (a, b) { return value(b) - value(a); });
@@ -463,6 +479,7 @@
     var h = '<div class="rsel"><h2>' + (S.view === 'us' ? (S.st ? '' : 'Nationwide') : 'Across Chicago') + '</h2>' + (S.view === 'us' && lv !== 'state' ? '<select id="stsel" aria-label="State"><option value="">All states</option>' + Object.keys(POST).sort().map(function (p) { return '<option value="' + POST[p] + '"' + (POST[p] === S.st ? ' selected' : '') + '>' + stName(POST[p]) + '</option>'; }).join('') + '</select>' : '') + '</div>';
     if (!n) h += '<p class="note">Too few places here have this figure to rank them.</p>';
     else h += '<h3>' + A + '</h3>' + ul(swap ? low : top) + '<h3>' + B + '</h3>' + ul(swap ? top : low);
+    if (lmiOn()) h += '<p class="note">' + (S.level === 'tract' || S.level === 'bg' ? 'Ranked among low-to-moderate income tracts only.' : 'Figures are for each whole ' + l.one + ', not just its low-to-moderate income tracts.') + '</p>';
     if (S.view === 'us' && l.floor && !S.st) h += '<p class="note">Ranked among places with at least ' + l.floor + ' homes for sale.</p>';
     if (S.view === 'chicago' && S.level !== 'zip' && S.m === 'yoy') h += '<p class="note">Ranked among places with at least 20 sales.</p>';
     if (lv !== S.level) h += '<p class="note">Counties are ranked here. Click any tract on the map to see its own figures.</p>';
@@ -517,8 +534,8 @@
     if (V[S.view].levels[S.level].has.indexOf(S.m) < 0) S.m = 'score';
     link(); return load(keep && same).then(function () { if (then) then(); });
   }
-  function link() { try { history.replaceState(null, '', '#' + [S.view, S.level, S.m].concat(S.pick ? [S.pick] : []).join('/')); } catch (e) {} }
-  function read() { var h = location.hash.slice(1).split('/'); if (V[h[0]]) { S.view = h[0]; S.level = V[h[0]].levels[h[1]] ? h[1] : V[h[0]].first; S.m = V[S.view].levels[S.level].has.indexOf(h[2]) >= 0 ? h[2] : 'score'; return h[3] || null; } return null; }
+  function link() { try { history.replaceState(null, '', '#' + [S.view, S.level, S.m].concat(lmiOn() ? ['lmi'] : [], S.pick ? [S.pick] : []).join('/')); } catch (e) {} }
+  function read() { var h = location.hash.slice(1).split('/'); S.lmi = h[3] === 'lmi'; if (S.lmi) h.splice(3, 1); if (V[h[0]]) { S.view = h[0]; S.level = V[h[0]].levels[h[1]] ? h[1] : V[h[0]].first; S.m = V[S.view].levels[S.level].has.indexOf(h[2]) >= 0 ? h[2] : 'score'; return h[3] || null; } return null; }
 
   // ---------- words around the map
   function around() {
