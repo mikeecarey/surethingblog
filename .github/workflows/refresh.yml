@@ -12,7 +12,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,6 +29,17 @@ jobs:
         # A post that can't be written fails the run at the end, after everything else is published
         continue-on-error: true
         run: python3 scripts/daily.py site/data
+      # The map's steps never hold up the posts: a failure is reported at the end and retried next run
+      - name: Refresh the housing map
+        id: map
+        continue-on-error: true
+        run: |
+          pip install -q "pandas>=2.2,<4"
+          fail=0
+          python3 scripts/heatmap_market.py site/data || fail=1
+          python3 scripts/heatmap_permits.py site/data || fail=1
+          python3 scripts/heatmap_chicago.py site/data || fail=1
+          exit $fail
       - name: Commit if anything changed
         run: |
           git config user.name "surething-refresh"
@@ -39,3 +50,6 @@ jobs:
       - name: Report a post that could not be written
         if: steps.posts.outcome == 'failure'
         run: echo "A post could not be written; see the 'Write today's posts' step." && exit 1
+      - name: Report a map layer that could not be refreshed
+        if: always() && steps.map.outcome == 'failure'
+        run: echo "Part of the housing map could not be refreshed; see the 'Refresh the housing map' step." && exit 1

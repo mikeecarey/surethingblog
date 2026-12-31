@@ -1,0 +1,17 @@
+{
+ "Core/RDC_Inventory_Core_Metrics_Country_History.csv": "2026-12-07T19:11Z",
+ "Core/RDC_Inventory_Core_Metrics_State_History.csv": "2026-12-07T19:11Z",
+ "Core/RDC_Inventory_Core_Metrics_Metro_History.csv": "2026-12-07T19:11Z",
+ "Hotness/RDC_Inventory_Hotness_Metrics_Metro_History.csv": "2026-12-18T18:35Z",
+ "Core/RDC_Inventory_Core_Metrics_County_History.csv": "2026-12-07T19:11Z",
+ "Hotness/RDC_Inventory_Hotness_Metrics_County_History.csv": "2026-12-18T18:35Z",
+ "Core/RDC_Inventory_Core_Metrics_Zip_History.csv": "2026-12-07T19:11Z",
+ "Hotness/RDC_Inventory_Hotness_Metrics_Zip_History.csv": "2026-12-18T18:35Z",
+ "zhvi/State_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv": "2026-12-16T02:14Z",
+ "zori/County_zori_uc_sfrcondomfr_sm_month.csv": "2026-12-16T02:16Z",
+ "zhvi/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv": "2026-12-16T02:10Z",
+ "zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv": "2026-12-16T02:11Z",
+ "zhvi/Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv": "2026-12-16T02:16Z",
+ "zori/Zip_zori_uc_sfrcondomfr_sm_month.csv": "2026-12-16T02:16Z",
+ "zori/Metro_zori_uc_sfrcondomfr_sm_month.csv": "2026-12-16T02:16Z"
+}
