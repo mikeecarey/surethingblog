@@ -93,7 +93,7 @@ a { color: var(--series-1); }
 .st-foot li { margin: 4px 0; }
 .st-foot a { color: inherit; }
 
-.st-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-md) 0 var(--cds-gap-lg); }
+.st-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-md) 0 var(--cds-gap-lg); }
 .st-tabs button { font: inherit; font-size: var(--cds-font-size-body); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--color-fg-muted); padding: var(--cds-pad-sm) var(--cds-pad-md); cursor: pointer; margin-bottom: -1px; }
 .st-tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
 .st-tablink { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); text-decoration: none; padding: var(--cds-pad-sm) var(--cds-pad-md); }
@@ -172,6 +172,7 @@ a { color: var(--series-1); }
     <button type="button" role="tab" id="tab-posts" aria-controls="posts" aria-selected="true">Posts</button>
     <button type="button" role="tab" id="tab-dashboard" aria-controls="dashboard" aria-selected="false">Dashboard</button>
     <a class="st-tablink" href="map.html">Map</a>
+    <a class="st-tablink" href="pencil.html">Does it pencil?</a>
   </div>
 </header>
 

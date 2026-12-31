@@ -12,6 +12,7 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_chicago.py`: Chicago neighborhoods, tracts and block groups (city permits, Cook County sales).
   - `scripts/heatmap_yearly.py`: Census vacancy, values and rents down to the tract. Run by hand once a year; steps are in the file.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
+- `site/pencil.html` + `assets/pencil.js`, `assets/pencil.css`: the "Does it pencil?" project calculator. The default costs are at the top of the page part of `pencil.js` (`TYPES`, `COMMON`); if you change one, change the table in `pencil.html` too. `scripts/pencil.py` builds its neighborhood prices and prime rate, `site/data/pencil.json`.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 
