@@ -44,6 +44,12 @@ jobs:
           python3 scripts/heatmap_permits.py site/data || fail=1
           python3 scripts/heatmap_chicago.py site/data || fail=1
           exit $fail
+      - name: Refresh rent or buy
+        id: rentbuy
+        continue-on-error: true
+        run: |
+          pip install -q "pandas>=2.2,<4"
+          python3 scripts/rentbuy.py site/data
       - name: Commit if anything changed
         run: |
           git config user.name "surething-refresh"
@@ -60,3 +66,6 @@ jobs:
       - name: Report a map layer that could not be refreshed
         if: always() && steps.map.outcome == 'failure'
         run: echo "Part of the housing map could not be refreshed; see the 'Refresh the housing map' step." && exit 1
+      - name: Report rent or buy numbers that could not be refreshed
+        if: always() && steps.rentbuy.outcome == 'failure'
+        run: echo "Rent or buy could not be refreshed; see the 'Refresh rent or buy' step." && exit 1
