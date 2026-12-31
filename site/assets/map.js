@@ -190,7 +190,7 @@
     world.chunks.forEach(function (c) {
       if (!seen(c.b, m)) return;
       var d = close() && world.detail[S.level + c.st];
-      if (d) out.push([d, d.table || world.table]); else if (S.level !== 'tract') out.push([c, world.table]);
+      if (d) out.push([d, d.table || world.table]); else if (S.level !== 'tract' || S.view !== 'us') out.push([c, world.table]);
       else out.push([c.stand, world.countyTable]);
     });
     return out;
