@@ -12,6 +12,9 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_chicago.py`: Chicago neighborhoods, tracts and block groups (city permits, Cook County sales).
   - `scripts/heatmap_yearly.py`: Census vacancy, values and rents down to the tract. Run by hand once a year; steps are in the file.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
+- `site/rent-or-buy.html` + `assets/rentbuy.js`, `assets/rentbuy.css`: the monthly cost of renting and buying by neighborhood. The page does the math; link to one neighborhood with `#logan-square` or `#logan-square-3br`.
+  - `scripts/rentbuy.py`: prices and rents by bedroom (Zillow) and the mortgage rate, into `site/data/rentbuy.json`. Downloads only when Zillow posts something newer.
+  - `scripts/rentbuy_yearly.py`: property tax, HOA fees, insurance (Cook County, Census). Run by hand once a year; steps are in the file.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 
