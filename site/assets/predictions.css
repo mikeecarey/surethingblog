@@ -1,0 +1,20 @@
+/* Sure Thing or not?: on top of map.css, which holds the site's colors and header */
+:root { --right: #1a7f4b; --wrong: #c0392b; }
+@media (prefers-color-scheme: dark) { :root { --right: #4cc28a; --wrong: #ef6b5c; } }
+.pwrap { max-width: 1000px; }
+main h2 { font-size: 20px; margin: 32px 0 12px; }
+.tally { display: flex; flex-wrap: wrap; gap: 12px 40px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 16px 18px; }
+.tally div { font-size: 14px; color: var(--muted); }
+.tally b { display: block; font: 400 34px/1.15 Georgia, "Iowan Old Style", "Times New Roman", serif; color: var(--fg); font-variant-numeric: tabular-nums; }
+.tally p { flex: 1 1 260px; margin: 0; align-self: center; font-size: 15px; }
+.call { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 8px 32px; border-top: 1px solid var(--line); padding: 20px 0; }
+.call h3 { font: 400 21px/1.3 Georgia, "Iowan Old Style", "Times New Roman", serif; margin: 0 0 8px; text-wrap: balance; }
+.call p { margin: 0 0 8px; }
+.says b { font-size: 17px; }
+.why { max-width: 40em; }
+.when { color: var(--muted); font-size: 13px; }
+.mark { font-weight: 600; } .mark.right { color: var(--right); } .mark.wrong { color: var(--wrong); }
+.call figure { margin: 0; } .call figcaption { font-size: 13px; color: var(--muted); margin-bottom: 4px; } .call figcaption b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.call svg { display: block; width: 100%; height: auto; overflow: visible; } .call svg text { font-size: 12px; fill: var(--muted); }
+@media (max-width: 760px) { .call { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .tabs a { padding: 6px 8px; } .tally { gap: 12px 28px; } }
