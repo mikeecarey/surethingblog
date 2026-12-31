@@ -1,0 +1,26 @@
+/* What's getting built: on top of map.css */
+:root { --k0: #1f5fa8; --k1: #1a9a8a; --k2: #d1552f; }
+@media (prefers-color-scheme: dark) { :root { --k0: #4a8fdc; --k1: #2ab59f; --k2: #dc6547; } }
+section > h2, .lhead h2 { font-size: 21px; font-weight: 600; margin: 0 0 8px; line-height: 1.3; }
+section { margin-top: 36px; } header + section { margin-top: 8px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; margin-bottom: 6px; } .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.chart { position: relative; } .chart svg { display: block; width: 100%; overflow: visible; } .chart text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: var(--line); } .chart .zero { stroke: var(--muted); } .chart .hit { fill: transparent; } .chart .on { fill: var(--soft); } .chart .pend { stroke: var(--muted); stroke-width: 1.5; }
+.tbl { margin-top: 8px; font-size: 14px; } .tbl summary { font-weight: 400; color: var(--accent); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } th { font-weight: 600; color: var(--muted); text-align: left; } th, td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; } .n { text-align: right; white-space: nowrap; }
+#monthtable { max-height: 320px; } #monthtable th, #monthtable td { padding: 5px 16px 5px 0; }
+.hood { display: flex; gap: 8px; align-items: center; font-size: 14px; } .hood select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; max-width: 220px; }
+.sum { margin: 14px 0; }
+.sum b { font-variant-numeric: tabular-nums; }
+#map { cursor: default; touch-action: auto; } #map:active { cursor: default; } #map .ca { fill: var(--land); stroke: var(--edge); stroke-width: 1; cursor: pointer; } #map .ca:hover { fill: var(--soft); } #map .ca.sel { stroke: var(--fg); stroke-width: 2; }
+#map .dot { fill-opacity: .72; stroke: var(--bg); stroke-width: .75; } #map .dot:hover { fill-opacity: 1; stroke: var(--fg); stroke-width: 1.5; }
+.mapbox.tall { height: 640px; }
+.hoods { list-style: none; margin: 0; padding: 0; } aside h3 { margin-top: 0; }
+.hoods button { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 7px 0; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; text-align: left; font-size: 14px; } .hoods button:hover span { text-decoration: underline; } .hoods button[aria-pressed="true"] span { font-weight: 600; }
+.hoods em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hoods u { grid-column: 1 / -1; display: flex; gap: 2px; height: 6px; text-decoration: none; } .hoods u i { border-radius: 2px; min-width: 2px; }
+.more { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 14px; font-size: 14px; margin-top: 12px; } .more:hover { background: var(--soft); }
+.lhead { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 6px; } .lhead h2 { margin: 0; }
+.permits { width: 100%; } .permits td:first-child { white-space: nowrap; } .permits small { color: var(--muted); font-size: 13px; display: block; } .permits td i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; } .permits .n { padding-right: 0; font-weight: 600; } .permits td.n small { font-weight: 400; }
+@media (max-width: 560px) { .mapbox.tall { height: 440px; } .permits th, .permits td { padding-right: 10px; } .hood { flex: 1 1 100%; } .hood select { flex: 1; max-width: none; font-size: 16px; } #span, #kind { flex: 1 1 100%; } #span button, #kind button { flex: 1; } }

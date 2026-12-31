@@ -12,6 +12,8 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_chicago.py`: Chicago neighborhoods, tracts and block groups (city permits, Cook County sales).
   - `scripts/heatmap_yearly.py`: Census vacancy, values and rents down to the tract. Run by hand once a year; steps are in the file.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
+- `site/building.html` + `assets/building.js`, `assets/building.css`: "What's getting built", Chicago permits that add or remove homes. `scripts/building.py` writes its data, `site/data/building.json`.
+- `scripts/permit_text.py` reads the number of homes from a permit's description, for the quarter or so before the city adds its own count. Shared by the map and the building page; run it alone to check it against the city.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 

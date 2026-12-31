@@ -15,6 +15,7 @@ the tract had fewer than 20 sales in either year.
 """
 import datetime as dt, io, json, math, os, re, subprocess, sys
 import numpy as np, pandas as pd
+from permit_text import READ      # the city's own count of homes runs about a quarter late; this covers the newest permits
 
 MAP = os.path.join(sys.argv[1], "map"); OUT = os.path.join(MAP, "chicago"); os.makedirs(OUT, exist_ok=True)
 CITY, COUNTY = "https://data.cityofchicago.org/", "https://datacatalog.cookcountyil.gov/"
@@ -95,37 +96,18 @@ if old.get("stamp") != stamp or "--force" in sys.argv:
     S = {"stamp": stamp, **sales()}; write("sales.json", S)
 else: S = old; print("chicago: county sales unchanged")
 
-WORDS = {w: i + 1 for i, w in enumerate("ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE".split())}
-N = r"(?<![\d'$#])\(?(\d{1,3}|" + "|".join(WORDS) + r")\)?(?: ?\(\d+\))? ?"
-SKIP = r"REVISION|REVISE|AMENDMENT TO|REINSTATE|CHANGE OF CONTRACTOR|TENT|CANOP|BUILD ?OUT OF .{0,40}(?:TENANT|SPACE)|(?:CAISSON|FOUNDATION|EXCAVATION|SUPERSTRUCTURE|GRADE BEAM)S?\b.{0,45}\b(?:ONLY|PERMIT FOR|PERMIT THROUGH)|^.{0,40}INSTALL CAISSON"
-def homes_in(text):
-    """Homes in a new building, read from the permit's description. 0 = adds none, None = can't tell.
-    The city fills in its own count about a quarter late, so this covers the newest permits. Checked against
-    2,626 permits from 2025-26 that have the city's count: 93% matched exactly and the total was within 1%."""
-    t = re.sub(r"[\s\-–/&]+", " ", str(text).upper())
-    if re.search(SKIP, t) or re.search(r"(?:GARAGE|PORCH|DECK|DEMOLITION).*EXISTING", t): return 0
-    n = lambda s: int(s) if s.isdigit() else WORDS[s]
-    kinds = re.findall(N + r"(?:STANDARD|EFFICIENCY|AFFORDABLE) (?:DWELLING )?UNITS?|" + N + r"DWELLING UNITS?", t)
-    if kinds and "EFFICIENCY" in t: return sum(n(a or b) for a, b in kinds)
-    for p in (N + r"(?:NEW |TOTAL |RESIDENTIAL |RENTAL |CONDO\w* |AFFORDABLE |HOUSING |FAMILY )*(?:DWELL+ING|D\.? ?U\b|DUS\b|UNIT|APARTMENT|RESIDENCES\b)",
-              N + r"(?:NEW )?(?:\d STORY )?(?:TOWN ?HO|ROW ?HO)", N + r"(?:FLATS?\b|FAMILY)", r"\b(?:DU|UNITS) ?[:=] ?(\d+)"):
-        m = re.search(p, t)
-        if m: return n(m.group(1))
-    if re.search(r"SINGLE FAM|\bS\.?F\.?[RH]\b|SINGLE RESIDENCE|FAMILY (?:RESIDENCE|HOME)|COACH HOUSE|\bADU\b", t): return 1
-    return None if re.search(r"RESIDEN|DWELLING|APARTMENT|CONDO|MIXED USE", t) else 0
-
 # Permits: every run. A year of permits that add or remove homes
 today = dt.date.today(); since = today - dt.timedelta(days=365)
-p = table(f"{CITY}resource/{PERMITS}.csv", where=f"issue_date>='{today - dt.timedelta(days=500)}' and latitude is not null and (residential_unit_change != 0 or (residential_unit_change is null and permit_type='PERMIT - NEW CONSTRUCTION'))",
+p = table(f"{CITY}resource/{PERMITS}.csv", where=f"issue_date>='{today - dt.timedelta(days=500)}' and latitude is not null and (residential_unit_change != 0 or (residential_unit_change is null and permit_type in({','.join(map(repr, READ))})))",
           select="id,permit_type,issue_date,residential_unit_change,latitude,longitude,street_number,street_direction,street_name,permit_status,work_description", order="issue_date,id")
 p = p[~p.permit_status.fillna("").str.contains("REVOKED|CANCEL|SUSPEND", case=False)].reset_index(drop=True)
 p["day"] = p.issue_date.str[:10]; newest = p.day.max()
 counted = p.residential_unit_change.notna(); reported = p.day[counted].max()      # how far the city's own counts run
-p["u"] = pd.to_numeric(p.residential_unit_change.where(counted, p.work_description.map(homes_in)), errors="coerce").fillna(0).astype(int)
+p["u"] = pd.to_numeric(p.residential_unit_change.where(counted, [READ[t](d) if t in READ else 0 for t, d in zip(p.permit_type, p.work_description)]), errors="coerce").fillna(0).astype(int)
 p["est"] = ~counted
-# Homes added: the last 365 days. Homes removed: the 365 days up to the city's last count, since demolition permits don't describe them
-back = str(dt.date.fromisoformat(reported) - dt.timedelta(days=365))
-p = p[((p.u > 0) & (p.day >= str(since))) | ((p.u < 0) & (p.day > back))].reset_index(drop=True)
+# A large building can get a foundation permit and then a full one: count one read from its description once
+twice = p.est & (p.u >= 4) & p.duplicated(["street_number", "street_direction", "street_name", "u"])
+p = p[(p.u != 0) & (p.day >= str(since)) & ~twice].reset_index(drop=True)
 p["lat"], p["lon"] = p.latitude.astype(float), p.longitude.astype(float)
 p["x"] = R * np.cos(np.radians(p.lat)) * np.radians(p.lon + 87.7); p["y"] = R * np.radians(p.lat)
 

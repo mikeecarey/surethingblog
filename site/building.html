@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's getting built in Chicago | Sure Thing</title>
+<meta name="description" content="A running look at Chicago building permits: where homes are being added, converted and torn down, by neighborhood and address. Checked for new permits twice a day.">
+<meta property="og:title" content="What's getting built in Chicago">
+<meta property="og:description" content="Where homes are being added, converted and torn down, by neighborhood and address.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3a5f'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/map.css">
+<link rel="stylesheet" href="assets/building.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="brand"><a href="index.html">Sure Thing</a></p>
+  <nav class="tabs" aria-label="Site">
+    <a href="index.html#posts">Posts</a>
+    <a href="index.html#dashboard">Dashboard</a>
+    <a href="map.html">Map</a>
+    <a href="building.html" aria-current="page">Building</a>
+  </nav>
+  <h1>What's getting built in Chicago</h1>
+  <p class="lede" id="lede">Where the city is permitting new homes, and where homes are coming down.</p>
+</header>
+
+<section aria-labelledby="h-month">
+  <h2 id="h-month">Homes added and removed each month</h2>
+  <div class="key" id="key"></div>
+  <div class="chart" id="chart"></div>
+  <p class="note" id="chartnote"></p>
+  <details class="tbl"><summary>See the numbers</summary><div class="scroll" id="monthtable"></div></details>
+</section>
+
+<section aria-labelledby="h-where">
+  <h2 id="h-where">Where it's happening</h2>
+  <div class="bar">
+    <div class="seg" id="span" role="group" aria-label="Time period"></div>
+    <div class="seg" id="kind" role="group" aria-label="Type of permit"></div>
+    <label class="hood">Neighborhood <select id="hood"></select></label>
+  </div>
+  <p class="sum" id="sum" aria-live="polite"></p>
+  <div class="stage">
+    <div class="mapbox tall" id="mapbox"><svg id="map" role="img" aria-label="Map of permits that add or remove homes"></svg><div id="tip" class="tip" hidden></div></div>
+    <aside>
+      <div class="rsel"><h3 id="ranktitle"></h3></div>
+      <ol class="hoods" id="rank"></ol>
+      <button type="button" class="more" id="rankmore"></button>
+    </aside>
+  </div>
+</section>
+
+<section aria-labelledby="h-list">
+  <div class="lhead"><h2 id="h-list">The permits</h2><div class="seg" id="sort" role="group" aria-label="Order"></div></div>
+  <div class="scroll"><table class="permits"><thead><tr><th>Issued</th><th>Address</th><th>What</th><th class="n">Homes</th></tr></thead><tbody id="list"></tbody></table></div>
+  <button type="button" class="more" id="listmore"></button>
+</section>
+
+<section class="method">
+  <h2>How to read it</h2>
+  <ul>
+    <li><b>A permit is permission to build.</b> It isn't a finished home, and some permitted projects never start. Large buildings can take two years or more to open.</li>
+    <li><b>What counts.</b> Only permits that change the number of homes: new buildings, conversions and added apartments, demolitions, and buildings combined into fewer homes, such as a two-flat made into a single-family house. Kitchens, roofs, garages and stores are left out, and so are permits the city has suspended, cancelled or revoked.</li>
+    <li><b>Recent months will be revised.</b> <span id="lag"></span></li>
+    <li><b>Comparing years.</b> Some new permits are suspended or cancelled later and then drop out. That has already happened to roughly 5% of the homes permitted in 2025, so the latest year can look slightly stronger than it will in the end.</li>
+    <li><b>Neighborhoods</b> are the city's 77 official community areas, so Wicker Park and Bucktown fall mostly under West Town and Logan Square.</li>
+  </ul>
+  <p class="src">Source: <a href="https://data.cityofchicago.org/Buildings/Building-Permits/ydr8-5enu">City of Chicago building permits</a>, checked twice a day. To look up any permit, search its number on the city's site.</p>
+  <p class="src">By <a href="index.html#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty.</p>
+</section>
+</div>
+<script src="assets/d3.min.js"></script>
+<script src="assets/building.js"></script>
+</body>
+</html>
