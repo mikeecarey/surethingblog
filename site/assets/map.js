@@ -242,8 +242,17 @@
     }
     if (S.level === 'state' && T.k < 2.5) return world.states.forEach(function (f) { if ((f.b[2] - f.b[0]) * m[0] > 26) put(FIPS[f.id], f.cx * m[0] + m[1], f.cy * m[0] + m[2], 12, 500); });
     var least = T.k < 1.6 ? 330e3 : 9e5 / Math.pow(T.k, 1.45), n = 0;
-    for (var i = 0; i < world.cities.length && n < 46; i++) { var c = world.cities[i]; if (c[4] < least) break; var x = c[2] * m[0] + m[1], y = -c[3] * m[0] + m[2]; if (x > 0 && y > 0 && x < W && y < H && put(c[0], x, y, 12, 500)) n++; }
+    for (var i = 0; i < world.cities.length && n < 46; i++) { var c = world.cities[i]; if (c[4] < least) break; var x = c[2] * m[0] + m[1], y = -c[3] * m[0] + m[2]; if (x < 0 || y < 0 || x > W || y > H) continue;
+      // The name goes beside the city, clear of its data: over the water on the coasts, otherwise to the right
+      ctx.font = '500 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+      var far = 15 * Math.sqrt(c[4]) * m[0], off = Math.max(6, far + 4) + ctx.measureText(c[0]).width / 2, west = WEST[c[0] + c[1]] ? -1 : 1;
+      if (far >= 12 && c[4] < 250e3) { if (put(c[0], x, y, 12, 500)) n++; continue; }     // a smaller town fills its own outline once zoomed in
+      var ty = far < 12 && c[0] === 'Chicago' ? y - 12 : y;     // up into Lake Michigan
+      if (!put(c[0], x + west * off, ty, 12, 500) && !put(c[0], x - west * off, y, 12, 500)) continue;
+      n++; if (far < 12) { ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.3); ctx.fillStyle = C.fg; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = C.halo; ctx.stroke(); }
+    }
   }
+  var WEST = { 'Los AngelesCA': 1, 'San DiegoCA': 1, 'San FranciscoCA': 1, 'Long BeachCA': 1, 'SeattleWA': 1, 'TampaFL': 1, 'St. PetersburgFL': 1 };
   function kick() { if (!frame) frame = requestAnimationFrame(draw); }
   function find(id) { var out = null; active().some(function (a) { return a[0].feats.some(function (f) { if (f.id === id) { out = f; return true; } }); }); return out; }
   function hit(px, py) {
