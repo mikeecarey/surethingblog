@@ -376,7 +376,7 @@
     seg('levels', Object.keys(v.levels).map(function (k) { return [k, narrow && SHORT[k] || v.levels[k].name]; }), S.level, function (x) { go({ level: x }, true); });
     seg('measures', l.has.map(function (k) { return [k, M[k].name]; }), S.m, function (x) { S.m = x; S.only = null; S.back = null; ui(); link(); });
     var on = $('measures').querySelector('[aria-pressed="true"]'); if (on) { var c = $('measures'); if (on.offsetLeft < c.scrollLeft || on.offsetLeft + on.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = on.offsetLeft - c.offsetLeft - 20; }
-    legend(); timeline(); $('permitwrap').hidden = $('lmiwrap').hidden = S.view !== 'chicago'; $('lmi').checked = S.lmi; asof(); panel(); hint(); kick();
+    legend(); timeline(); $('permitwrap').hidden = S.view !== 'chicago'; $('lmi').checked = lmiOn(); $('lmilab').textContent = S.view === 'chicago' ? 'Only low-to-moderate income census tracts' : 'Low-to-moderate income census tracts in Chicago'; asof(); panel(); hint(); kick();
   }
   function legend() {
     var m = M[S.m], c = bins(m), n = c.length, L = $('legend'), t = function (v) { return m.money ? (v >= 1e6 ? '$' + v / 1e6 + 'M' : v >= 1e4 ? '$' + v / 1e3 + 'K' : '$' + int(v)) : (v < 0 ? '−' : '') + Math.abs(v); }, u = m.u || '';
@@ -398,7 +398,7 @@
   }
   $('time').oninput = function () { if (!hist) return; S.back = +this.value === hist.months.length - 1 ? null : +this.value; $('timelab').textContent = month(hist.months[+this.value]); asof(); kick(); if (!S.pick) panel(); };
   $('permits').onchange = function () { S.permits = this.checked; $('tip').hidden = true; asof(); kick(); };
-  $('lmi').onchange = function () { S.lmi = this.checked; $('tip').hidden = true; asof(); if (!S.pick) panel(); link(); kick(); };
+  $('lmi').onchange = function () { S.lmi = this.checked; if (S.view !== 'chicago') return go({ view: 'chicago', level: 'tract' }); $('tip').hidden = true; asof(); if (!S.pick) panel(); link(); kick(); };
   function asof() {
     var m = M[S.m], ch = S.view === 'chicago' && S.level !== 'zip', t = ((ch && LONGCHI[S.m]) || m.long || 'Supply vs. demand score') + (ch && S.level === 'bg' && S.m === 'yoy' ? ' (whole census tract)' : ''), d = info.chi || {}, when;
     if (ch && (S.m === 'yoy' || S.m === 'price' || S.m === 'pace')) when = 'sales recorded through ' + month(d.sales_through);
@@ -550,7 +550,9 @@
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { colors(); if (world.ready) ui(); });
   var lastW = 0, rt; new ResizeObserver(function () { var w = box.clientWidth; if (w === lastW && Math.abs(box.clientHeight - H) < 60) return; lastW = w; clearTimeout(rt); rt = setTimeout(function () { if (world.ready) { size(); ui(); } }, 120); }).observe(box);
-  window.addEventListener('hashchange', function () { var id = read(); load(false).then(function () { if (id) { S.pick = id; seek(id); } }); });
+  var opened = Date.now();
+  window.addEventListener('hashchange', function () { if (Date.now() - opened > 6e5) return location.reload();     // a tab left open may be running an old version
+    var id = read(); load(false).then(function () { if (id) { S.pick = id; seek(id); } }); });
   colors(); var start = read();
   load(false).then(function () { around(); if (start) { S.pick = start; seek(start); } });
   window.STMAP = { state: S, info: info, world: function () { return world; } };
