@@ -34,6 +34,10 @@
   </div>
 </div>
 <div class="chips" id="measures" role="group" aria-label="Color the map by"></div>
+<div class="extras above">
+  <label class="tick" id="lmiwrap"><input type="checkbox" id="lmi"> <span id="lmilab">Low-to-moderate income census tracts in Chicago</span></label>
+  <label class="tick" id="permitwrap" hidden><input type="checkbox" id="permits"> New buildings permitted in the last year</label>
+</div>
 
 <div class="stage">
   <div class="mapcol">
@@ -48,8 +52,6 @@
       <div class="legend" id="legend"></div>
       <div class="extras">
         <label class="time" id="timewrap" hidden><span id="timelab"></span><input id="time" type="range" min="0" step="1" aria-label="Look back in time"></label>
-        <label class="tick" id="permitwrap" hidden><input type="checkbox" id="permits"> Show new buildings permitted in the last year</label>
-        <label class="tick" id="lmiwrap" hidden><input type="checkbox" id="lmi"> Show only low-to-moderate income census tracts</label>
       </div>
       <p class="asof" id="asof"></p>
     </div>
