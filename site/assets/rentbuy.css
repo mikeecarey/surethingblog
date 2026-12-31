@@ -1,0 +1,30 @@
+/* Rent or buy page. Shares map.css for the page frame, buttons and notes. */
+:root { --rent: #257de0; --buy: #f47230; }
+@media (prefers-color-scheme: dark) { :root { --rent: #338ced; --buy: #e76624; } }
+.rb { max-width: 1180px; }
+.rb select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 0 0 24px; }
+.ctl { display: grid; gap: 5px; font-size: 13px; color: var(--muted); } .ctl .seg { color: var(--fg); justify-self: start; }
+.ratebox { display: flex; align-items: center; gap: 6px; color: var(--fg); } .ratebox i { font-style: normal; }
+.ratebox input { width: 84px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 6px 10px; font-size: 16px; }
+.ratebox button { border: 0; background: none; color: var(--accent); font-size: 14px; padding: 6px; text-decoration: underline; }
+.split { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 48px; align-items: start; }
+.card { position: sticky; top: 16px; } .pick { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; } .card > select { width: 100%; font-size: 16px; font-weight: 600; }
+.answer { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: 25px; line-height: 1.25; margin: 18px 0 14px; text-wrap: balance; }
+.pair { display: grid; gap: 10px; margin: 0 0 18px; } .pair div { display: grid; grid-template-columns: 40px 1fr; gap: 2px 8px; align-items: center; font-size: 14px; }
+.pair em { font-style: normal; display: flex; align-items: center; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; } .pair i { display: block; height: 16px; border-radius: 0 4px 4px 0; } .pair i.r { background: var(--rent); } .pair i.b { background: var(--buy); }
+.sum { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .sum td { padding: 6px 0; border-bottom: 1px solid var(--line); } .sum td:last-child { text-align: right; } .sum tr.t td { font-weight: 600; border-bottom: 0; }
+.sum small { color: var(--muted); font-size: 13px; }
+.extra { margin: 12px 0 0; font-size: 14px; }
+.allhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; } .allhead h2 { font-size: 20px; margin: 0; font-weight: 600; } .sort { font-size: 13px; color: var(--muted); } .sort select { font-size: 14px; color: var(--fg); padding: 5px 8px; margin-left: 4px; }
+.key { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin: 10px 0 0; } .key span { display: flex; align-items: center; gap: 6px; } .key i { width: 10px; height: 10px; border-radius: 50%; } .key .r { background: var(--rent); } .key .b { background: var(--buy); } .key .kgap { margin-left: auto; }
+.axis, #rows button { display: grid; grid-template-columns: 150px minmax(0, 1fr) 104px; gap: 14px; align-items: center; }
+.axis { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); height: 28px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; } .axis div { grid-column: 2; position: relative; height: 16px; margin: 0 7px; } .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+#rows { list-style: none; margin: 0; padding: 0; }
+#rows button { width: 100%; border: 0; background: none; text-align: left; font-size: 14px; padding: 0; min-height: 32px; border-bottom: 1px solid var(--soft); } #rows button:hover { background: var(--soft); } #rows button[aria-pressed="true"] { background: var(--soft); font-weight: 600; } #rows button:focus-visible { outline-offset: -2px; }
+.track { position: relative; height: 32px; margin: 0 7px; } .track i { position: absolute; top: 50%; border-radius: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 2px var(--bg); } .track .r { background: var(--rent); } .track .b { background: var(--buy); }
+.track u { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--muted); opacity: .45; } .track s { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--soft); }
+.gap { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rbtip { position: fixed; z-index: 9; }
+@media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); gap: 36px; } .card { position: static; } .axis, #rows button { grid-template-columns: 128px minmax(0, 1fr) 84px; gap: 8px; } #rows button { min-height: 40px; } .track { height: 40px; } }
+@media (max-width: 560px) { .controls { gap: 12px 20px; margin-bottom: 20px; } .axis, #rows button { font-size: 13px; grid-template-columns: 104px minmax(0, 1fr) 78px; } .axis { font-size: 11px; } .answer { font-size: 23px; } }

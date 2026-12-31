@@ -168,7 +168,7 @@ for lv in ("ca", "tract", "bg"):
     d["local"] = pd.Series(q, d.index[ok]).reindex(d.index)
     d["score"] = np.where(d.local.notna(), .6 * d.zipscore + .4 * d.local, d.zipscore)
     d.loc[d.units < 50, "score"] = np.nan      # parks, airports, rail yards
-    cols = {"score": 0, "zipscore": 0, "local": 0, "price": 0, "yoy": 1, "mos": 1, "dom": 0, "sold": 0, "pace": 1, "vac": 1, "rent": 0, "rent_yoy": 1, "added": 0, "removed": 0, "build": 1, "units": 0}
+    cols = {"score": 0, "zipscore": 0, "local": 0, "price": 0, "yoy": 1, "mos": 1, "dom": 0, "cut": 1, "sold": 0, "pace": 1, "vac": 1, "rent": 0, "rent_yoy": 1, "added": 0, "removed": 0, "build": 1, "units": 0}
     o = {"ids": ids, "ca": [i if lv == "ca" else (where["bg_ca"] if lv == "bg" else where["tract_ca"]).get(i) for i in ids]}
     if lv == "ca": o["names"] = [names[i] for i in ids]
     for c, nd in cols.items(): o[c] = lst(d[c], nd)
