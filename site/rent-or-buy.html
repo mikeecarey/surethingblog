@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rent or buy in Chicago, by neighborhood | Sure Thing</title>
+<meta name="description" content="What it costs each month to rent or to buy the same size home in every Chicago neighborhood, at today's mortgage rate, with property tax, insurance, HOA fees and upkeep included.">
+<meta property="og:title" content="Rent or buy in Chicago?">
+<meta property="og:description" content="The monthly cost of each, neighborhood by neighborhood, at today's mortgage rate.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3a5f'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/map.css">
+<link rel="stylesheet" href="assets/rentbuy.css">
+</head>
+<body>
+<div class="wrap rb">
+<header>
+  <p class="brand"><a href="index.html">Sure Thing</a></p>
+  <nav class="tabs" aria-label="Site">
+    <a href="index.html#posts">Posts</a>
+    <a href="index.html#dashboard">Dashboard</a>
+    <a href="map.html">Map</a>
+    <a href="neighborhoods/">Neighborhoods</a>
+  </nav>
+  <script src="assets/more.js"></script>
+  <h1>Rent or buy in Chicago?</h1>
+  <p class="lede" id="lede">What it costs each month to rent or to buy the same size home, neighborhood by neighborhood.</p>
+</header>
+
+<div class="controls">
+  <div class="ctl"><span id="lb">Bedrooms</span><div class="seg" id="beds" role="group" aria-labelledby="lb"></div></div>
+  <div class="ctl"><span id="ld">Down payment</span><div class="seg" id="down" role="group" aria-labelledby="ld"></div></div>
+  <div class="ctl"><label for="rate">Mortgage rate</label><div class="ratebox"><input id="rate" type="number" inputmode="decimal" min="0" max="15" step="0.05"><i>%</i><button type="button" id="reset" hidden>Today's</button></div></div>
+</div>
+
+<div class="split">
+  <section class="card" aria-label="One neighborhood">
+    <label class="pick" for="hood">Neighborhood</label>
+    <select id="hood"></select>
+    <div id="card" aria-live="polite"><p class="note">Loading the numbers</p></div>
+  </section>
+  <section class="all" aria-label="Every neighborhood">
+    <div class="allhead"><h2 id="alltitle">Every neighborhood</h2>
+      <label class="sort">Sort by <select id="sort"><option value="gap">Buying vs. renting</option><option value="buy">Lowest cost to buy</option><option value="rent">Lowest rent</option><option value="name">Name</option></select></label></div>
+    <p class="key"><span><i class="r"></i>Rent</span><span><i class="b"></i>Buy</span><span class="kgap">Buying, per month</span></p>
+    <div class="axis" id="axis" aria-hidden="true"></div>
+    <ol id="rows"></ol>
+    <p class="note" id="missing"></p>
+  </section>
+</div>
+
+<section class="method">
+  <h2>How it adds up</h2>
+  <p>Each neighborhood compares a typical home with the same number of bedrooms, rented or bought today. Buying counts everything you'd pay each month: the mortgage, property tax, insurance, mortgage insurance if you put down less than 20%, and HOA fees or upkeep. It's a starting point for a conversation, not a quote on a particular home.</p>
+  <div class="cols">
+    <div>
+      <h3>What the monthly gap leaves out</h3>
+      <ul>
+        <li><b>The equity you build.</b> Part of every payment pays down your loan, and the home may gain or lose value.</li>
+        <li><b>The cost of moving in and out.</b> Closing costs when you buy and selling costs later can take years to earn back, so a short stay favors renting.</li>
+        <li><b>What rent does next.</b> A fixed-rate loan payment stays put. Rent, taxes, insurance and HOA fees usually don't.</li>
+        <li><b>Your down payment.</b> Money in a home isn't earning interest somewhere else. Tax deductions aren't counted either.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>How fresh it is</h3>
+      <table class="fresh" id="fresh"></table>
+    </div>
+  </div>
+  <details><summary>Where each number comes from</summary>
+    <ul>
+      <li><b>Home prices</b> are Zillow's typical value for homes with that many bedrooms, condos and houses together, averaged across the ZIP codes a neighborhood sits in. ZIP codes don't follow neighborhood lines, so neighbors that share one look alike.</li>
+      <li><b>Rents</b> average two estimates: Zillow's rent for the ZIP code, adjusted to the number of bedrooms with Census records, and the Census median for that size, raised to today's asking rents. For-sale homes are often in better shape than rentals, which makes buying look a little dearer than a true like-for-like.</li>
+      <li><b>Property tax</b> uses what the county actually assessed homes at in each neighborhood, compared with what they sold for in the last year, with the <span id="taxyear">latest</span> city tax rate and state multiplier and the homeowner exemption. City homes are due to be reassessed in 2027.</li>
+      <li><b>HOA fee or upkeep</b> is a blend. For homes that pay a fee, it's the typical fee for that size home in that part of the city. For the rest, it's 1% of the price a year for repairs. If most homes of that size are condos, it's mostly the fee. Your building's fee can be far from typical, and some include heat.</li>
+      <li><b>Insurance</b> is the typical premium owners report to the Census for that size home in that part of the city. New policies may cost more.</li>
+      <li><b>Mortgage</b> is a 30-year fixed loan at Freddie Mac's weekly average rate. Your own rate depends on credit, loan type and lender.</li>
+      <li><b>Mortgage insurance</b> assumes a credit score of 720 to 739: 0.66% of the loan a year with 5% down, 0.46% with 10%, nothing with 20%. It ends once you've paid the loan down enough.</li>
+      <li><b>Low-priced areas.</b> Where typical values are under about $150,000, many homes for sale need work that isn't counted here.</li>
+    </ul>
+  </details>
+  <p class="src">Sources: Zillow Research home value and rent indexes; Freddie Mac Primary Mortgage Market Survey, via FRED; US Census Bureau American Community Survey; Cook County Assessor assessed values and parcel sales; Cook County Clerk tax rates; Illinois Department of Revenue; Arch Mortgage Insurance rates as published by The Mortgage Reports, November 2026. Zillow data is used with attribution, and none of these sources is affiliated with this page.</p>
+  <p class="src">By <a href="index.html#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty. This page is general information, not financial or lending advice.</p>
+</section>
+</div>
+<script src="assets/rentbuy.js"></script>
+</body>
+</html>

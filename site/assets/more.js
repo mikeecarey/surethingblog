@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var PAGES = [
-    // ['building.html', "What's getting built"],
+    ['rent-or-buy.html', 'Rent or buy'],
   ];
   var css = '.more{position:relative;margin-bottom:-1px}.more summary{list-style:none;cursor:pointer;padding:6px 12px;border-bottom:2px solid transparent;color:var(--muted,var(--color-fg-muted));white-space:nowrap}' +
     '.more summary::-webkit-details-marker{display:none}.more summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}' +
