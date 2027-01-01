@@ -62,6 +62,8 @@ button { cursor: pointer; }
 .above { margin: 0 0 12px; }
 .time { display: flex; align-items: center; gap: 12px; flex: 0 1 460px; } .time span { min-width: 9.5em; font-variant-numeric: tabular-nums; } .time input { flex: 1; min-width: 100px; accent-color: var(--fg); }
 .tick { display: flex; gap: 8px; align-items: center; cursor: pointer; } .tick input { accent-color: var(--fg); width: 16px; height: 16px; margin: 0; }
+.when { order: -1; display: flex; align-items: center; gap: 6px; } .when span { margin-right: 4px; } .when select, .when button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-height: 32px; } #wnow { white-space: nowrap; } .when button:hover:not(:disabled) { background: var(--soft); } .when button:disabled, .when select:disabled { opacity: .45; cursor: default; }
+.trend { display: block; width: 100%; overflow: visible; touch-action: pan-y; cursor: pointer; } .trend text { fill: var(--muted); font-size: 11px; } .trendat { color: var(--muted); font-size: 13px; margin: 0 0 4px; min-height: 1.5em; font-variant-numeric: tabular-nums; } .trendat b { color: var(--fg); }
 .asof { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
 aside { min-width: 0; font-size: 14px; }
 aside h2 { font-size: 20px; line-height: 1.25; margin: 0; font-weight: 600; } aside h3 { font-size: 14px; margin: 20px 0 6px; font-weight: 600; }
@@ -91,3 +93,4 @@ details summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; } .src
   .wrap { padding: 18px 14px 40px; } h1 { font-size: 26px; } .mapbox { height: 270px; min-height: 0; } .mapbox.tall { height: min(62vh, 520px); } .lede { font-size: 15px; margin-bottom: 14px; } .tabs { margin: 8px 0 14px; } .brand { font-size: 26px; } .seg button { padding: 8px 10px; font-size: 13px; } #levels { flex: 1; } #levels button { flex: 1; padding: 8px 4px; } #views { flex: 1 1 100%; } #views button { flex: 1; } .legend button { font-size: 11px; }
 }
 .permit .facts td:first-child { color: var(--muted); vertical-align: top; } .permit .facts td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 430px) { .when { gap: 5px; } .when span { display: none; } }

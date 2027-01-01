@@ -87,6 +87,7 @@ def sales():
         g["pace"] = (g.sold / g.homes * 100).where(g.homes >= 50)
         out[lv] = {"ids": g.index.tolist(), "homes": lst(g.homes, 0), "sold": lst(g.sold, 0), "price": lst(g.price, 0), "yoy": lst(g.yoy, 1), "pace": lst(g.pace, 1), "condo": lst(g.condo, 0)}
     del out["tract_yoy"]
+    import heatmap_past; heatmap_past.chicago(MAP, s, end)      # the Affordability tab's past prices
     print("chicago: sales through", out["through"], out["city"])
     return out
 
