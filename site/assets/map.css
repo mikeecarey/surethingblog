@@ -90,3 +90,4 @@ details summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; } .src
 @media (max-width: 560px) {
   .wrap { padding: 18px 14px 40px; } h1 { font-size: 26px; } .mapbox { height: 270px; min-height: 0; } .mapbox.tall { height: min(62vh, 520px); } .lede { font-size: 15px; margin-bottom: 14px; } .tabs { margin: 8px 0 14px; } .brand { font-size: 26px; } .seg button { padding: 8px 10px; font-size: 13px; } #levels { flex: 1; } #levels button { flex: 1; padding: 8px 4px; } #views { flex: 1 1 100%; } #views button { flex: 1; } .legend button { font-size: 11px; }
 }
+.permit .facts td:first-child { color: var(--muted); vertical-align: top; } .permit .facts td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }

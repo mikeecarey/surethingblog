@@ -45,6 +45,13 @@
   var VERDICT = ['Strongly demand-constrained', 'Demand-constrained', 'Balanced', 'Supply-constrained', 'Strongly supply-constrained'];
   function verdict(s) { return VERDICT[Math.min(4, Math.floor(s / 20))]; }
 
+  // The neighborhood report for a community area; addresses follow KNOWN in scripts/neighborhood_pages.py
+  var REPORT = { 6: 'lakeview', 30: 'little-village', 31: 'pilsen', 32: 'loop', 61: 'back-of-the-yards' };
+  function report(r) {
+    var n = world.caNames && world.caNames[r.ca]; if (S.view !== 'chicago' || !n) return '';
+    return '<p class="say"><a href="neighborhoods/' + (REPORT[r.ca] || n.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-')) + '/">Read the ' + esc(n.replace(/^The /, '')) + ' report</a></p>';
+  }
+
   // ---------- views and levels
   function int0(v) { return Math.round(v) + '%'; }
   var US = ['score', 'afford', 'yoy', 'mos', 'dom', 'inv', 'act_yoy', 'cut', 'views', 'rent_yoy', 'vac', 'build', 'grow', 'price', 'rent'];
@@ -61,7 +68,7 @@
       tract: { name: 'Census tracts', one: 'tract', has: ['score', 'afford', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 },
       bg: { name: 'Block groups', one: 'block group', has: ['score', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 } } }
   };
-  var S = { view: 'us', level: 'county', m: 'score', pick: null, only: null, back: null, permits: false, lmi: false, st: '' };
+  var S = { view: 'us', level: 'county', m: 'score', pick: null, only: null, back: null, permits: false, lmi: false, st: '', dot: null };
   var ORIGIN = { us: [0, 0], chicago: [0, 4651000] };
 
   // ---------- shapes
@@ -264,6 +271,7 @@
     if (S.permits && world.dots) {
       ctx.lineWidth = 1.5;
       world.dots.forEach(function (d) { var x = d.x * m[0] + m[1], y = d.y * m[0] + m[2]; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) return; ctx.beginPath(); ctx.arc(x, y, dotR(d.u), 0, 6.3); ctx.fillStyle = C.dot; ctx.globalAlpha = .78; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = C.bg; ctx.stroke(); });
+      if (S.dot) { ctx.beginPath(); ctx.arc(S.dot.x * m[0] + m[1], S.dot.y * m[0] + m[2], dotR(S.dot.u) + 3, 0, 6.3); ctx.lineWidth = 2.5; ctx.strokeStyle = C.pick; ctx.stroke(); }
     }
     names(m);
     snap = snap && snap.c.width === cv.width && snap.c.height === cv.height ? snap : { c: Object.assign(document.createElement('canvas'), { width: cv.width, height: cv.height }) };
@@ -301,7 +309,10 @@
   function find(id) { var out = null; active().some(function (a) { return a[0].feats.some(function (f) { if (f.id === id) { out = f; return true; } }); }); return out; }
   function hit(px, py) {
     var m = mat(), x = (px - m[1]) / m[0], y = (py - m[2]) / m[0], out = null;
-    if (S.permits && world.dots) for (var i = world.dots.length - 1; i >= 0; i--) { var d = world.dots[i], q = Math.hypot(d.x * m[0] + m[1] - px, d.y * m[0] + m[2] - py); if (q <= dotR(d.u) + 2) return { dot: d }; }
+    if (S.permits && world.dots) {     // where dots overlap, the one whose center is closest
+      var best = null, far = 1; world.dots.forEach(function (d) { var q = Math.hypot(d.x * m[0] + m[1] - px, d.y * m[0] + m[2] - py) / (dotR(d.u) + 2); if (q <= far) { far = q; best = d; } });
+      if (best) return { dot: best };
+    }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     active().some(function (a) { return a[0].feats.some(function (f) { if (x < f.b[0] || x > f.b[2] || y < f.b[1] || y > f.b[3] || !ctx.isPointInPath(f.path, x, y, 'evenodd')) return false; out = { f: f, r: a[1][f.id] }; return true; }); });
     ctx.restore(); return out;
@@ -330,7 +341,7 @@
         w.labels = a[0].map(function (f) { return { name: nm[f.id], b: f.b, x: (f.b[0] + f.b[2]) / 2, y: (f.b[1] + f.b[3]) / 2 }; }).filter(function (l) { return l.name !== "O'Hare" || 1; }).sort(function (p, q) { return (q.b[2] - q.b[0]) - (p.b[2] - p.b[0]); });
         w.lines = { streets: shp.st || (shp.st = shapes(a[1], v, 'streets')) };
         w.streetNames = streetNames(a[1], v);
-        w.dots = a[5].rows.map(function (r) { return { x: r[0], y: -(r[1] - ORIGIN.chicago[1]), u: r[2], day: r[3], est: r[4], at: r[5] }; }).sort(function (p, q) { return q.u - p.u; });
+        w.dots = a[5].rows.map(function (r, i) { return { i: i, x: r[0], y: -(r[1] - ORIGIN.chicago[1]), u: r[2], day: r[3], est: r[4], at: r[5] }; }).sort(function (p, q) { return q.u - p.u; });
       }
       w.ready = true; world = w; $('busy').hidden = true;
       var all = (v === 'us' ? w.states : a[0]).reduce(function (b, f) { return [Math.min(b[0], f.b[0]), Math.min(b[1], f.b[1]), Math.max(b[2], f.b[2]), Math.max(b[3], f.b[3])]; }, [1 / 0, 1 / 0, -1 / 0, -1 / 0]);
@@ -388,7 +399,7 @@
   // ---------- hover and click
   function where(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function incomeText(id) { var p = INC[id.slice(0, 11)]; return p == null ? 'Income level not known' : incomeLevel(p) + ' income tract, ' + Math.floor(p) + '% of area median'; }
-  function dotText(d) { return '<b>' + esc(d.at) + '</b>' + int(d.u) + (d.u === 1 ? ' new home' : ' new homes') + (d.est ? ' (from the permit text)' : '') + '<br><span>Permitted ' + day(d.day) + '</span>'; }
+  function dotText(d) { return '<b>' + esc(d.at) + '</b>' + int(d.u) + (d.u === 1 ? ' new home' : ' new homes') + (d.est ? ' (from the permit text)' : '') + '<br><span>Permitted ' + day(d.day) + '. Click for details.</span>'; }
   function tip(e) {
     if (e.pointerType === 'touch' || e.buttons || moving) return; var p = where(e), h = hit(p[0], p[1]), t = $('tip'); cv.style.cursor = h ? 'pointer' : '';
     if (!h || (!h.dot && !h.r)) { t.hidden = true; return; } showTip(h, p);
@@ -399,7 +410,7 @@
     t.hidden = false; var w = t.offsetWidth, hh = t.offsetHeight; t.style.left = Math.max(6, Math.min(W - w - 6, p[0] + 14)) + 'px'; t.style.top = (p[1] + hh + 24 > H ? p[1] - hh - 12 : p[1] + 16) + 'px';
   }
   cv.addEventListener('pointermove', tip); cv.addEventListener('pointerleave', function () { $('tip').hidden = true; });
-  sel.on('click', function (e) { if (e.defaultPrevented) return; var p = where(e), h = hit(p[0], p[1]); if (h && h.dot) return showTip(h, p); $('tip').hidden = true; S.pick = h && h.r ? h.f.id : null; panel(); link(); kick(); });
+  sel.on('click', function (e) { if (e.defaultPrevented) return; var p = where(e), h = hit(p[0], p[1]); $('tip').hidden = true; S.dot = h && h.dot || null; if (S.dot) { S.pick = null; panel(); link(); kick(); if (innerWidth < 900) $('panel').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); return; } S.pick = h && h.r ? h.f.id : null; panel(); link(); kick(); });
 
   // ---------- controls
   function seg(id, list, on, fn) { var el = $(id); el.innerHTML = ''; list.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[1]; b.setAttribute('aria-pressed', String(x[0] === on)); b.onclick = function () { fn(x[0]); }; el.appendChild(b); }); }
@@ -430,7 +441,7 @@
     function label() { if (hist) $('timelab').textContent = month(hist.months[S.back == null ? hist.months.length - 1 : S.back]); }
   }
   $('time').oninput = function () { if (!hist) return; S.back = +this.value === hist.months.length - 1 ? null : +this.value; $('timelab').textContent = month(hist.months[+this.value]); asof(); kick(); if (!S.pick) panel(); };
-  $('permits').onchange = function () { S.permits = this.checked; $('tip').hidden = true; asof(); kick(); };
+  $('permits').onchange = function () { S.permits = this.checked; $('tip').hidden = true; if (S.dot) { S.dot = null; panel(); } asof(); kick(); };
   $('lmi').onchange = function () { S.lmi = this.checked; $('tip').hidden = true; asof(); if (!S.pick) panel(); link(); kick(); };
   function asof() {
     var m = M[S.m], ch = S.view === 'chicago' && S.level !== 'zip', t = ((ch && LONGCHI[S.m]) || m.long || 'Supply vs. demand score') + (ch && S.level === 'bg' && S.m === 'yoy' ? ' (whole census tract)' : ''), d = info.chi || {}, lm = S.view === 'us' ? info.lmiUS : info.lmiChi, when;
@@ -442,7 +453,7 @@
     if (S.m === 'yoy' || S.m === 'price' || S.m === 'rent' || S.m === 'rent_yoy') when = when.replace('three months through ', '');
     if (S.m === 'afford') when = '20% down, a ' + (info.rate ? info.rate.mtg30.toFixed(2) + '% 30-year mortgage (Freddie Mac, ' + day(info.rate.date) + ')' : '30-year mortgage') + ', plus the county’s typical property tax and home insurance. Home prices are ' + (ch ? 'recorded sales through ' + month(d.sales_through) : 'Zillow values for ' + month(info.listings)) + '; incomes, taxes and insurance are Census figures brought up to ' + info.moved;
     if (S.back != null && hist) when = 'three months through ' + month(hist.months[S.back]);
-    $('asof').textContent = t + ': ' + when + '.' + (S.permits && d.permits_through ? ' New buildings: permits from ' + day(d.since) + ' to ' + day(d.permits_through) + ', bigger dots mean more homes.' : '') + (lmiOn() && lm ? ' Showing the ' + int(lm.n) + ' of ' + int(lm.of) + ' census tracts where median family income is under 80% of the metro area’s' + (S.view === 'us' ? ', or of the rural part of their state’s' : '') + '. That is the definition bank regulators use (FFIEC, ' + lm.years + ' Census survey).' : '') + (lmiOn() ? ' Other tracts, and areas with too little data, are left blank.' : ' Areas left blank have too little data.') + ' Click a color to see only those areas.';
+    $('asof').textContent = t + ': ' + when + '.' + (S.permits && d.permits_through ? ' New buildings: permits from ' + day(d.since) + ' to ' + day(d.permits_through) + ', bigger dots mean more homes. Click one for its owner, builder and details.' : '') + (lmiOn() && lm ? ' Showing the ' + int(lm.n) + ' of ' + int(lm.of) + ' census tracts where median family income is under 80% of the metro area’s' + (S.view === 'us' ? ', or of the rural part of their state’s' : '') + '. That is the definition bank regulators use (FFIEC, ' + lm.years + ' Census survey).' : '') + (lmiOn() ? ' Other tracts, and areas with too little data, are left blank.' : ' Areas left blank have too little data.') + ' Click a color to see only those areas.';
   }
 
   // ---------- side panel
@@ -450,7 +461,8 @@
   function rowOf(id) { var r = null; active().some(function (a) { return r = a[1][id]; }); return r || (world.table && world.table[id]); }
   function panel() {
     var r = S.pick && (S.view === 'us' && S.level === 'tract' ? (S.pick.length === 5 ? world.countyTable[S.pick] : (world.detail['tract' + S.pick.slice(0, 2)] || { table: {} }).table[S.pick]) : rowOf(S.pick)); shown = r || null;
-    if (r) place(r); else overview();
+    if (r) S.dot = null;
+    if (S.dot && S.permits && S.view === 'chicago') permit(S.dot); else if (r) place(r); else overview();
   }
   function meter(p) { return p == null ? '' : '<span class="meter"><i style="left:' + Math.max(6, Math.min(94, p)) + '%;background:' + bins(M.score)[bin(M.score, p)] + '"></i></span>'; }
   function facts(list) { return '<table class="facts' + (list.some(function (x) { return x[2] != null; }) ? '' : ' plain') + '">' + list.filter(function (x) { return x[1] != null; }).map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + (x[2] == null ? '' : meter(x[2])) + '</td></tr>'; }).join('') + '</table>'; }
@@ -463,11 +475,20 @@
     if (r.build != null && r.units >= 2000) { if (s >= 60 && r.build < 4) t += ' Little is being built to ease that: ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; else if (s >= 60 && r.build >= 10) t += ' Builders are responding, with ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; else if (s < 40 && r.build >= 10) t += ' More are coming: ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; }
     return '<p class="say">' + t + '</p>';
   }
-  // The neighborhood report for a community area; addresses follow KNOWN in scripts/neighborhood_pages.py
-  var REPORT = { 6: 'lakeview', 30: 'little-village', 31: 'pilsen', 32: 'loop', 61: 'back-of-the-yards' };
-  function report(r) {
-    var n = world.caNames && world.caNames[r.ca]; if (S.view !== 'chicago' || !n) return '';
-    return '<p class="say"><a href="neighborhoods/' + (REPORT[r.ca] || n.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-')) + '/">Read the ' + esc(n.replace(/^The /, '')) + ' report</a></p>';
+  // ---------- one permitted building
+  function permit(d) {
+    var P = $('panel'), head = '<div class="phead"><div><h2>' + esc(d.at) + '</h2><p class="where">New building permitted ' + day(d.day) + '</p></div><button type="button" class="close" id="x">Close</button></div>';
+    var show = function (h) { P.innerHTML = head + h; $('x').onclick = function () { S.dot = null; panel(); kick(); }; };
+    show('<p class="note">Loading the permit</p>');
+    get('chicago/permit_info').then(function (t) {
+      if (S.dot !== d) return; var r = t.rows[d.i]; if (!r) return show(facts([['Homes planned', int(d.u)]]) + '<p class="note">The city’s full record for this permit isn’t available.</p>');
+      var list = function (a) { return a.length ? a.map(esc).join('<br>') : 'Not listed'; }, wait = r[5] ? Math.round((new Date(d.day) - new Date(r[5])) / 864e5) : null;
+      show('<div class="permit">' + facts([['Homes planned', int(d.u) + (d.est ? ' (read from the description)' : '')], [r[1].length > 1 ? 'Owners' : 'Owner', list(r[1])], ['Builder (general contractor)', list(r[2])], ['Architect', list(r[3])],
+        ['Construction cost, as reported', r[4] == null ? 'Not listed' : '$' + int(r[4])], ['Applied', r[5] ? day(r[5]) : null], ['Time to get the permit', wait > 0 ? int(wait) + (wait === 1 ? ' day' : ' days') : null], ['Status', r[6] ? esc(r[6]) : null], ['Ward', r[7] ? esc(r[7]) : null], ['Permit number', esc(r[0])]]) +
+        '<h3>The city’s description</h3><p class="say">' + esc(r[9]) + '</p>' +
+        (r[8].length ? '<h3>Property record</h3><p class="say">' + r[8].map(function (p) { var q = (p + '0000').slice(0, 14); return '<a href="https://www.cookcountyassessoril.gov/pin/' + q + '" target="_blank" rel="noopener">Cook County Assessor, parcel ' + q.replace(/^(..)(..)(...)(...)(....)$/, '$1-$2-$3-$4-$5') + '</a>'; }).join('<br>') + '</p>' : '') +
+        '<p class="note">From the <a href="https://data.cityofchicago.org/Buildings/Building-Permits/ydr8-5enu" target="_blank" rel="noopener">City of Chicago’s building permits</a>, as filed. Names and costs come from the application and can change. Private people building a home to live in aren’t named.</p></div>');
+    }).catch(function () { if (S.dot === d) show('<p class="note">The permit details did not load. Try again.</p>'); });
   }
   function tractIncome(id) { var p = INC[id.slice(0, 11)]; return '<h3>Income level (FFIEC)</h3>' + facts([['Census tract income level', incomeLevel(p)], ['Median family income vs. its area', p == null ? null : Math.floor(p) + '%']]); }
   function costs(r) {
@@ -580,7 +601,7 @@
 
   // ---------- state in the address
   function go(to, keep, then) {
-    var same = !to.view || to.view === S.view; if (to.view) S.view = to.view; S.level = to.level || S.level; S.pick = null; S.only = null; S.back = null; hist = null; if (!same) { S.st = ''; world.ready = false; }
+    var same = !to.view || to.view === S.view; if (to.view) S.view = to.view; S.level = to.level || S.level; S.pick = null; S.dot = null; S.only = null; S.back = null; hist = null; if (!same) { S.st = ''; world.ready = false; }
     if (V[S.view].levels[S.level].has.indexOf(S.m) < 0) S.m = 'score';
     link(); return load(keep && same).then(function () { if (then) then(); });
   }
