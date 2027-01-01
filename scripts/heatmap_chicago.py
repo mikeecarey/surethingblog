@@ -195,3 +195,29 @@ pt = p[(p.permit_type == "PERMIT - NEW CONSTRUCTION") & (p.u > 0)]
 case = lambda s: " ".join(w if re.match(r"\d", w) else w.capitalize() for w in str(s).split())
 write("permits.json", {"since": str(since), "through": newest, "rows": [[int(r.x), int(r.y), r.u, r.day, int(r.est), f"{r.street_number} {r.street_direction} {case(r.street_name)}".replace("nan ", "")] for r in pt.itertuples()]})
 write("meta.json", meta)
+
+# Who is building each one, and the rest of the city's record, in the same order as permits.json. Shown when a dot is clicked
+COMPANY = re.compile(r"\b(LLC|L\.? ?L\.? ?C|LLP|INC|CORP\w*|LP|LTD|TRUST\w*|TR|COMPANY|CO|HOMES?|CITY|CHICAGO|DEVELOP\w*|DEV|GROUP|PROPERT\w*|HOUSING|CONSTRUCT\w*|CONST|BUILD\w*|INVEST\w*|HOLDINGS?|CAPITAL|PARTNERS\w*|VENTURES?|REAL|REALTY|ESTATES?|MANAGEMENT|MGMT|ENTERPRISES?|SERVICES?|CHURCH|UNIVERSITY|FOUNDATION|ASSOC\w*|BANK|FUND|SERIES|LAND|DESIGN\w*|ARCHITECT\w*|STUDIO|CONTRACT\w*|CENTER|PARK|AUTHORITY|COUNTY|DEPARTMENT|DEPT|HABITAT)\b|\d|&", re.I)
+KEEP = {"LLC", "LLP", "LP", "II", "III", "IV", "JR", "SR", "N", "S", "E", "W", "NW", "SW", "NE", "SE", "USA", "US", "DBA"}
+def name(s):
+    s = re.sub(r"\s+", " ", str(s)).strip(" ,"); m = re.fullmatch(r"([^,]+), ([^,]+)", s)
+    if m and not COMPANY.search(s): s = f"{m[2]} {m[1]}"      # KURDZIEL, ZENON
+    return " ".join(w if w.strip(".,") in KEEP or "." in w[:-1] or not re.search("[AEIOUY]", w) else re.sub(r"[A-Z]+", lambda x: x[0] if len(x[0]) == 1 else x[0].capitalize(), w).replace("'S", "'s") for w in s.upper().split())
+plain = lambda s: re.sub(r"\W", "", s).upper()      # the same company can be listed twice with different commas
+def people():
+    c = table(f"{CITY}resource/{PERMITS}.csv", where=f"issue_date>='{since}' and permit_type='PERMIT - NEW CONSTRUCTION'",
+              select="id,permit_,permit_status,permit_milestone,application_start_date,reported_cost,pin_list,ward,work_description," + ",".join(f"contact_{i}_{k}" for i in range(1, 16) for k in ("type", "name"))).fillna("").drop_duplicates("id").set_index("id")
+    for i in pt.id:
+        if i not in c.index: yield None; continue
+        r = c.loc[i]; who = {"o": [], "b": [], "a": []}
+        for k in range(1, 16):
+            t, n = r[f"contact_{k}_type"], r[f"contact_{k}_name"]
+            if not n: continue
+            # People building a home to live in aren't named
+            shown = "Owner-occupant (a private person)" if t == "OWNER OCCUPIED" and not COMPANY.search(n) else name(n)
+            for key, ok in (("o", t.startswith("OWNER")), ("b", "GENERAL CONTRACTOR" in t), ("a", "ARCHITECT" in t)):
+                if ok and plain(shown) not in map(plain, who[key]): who[key].append(shown)
+        cost = float(r.reported_cost or 0)
+        yield [r.permit_, who["o"], who["b"], who["a"], int(cost) if cost >= 1000 else None, r.application_start_date[:10], (r.permit_milestone or r.permit_status).capitalize(), r.ward,
+               [re.sub(r"\D", "", q) for q in re.split(r"[|,; ]+", r.pin_list) if len(re.sub(r"\D", "", q)) in (10, 14)][:3], re.sub(r"\s+", " ", r.work_description).strip()]
+write("permit_info.json", {"rows": list(people())})
