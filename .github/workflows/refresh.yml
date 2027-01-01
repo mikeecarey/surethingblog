@@ -46,6 +46,10 @@ jobs:
         run: |
           pip install -q "pandas>=2.2,<4"
           python3 scripts/rentbuy.py site/data
+      - name: Refresh affordability and later prices
+        id: swings
+        continue-on-error: true
+        run: python3 scripts/swings.py site/data
       - name: Commit if anything changed
         run: |
           git config user.name "surething-refresh"
@@ -62,3 +66,6 @@ jobs:
       - name: Report rent or buy numbers that could not be refreshed
         if: always() && steps.rentbuy.outcome == 'failure'
         run: echo "Rent or buy could not be refreshed; see the 'Refresh rent or buy' step." && exit 1
+      - name: Report affordability history that could not be refreshed
+        if: always() && steps.swings.outcome == 'failure'
+        run: echo "The affordability history could not be refreshed; see the 'Refresh affordability and later prices' step." && exit 1

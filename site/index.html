@@ -156,6 +156,7 @@ a { color: var(--series-1); }
 .st-side ul.st-rl { margin-bottom: var(--cds-gap-sm); }
 .st-rl li { display: flex; flex-direction: column; }
 .st-rl span { color: var(--color-fg-muted); }
+@media (max-width: 560px) { .st-tabs { gap: 0 6px; justify-content: space-between; } .st-tabs button, .st-tabs .st-tablink { padding: 8px 0; font-size: 14px; white-space: nowrap; } }
 </style>
 <script src="assets/d3.min.js"></script>
 <script src="assets/shim.js"></script>
@@ -173,6 +174,7 @@ a { color: var(--series-1); }
     <button type="button" role="tab" id="tab-dashboard" aria-controls="dashboard" aria-selected="false">Dashboard</button>
     <a class="st-tablink" href="map.html">Map</a>
     <a class="st-tablink" href="rent-or-buy.html">Rent or buy</a>
+    <a class="st-tablink" href="affordability.html">Affordability</a>
   </div>
 </header>
 

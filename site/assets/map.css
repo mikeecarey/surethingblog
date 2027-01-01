@@ -22,6 +22,7 @@ h1, .brand, .big, .method h2 { font-family: Georgia, "Iowan Old Style", "Times N
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 12px 0 20px; }
 .tabs a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tabs a[aria-current] { color: var(--fg); border-color: var(--fg); font-weight: 600; }
+@media (max-width: 560px) { .tabs { gap: 0 6px; justify-content: space-between; } .tabs a { padding: 8px 0; font-size: 14px; white-space: nowrap; } }
 h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
 .lede { margin: 0 0 18px; max-width: 66em; } .lede b { font-variant-numeric: tabular-nums; }
 button, input { font: inherit; color: inherit; }
