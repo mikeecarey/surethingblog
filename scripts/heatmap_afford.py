@@ -1,20 +1,28 @@
-"""Sure Thing heat map, affordability layer: typical property tax rate, home insurance and household income by place.
+"""Sure Thing heat map, affordability layer: typical property tax rate, home insurance, HOA fees and household income by place.
 
 Usage: python3 heatmap_afford.py <outdir> <downloads dir>     (writes <outdir>/map/afford/*.json; needs pandas)
 
 Run by hand once a year, after heatmap_yearly.py, when the Census posts a new 5-year survey (usually December or January).
 Set ACS5 and ACS1 below, put these files in the downloads dir, run, and commit. It is not part of the daily job.
   www2.census.gov/programs-surveys/acs/summary_file/<ACS5>/table-based-SF/data/5YRData/acsdt5y<ACS5>-{b19001,b19013,b25077,b25103,b25141}.dat
-  www2.census.gov/programs-surveys/acs/summary_file/<ACS1>/table-based-SF/data/1YRData/acsdt1y<ACS1>-{b19013,b25077,b25103,b25141}.dat
+  www2.census.gov/programs-surveys/acs/summary_file/<ACS1>/table-based-SF/data/1YRData/acsdt1y<ACS1>-{b19013,b25077,b25103,b25141,b25142,b25143}.dat
+  the same b25142 and b25143 files for the year before ACS1
+  www2.census.gov/programs-surveys/acs/data/pums/<ACS5>/5-Year/csv_hus.zip      (1 GB; leave it zipped)
+  www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt
 
 The page does the monthly math, so it always uses the newest home values and Freddie Mac's latest 30-year rate:
-  all-in cost = mortgage payment (20% down, 30 years) + home value x county tax rate / 12 + county insurance / 12
+  all-in cost = mortgage payment (20% down, 30 years) + home value x county tax rate / 12 + county insurance / 12 + HOA fees
   affordability = all-in cost x 12 / median household income
 Tax rate = median property tax bill / median home value. Insurance = median yearly premium of owners with a mortgage.
 Each figure covers five years, so it is moved up to ACS1 by how much its state's figure changed between the two surveys.
+HOA fees = share of homes that pay an HOA or condo fee x the typical fee among those that do, so it is an average over
+all homes. The survey asked about condo fees only until 2024, when it added HOA fees, so older years are not used for the
+share. Large places have their own published figures (two years pooled). Others, and ZIP codes, use the survey records for
+their Census district (about 100,000 people or more). In Chicago the share is the condo share of recorded sales, added by
+heatmap_chicago.py, since those same sales set the price; only the typical fee comes from here.
 Income is the place's own. Taxes and insurance are the county's for ZIP codes, neighborhoods and tracts.
 """
-import glob, json, os, sys
+import glob, json, os, sys, zipfile
 import numpy as np, pandas as pd
 ACS5, ACS1 = 2024, 2025
 MAP, SRC = os.path.join(sys.argv[1], "map"), sys.argv[2]; OUT = os.path.join(MAP, "afford"); os.makedirs(OUT, exist_ok=True)
@@ -46,10 +54,52 @@ def level(d, prefix):
     s = d[d.index.str.startswith(prefix)].copy(); s.index = s.index.str.split("US").str[1]
     return s[~s.index.duplicated()]
 
+# HOA and condo fees. pay: percent of homes with a fee; fee: median monthly fee among them
+def published(y):
+    c, m = table(y, 1, "b25142"), table(y, 1, "b25143").B25143_E001
+    return pd.DataFrame({"n": c.B25142_E001, "k": c.B25142_E002}).join(m.rename("fee"))
+new, old = published(ACS1), published(ACS1 - 1)
+US = "0100000US"; lift = new.fee[US] / old.fee[US]; grew = (new.k[US] / new.n[US]) / (old.k[US] / old.n[US])
+both = pd.DataFrame({"pay": (new.k.add(old.k, fill_value=0)) / (new.n.add(old.n, fill_value=0)) * 100, "fee": pd.concat([new.fee, old.fee * lift], axis=1).mean(axis=1)})
+both.loc[US] = [new.k[US] / new.n[US] * 100, new.fee[US]]
+
+def records():
+    z = zipfile.ZipFile(f"{SRC}/csv_hus.zip"); out = []
+    for f in z.namelist():
+        if not f.endswith(".csv"): continue
+        for d in pd.read_csv(z.open(f), usecols=["SERIALNO", "STATE", "PUMA", "ADJHSG", "WGTP", "CONP", "TEN"], dtype={"SERIALNO": str, "STATE": str, "PUMA": str}, chunksize=500000):
+            d = d[d.TEN.isin([1, 2])]; out.append(pd.DataFrame({"y": d.SERIALNO.str[:4].astype(int), "st": d.STATE, "q": d.STATE + d.PUMA.str.zfill(5), "w": d.WGTP, "fee": d.CONP * d.ADJHSG / 1e6}))
+    return pd.concat(out)
+def wmed(d):
+    d = d.sort_values("fee"); return float(np.interp(.5 * d.w.sum(), d.w.cumsum() - d.w / 2, d.fee)) if len(d) else np.nan
+R = records(); last = R[R.y == ACS5]; paid = last[last.fee > 0]
+st = pd.DataFrame({"fee": paid.groupby("st")[["fee", "w"]].apply(wmed)})
+D = pd.DataFrame({"n": last.groupby("q").w.sum(), "k": paid.groupby("q").w.sum(), "asked": paid.groupby("q").size(), "fee": paid.groupby("q")[["fee", "w"]].apply(wmed)}).fillna({"k": 0, "asked": 0})
+base_fee = st.fee.reindex(D.index.str[:2]).values      # few homes with a fee: lean on the state's typical fee
+D["fee"] = (D.fee.fillna(0) * D.asked + base_fee * 20) / (D.asked + 20) * lift; D["pay"] = (D.k / D.n * 100 * grew).clip(upper=100)
+x = pd.read_csv(f"{SRC}/2020_Census_Tract_to_2020_PUMA.txt", dtype=str, encoding="utf-8-sig")
+# Connecticut renumbered its counties after 2020; its tract numbers are unique in the state, so match on those
+key = lambda i: "09" + i[5:] if i[:2] == "09" else i
+puma = pd.Series((x.STATEFP + x.PUMA5CE).values, (x.STATEFP + x.COUNTYFP + x.TRACTCE).map(key)); puma = puma[~puma.index.duplicated()]
+T = level(table(ACS5, 5, "b25141")[["B25141_E001"]], "1400000US").rename(columns={"B25141_E001": "own"}); T["q"] = puma.reindex(T.index.map(key)).values; T["own"] = T.own.fillna(0) + .01
+print("tracts without a district:", T[T.q.isna()].index.str[:2].value_counts().to_dict(), "| districts without records:", sorted(set(T.q.dropna()) - set(D.index))[:9])
+def blend(group):
+    """A place's share and fee from its districts, weighted by where its homeowners live."""
+    d = pd.DataFrame({"g": group, "w": T.own, "pay": D.pay.reindex(T.q).values, "fee": D.fee.reindex(T.q).values}, T.index).dropna()
+    d["k"] = d.w * d.pay; d["f"] = d.k * d.fee; s = d.groupby("g")[["w", "k", "f"]].sum()
+    return pd.DataFrame({"pay": s.k / s.w, "fee": s.f / s.k})
+def fees(prefix, ids, near):
+    o = level(both, prefix); o = o[o.notna().all(axis=1)].reindex(ids); far = near.reindex(ids); e = (o.pay * o.fee / 100 - far.pay * far.fee / 100).dropna()
+    print(f"  check, {prefix}: {int(o.pay.notna().sum())} of {len(ids)} published; district estimate is typically ${e.abs().median():.0f} a month off, leaning ${-e.median():+.0f}; missing {int(o.fillna(far).pay.isna().sum())}")
+    return o.pay.where(o.fee.notna()).fillna(far.pay), o.fee.fillna(far.fee)
+
 def write(name, d, extra={}):
     o = {"years": f"{ACS5-4} to {ACS5}", "moved": ACS1, "ids": d.index.tolist(), "inc": [None if pd.isna(v) else int(round(v, -2)) for v in d.inc]}
     if "tax" in d: o["tax"] = [None if pd.isna(v) else round(float(v), 2) for v in d.tax]; o["ins"] = [None if pd.isna(v) else int(round(min(v, TOP), -1)) for v in d.ins]
-    json.dump({**o, **extra}, open(f"{OUT}/{name}.json", "w"), separators=(",", ":")); print(name, len(d), "places;", d.describe().loc[["count", "min", "50%", "max"]].round(2).to_string().replace("\n", "\n   "))
+    if "pay" in d: o["pay"] = [None if pd.isna(v) else round(float(v), 1) for v in d.pay]
+    if "fee" in d: o["fee"] = [None if pd.isna(v) else int(round(v)) for v in d.fee]
+    json.dump({**o, **extra}, open(f"{OUT}/{name}.json", "w"), separators=(",", ":"))
+    print(name, len(d), "places;", d.describe().loc[["count", "min", "50%", "max"]].round(2).to_string().replace("\n", "\n   "))
 
 five, one = figures(ACS5, 5), figures(ACS1, 1)
 move = level(one, "0400000US") / level(five, "0400000US"); us = level(one, "0100000US") / level(five, "0100000US")
@@ -59,15 +109,19 @@ county = level(five, "0500000US"); county = county[county.index.str[:2] < "57"]
 county = county * move.reindex(county.index.str[:2]).values
 real = level(one, "0500000US").reindex(county.index)      # large counties have their own newer figures: how close did this get?
 for c in county: e = (county[c] / real[c] - 1).dropna() * 100; print(f"  check on {len(e)} large counties, {c}: typically off {e.abs().median():.1f}%, leaning {e.median():+.1f}%")
+county["pay"], county["fee"] = fees("0500000US", county.index, blend(T.index.str[:5]))
 write("county", county)
-state = level(one, "0400000US"); write("state", state[state.index < "57"], {"us": {"inc": int(round(one.inc["0100000US"], -2)), "tax": round(float(one.tax["0100000US"]), 2), "ins": int(round(one.ins["0100000US"], -1))}})
+state = level(one, "0400000US"); state["pay"], state["fee"] = fees("0400000US", state.index, blend(T.index.str[:2])); write("state", state[state.index < "57"], {"us": {"inc": int(round(one.inc["0100000US"], -2)), "tax": round(float(one.tax["0100000US"]), 2), "ins": int(round(one.ins["0100000US"], -1)), "pay": round(float(both.pay[US]), 1), "fee": int(both.fee[US])}})
 
 def home(ids):      # a metro's state: the one its name lists first
     FIPS = dict(zip("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(), state.index.sort_values()))
     return FIPS
 M = load("metro.json"); first = {i: home(0).get(n.split(", ")[-1].split("-")[0]) for i, n in zip(M["ids"], M["names"])}
 metro = level(five, "310"); metro = metro[metro.index.isin(list(first))]
-write("metro", metro * move.reindex([first[i] for i in metro.index]).values)
+metro = metro * move.reindex([first[i] for i in metro.index]).values
+inside = {c: m for m, cs in load("geo/metro_counties.json").items() for c in cs}
+metro["pay"], metro["fee"] = fees("310", metro.index, blend(T.index.str[:5].map(inside)))
+write("metro", metro)
 
 # ZIP codes: own income, and the county most of their homes are in
 t = pd.concat([pd.DataFrame({k: d[k] for k in ("ids", "zip", "units")}) for d in (json.load(open(f)) for f in sorted(glob.glob(f"{MAP}/census/tract/*.json")))])
@@ -75,12 +129,19 @@ t["county"] = t.ids.str[:5]; owner = t.dropna(subset=["zip"]).groupby(["zip", "c
 z = level(five, "860")[["inc"]]; z = z[z.index.isin(load("zip.json")["ids"])]; z["county"] = owner.reindex(z.index)
 zs = z.index.to_series().map(dict(zip(load("zip.json")["ids"], load("zip.json")["names"]))).str[-2:].map(home(0))      # a few ZIP codes hold no tract's largest part
 z["inc"] *= move.inc.reindex(z.county.str[:2].fillna(zs)).values
-write("zip", z[["inc"]], {"county": [None if pd.isna(c) else c for c in z.county]})
+zf = blend(t.drop_duplicates("ids").set_index("ids").zip.reindex(T.index)).reindex(z.index)
+for c in ("pay", "fee"): z[c] = zf[c].fillna(county[c].reindex(z.county).set_axis(z.index)).fillna(state[c].reindex(zs).set_axis(z.index))
+write("zip", z[["inc", "pay", "fee"]], {"county": [None if pd.isna(c) else c for c in z.county]})
 
 # Chicago: tracts as surveyed; neighborhoods from their tracts' counts of households by income
 A = load("chicago/areas.json"); up = move.inc["17"]; ids = load("chicago/tract.json")["ids"]; i5 = five.inc.reindex(["1400000US" + i for i in ids])
-write("tract", pd.DataFrame({"inc": i5.values * up}, ids))
+# Chicago's fees are nearly all condo fees, which the survey asked about every year, so all five years count
+C = R[(R.fee > 0) & R.q.isin(T.q.reindex(ids).dropna())].copy(); city = published(ACS1).fee["1600000US1714000"]; C["fee"] *= city / wmed(C)
+cf = C.groupby("q")[["fee", "w"]].apply(wmed); cn = C.groupby("q").size(); cf = (cf * cn + city * 20) / (cn + 20); print("  Chicago typical fee by district:", cf.round(0).to_dict(), cn.min())
+tf = pd.Series(cf.reindex(T.q.reindex(ids)).values, ids)
+write("tract", pd.DataFrame({"inc": i5.values * up, "fee": tf}))
 b = table(ACS5, 5, "b19001"); b = b.reindex(["1400000US" + i for i in A["tract_ca"]])[[f"B19001_E{i:03d}" for i in range(2, 18)]].fillna(0); edges = [0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 100, 125, 150, 200]
 m = lambda d: median(d, [e * 1000 for e in edges], 100)
 ca = m(b.groupby(list(A["tract_ca"].values())).sum()); print("  check, Chicago city median from the same counts:", m(b.sum().to_frame().T).round(0).tolist(), "survey says", five.inc["1600000US1714000"])
-write("ca", pd.DataFrame({"inc": ca * up}).reindex(load("chicago/ca.json")["ids"]))
+ow = T.own.reindex(ids); cg = pd.Series(A["tract_ca"]).reindex(ids); ok = tf.notna()
+write("ca", pd.DataFrame({"inc": ca * up, "fee": (tf * ow)[ok].groupby(cg[ok]).sum() / ow[ok].groupby(cg[ok]).sum()}).reindex(load("chicago/ca.json")["ids"]))
