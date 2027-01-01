@@ -39,6 +39,7 @@ ZILLOW = "https://files.zillowstatic.com/research/public_csvs/"
 ZHVI = "zhvi/{}_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"
 ZORI = "zori/{}_zori_uc_sfrcondomfr_sm_month.csv"
 ZFILE = {"us": "Metro", "state": "State", "metro": "Metro", "county": "County", "zip": "Zip"}
+PAST = {}
 FIRST = 2018 * 12          # first month scored
 ymi = lambda s: (s // 100) * 12 + s % 100 - 1
 iso = lambda ym: f"{ym // 12}-{ym % 12 + 1:02d}"
@@ -74,7 +75,7 @@ def zillow(level, kind, titles):
         subprocess.run(["curl", "-sS", "-m", "600", "--retry", "3", "--fail", ZILLOW + path], capture_output=True, check=True).stdout)
     text = {c: str for c in ("RegionName", "StateName", "State", "StateCodeFIPS", "MunicipalCodeFIPS")}
     d = pd.read_csv(src, dtype=text, keep_default_na=False, na_values=[""])
-    months = [c for c in d.columns if re.fullmatch(r"\d{4}-\d\d-\d\d", c) and c >= "2016-12"]
+    months = [c for c in d.columns if re.fullmatch(r"\d{4}-\d\d-\d\d", c)]
     if level == "us": d = d[d.RegionType == "country"]; key = pd.Series("United States", d.index)
     elif level == "state": key = d.RegionName.map({v: k for k, v in titles.items()})
     elif level == "zip": key = d.RegionName.str.zfill(5)
@@ -86,8 +87,9 @@ def zillow(level, kind, titles):
             short.setdefault(re.split(r"-|/", place)[0] + ", " + st.split("-")[0], i)
         key = d.RegionName.map(short)
     t = d.loc[key.notna(), months].astype("float32"); t.index = key[key.notna()]
-    t.columns = [int(c[:4]) * 12 + int(c[5:7]) - 1 for c in months]
-    return t[~t.index.duplicated()]
+    t.columns = [int(c[:4]) * 12 + int(c[5:7]) - 1 for c in months]; t = t[~t.index.duplicated()]
+    if kind == ZHVI: PAST[level] = t      # every month, for past affordability
+    return t[[c for c in t.columns if c >= 2016 * 12 + 11]]
 
 def attach(o, t, name):
     """Add a Zillow level and its one-year change, waiting at most two months for Zillow to catch up."""
@@ -226,6 +228,9 @@ def main():
         else:
             write(f"{out}/hist/{level}.json", {"months": [iso(m) for m in yms], "score": hist})
         print(level, len(cur), "scored", iso(month))
-    json.dump(now, open(stamp, "w"), indent=1)
+    try:      # the Affordability tab's past prices; the map itself doesn't depend on them
+        import heatmap_past; heatmap_past.update(out, PAST)
+    except Exception as e: print("past prices not updated:", repr(e)); raise
+    finally: json.dump(now, open(stamp, "w"), indent=1)
 
 if __name__ == "__main__": main()

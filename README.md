@@ -3,7 +3,7 @@
 Chicago housing and the economy, every day. Public site: https://surethingblog.com
 
 - `site/` is the whole website: `index.html`, `assets/` (d3 and a small runtime), and `data/` (one JSON file per dataset).
-- `scripts/fetch.sh` + `scripts/build.py` download the main FRED series and build `latest`, `prices`, `construction`, `sales`, `inventory`, `rates`, `quarterly`, `inflation`, `labor`, `claims`, `activity`.
+- `scripts/fetch.sh` + `scripts/build.py` download the main FRED series and build `latest`, `prices`, `construction`, `sales`, `inventory`, `rates`, `insurance` (what insurers charge, for the map), `quarterly`, `inflation`, `labor`, `claims`, `activity`.
 - `scripts/extra.py` builds `risk_weekly`, `risk_monthly`, `fed_target` (FRED) and `hoods`, `hoods_latest` (Realtor.com ZIP-level data).
 - `scripts/daily.py` writes the dated posts into `site/data/posts.json`: one per new release, plus Saturday's schedule, Sunday's Weighing the Week, and an evening look ahead. Its `FOMC`, `JOBS` and `CPI` dates need topping up each year.
 - `site/map.html` + `assets/map.js`, `assets/map.css`: the housing supply and demand map. Its data is in `site/data/map/`:
@@ -11,7 +11,8 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_permits.py`: new homes permitted, by state and county (Census).
   - `scripts/heatmap_chicago.py`: Chicago neighborhoods, tracts and block groups (city permits, Cook County sales).
   - `scripts/heatmap_yearly.py`: Census vacancy, values and rents down to the tract. Run by hand once a year; steps are in the file.
-  - `scripts/heatmap_afford.py`: property tax rates, insurance and incomes for the affordability measure. Run by hand once a year, after `heatmap_yearly.py`. The page adds home values and the mortgage rate itself.
+  - `scripts/heatmap_afford.py`: property tax rates, insurance, HOA fees and incomes for the affordability measure. Run by hand once a year, after `heatmap_yearly.py`. The page adds home values and the mortgage rate itself.
+  - `scripts/heatmap_past.py`: past home prices and estimated past incomes, taxes and insurance for the Affordability tab's month menu (`site/data/map/past/`). The daily scripts call it to add new months. Run `heatmap_past.py site/data --build <downloads>` by hand once a year, right after `heatmap_afford.py`; its header lists the downloads.
   - `scripts/heatmap_income.py`, then `scripts/heatmap_income_shape.js`: which US tracts are low-to-moderate income (FFIEC definition). Run by hand when the FFIEC moves to a newer Census survey, expected summer 2027.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
 - `site/neighborhoods/`: a report page for each of the 77 community areas and 17 smaller neighborhoods. **Don't edit these by hand**; every refresh rewrites them.

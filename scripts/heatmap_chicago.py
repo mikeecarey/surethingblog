@@ -80,18 +80,20 @@ def sales():
         g = pd.DataFrame({"homes": pins.groupby(lv).size()})
         g["sold"] = now.groupby(lv).size(); g["sold"] = g.sold.fillna(0)
         g["price"] = now.groupby(lv).price.median().where(g.sold >= 5)
+        g["condo"] = (now[now.kind == "condo"].groupby(lv).size().reindex(g.index).fillna(0) / g.sold * 100).where(g.sold >= 5)      # for HOA fees in the affordability measure
         if lv != "bg": g["yoy"] = change(now, was, [lv])
         else: g["yoy"] = out["tract_yoy"].reindex(g.index.str[:11]).values     # a block group is too small; use its tract's
         if lv == "tract": out["tract_yoy"] = g.yoy
         g["pace"] = (g.sold / g.homes * 100).where(g.homes >= 50)
-        out[lv] = {"ids": g.index.tolist(), "homes": lst(g.homes, 0), "sold": lst(g.sold, 0), "price": lst(g.price, 0), "yoy": lst(g.yoy, 1), "pace": lst(g.pace, 1)}
+        out[lv] = {"ids": g.index.tolist(), "homes": lst(g.homes, 0), "sold": lst(g.sold, 0), "price": lst(g.price, 0), "yoy": lst(g.yoy, 1), "pace": lst(g.pace, 1), "condo": lst(g.condo, 0)}
     del out["tract_yoy"]
+    import heatmap_past; heatmap_past.chicago(MAP, s, end)      # the Affordability tab's past prices
     print("chicago: sales through", out["through"], out["city"])
     return out
 
 path = os.path.join(OUT, "sales.json"); stamp = county_stamp()
 old = json.load(open(path)) if os.path.exists(path) else {}
-if old.get("stamp") != stamp or "--force" in sys.argv:
+if old.get("stamp") != stamp or "condo" not in old["ca"] or "--force" in sys.argv:
     S = {"stamp": stamp, **sales()}; write("sales.json", S)
 else: S = old; print("chicago: county sales unchanged")
 
@@ -186,7 +188,7 @@ for lv in ("ca", "tract", "bg"):
     d["local"] = pd.Series(q, d.index[ok]).reindex(d.index)
     d["score"] = np.where(d.local.notna(), .6 * d.zipscore + .4 * d.local, d.zipscore)
     d.loc[d.units < 50, "score"] = np.nan      # parks, airports, rail yards
-    cols = {"score": 0, "zipscore": 0, "local": 0, "price": 0, "yoy": 1, "mos": 1, "dom": 0, "cut": 1, "sold": 0, "pace": 1, "vac": 1, "rent": 0, "rent_yoy": 1, "added": 0, "removed": 0, "build": 1, "units": 0}
+    cols = {"score": 0, "zipscore": 0, "local": 0, "price": 0, "yoy": 1, "mos": 1, "dom": 0, "cut": 1, "sold": 0, "pace": 1, "condo": 0, "vac": 1, "rent": 0, "rent_yoy": 1, "added": 0, "removed": 0, "build": 1, "units": 0}
     o = {"ids": ids, "ca": [i if lv == "ca" else (where["bg_ca"] if lv == "bg" else where["tract_ca"]).get(i) for i in ids]}
     if lv == "ca": o["names"] = [names[i] for i in ids]
     for c, nd in cols.items(): o[c] = lst(d[c], nd)
