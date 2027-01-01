@@ -35,6 +35,10 @@
   </div>
 </div>
 <div class="chips" id="measures" role="group" aria-label="Color the map by"></div>
+<div class="extras above">
+  <label class="tick" id="lmiwrap"><input type="checkbox" id="lmi"> <span id="lmilab">Low-to-moderate income census tracts in Chicago</span></label>
+  <label class="tick" id="permitwrap" hidden><input type="checkbox" id="permits"> New buildings permitted in the last year</label>
+</div>
 
 <div class="stage">
   <div class="mapcol">
@@ -49,7 +53,6 @@
       <div class="legend" id="legend"></div>
       <div class="extras">
         <label class="time" id="timewrap" hidden><span id="timelab"></span><input id="time" type="range" min="0" step="1" aria-label="Look back in time"></label>
-        <label class="tick" id="permitwrap" hidden><input type="checkbox" id="permits"> Show new buildings permitted in the last year</label>
       </div>
       <p class="asof" id="asof"></p>
     </div>
@@ -78,6 +81,7 @@
       <li><b>Chicago neighborhoods, tracts and block groups</b> are 60% ZIP code score and 40% local signal: change in recorded sale prices, vacant homes for sale or rent, and how often homes sell. Price changes need 20 sales in each year; block groups use their whole tract's. Months of supply, days on the market and price cuts are the ZIP code's readings.</li>
       <li><b>Small areas are noisy.</b> Counties need 20 homes for sale to be scored and ZIP codes need 10. Areas with too little data are left blank. Census figures for one tract or block group can carry wide margins of error.</li>
       <li><b>Chicago sale prices</b> come from recorded deeds of one-family homes, two- to six-flats and condos. Price changes hold the mix of those three steady, but not size or condition.</li>
+      <li><b>Low-to-moderate income tracts (Chicago)</b> are census tracts where median family income is under 80% of the figure for the Chicago-Naperville-Schaumburg area (Cook, DuPage, Grundy, McHenry and Will counties). That is the definition bank regulators use (<a href="https://www.ffiec.gov/data/census/data-dictionary">FFIEC</a>). Under 50% is low income and 50% to 80% is moderate. The levels come from the Census Bureau's 2016 to 2020 survey, which the FFIEC uses through 2026, so they don't reflect changes since. Some home loan and grant programs use tract income level to decide which properties qualify. Rules differ by program and other definitions exist, so confirm an address with the lender. Tract income level isn't part of the supply and demand score.</li>
       <li><b>Newest Chicago permits.</b> The city adds its own count of homes about a quarter late. Until then the count is read from the permit's description.</li>
     </ul>
   </details>

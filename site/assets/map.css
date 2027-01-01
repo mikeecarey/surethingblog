@@ -59,6 +59,7 @@ button { cursor: pointer; }
 .legend button i { display: block; height: 14px; margin-bottom: 4px; } .legend .steps button:first-child i { border-radius: 4px 0 0 4px; } .legend .steps button:last-child i { border-radius: 0 4px 4px 0; }
 .legend button[aria-pressed="false"].off i { opacity: .18; } .legend button[aria-pressed="true"] { color: var(--fg); font-weight: 600; }
 .extras { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 10px; font-size: 14px; } .extras:not(:has(label:not([hidden]))) { display: none; }
+.above { margin: 0 0 12px; }
 .time { display: flex; align-items: center; gap: 12px; flex: 0 1 460px; } .time span { min-width: 9.5em; font-variant-numeric: tabular-nums; } .time input { flex: 1; min-width: 100px; accent-color: var(--fg); }
 .tick { display: flex; gap: 8px; align-items: center; cursor: pointer; } .tick input { accent-color: var(--fg); width: 16px; height: 16px; margin: 0; }
 .asof { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
