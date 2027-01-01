@@ -11,6 +11,8 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_permits.py`: new homes permitted, by state and county (Census).
   - `scripts/heatmap_chicago.py`: Chicago neighborhoods, tracts and block groups (city permits, Cook County sales).
   - `scripts/heatmap_yearly.py`: Census vacancy, values and rents down to the tract. Run by hand once a year; steps are in the file.
+  - `scripts/heatmap_afford.py`: property tax rates, insurance and incomes for the affordability measure. Run by hand once a year, after `heatmap_yearly.py`. The page adds home values and the mortgage rate itself.
+  - `scripts/heatmap_income.py`, then `scripts/heatmap_income_shape.js`: which US tracts are low-to-moderate income (FFIEC definition). Run by hand when the FFIEC moves to a newer Census survey, expected summer 2027.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
 - `site/neighborhoods/`: a report page for each of the 77 community areas and 17 smaller neighborhoods. **Don't edit these by hand**; every refresh rewrites them.
   - `scripts/neighborhoods.py`: sale prices since 2006 by neighborhood and type of home (Cook County), and the smaller neighborhoods' outlines.

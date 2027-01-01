@@ -25,6 +25,7 @@
   var M = {
     score: { name: 'Supply vs. demand', cut: [10, 20, 30, 40, 50, 60, 70, 80, 90], tight: 1, f: int, tick: ['0–9', '10s', '20s', '30s', '40s', '50s', '60s', '70s', '80s', '90+'], ends: ['Too few buyers', 'Balanced', 'Too few homes'] },
     yoy: { name: 'Price change', long: 'Home values, change from a year ago', cut: [-5, -3, -1, 1, 3, 5], tight: 1, f: spct, u: '%', ends: ['Falling', 'Flat', 'Rising'] },
+    afford: { name: 'Affordability', tip: 'of income for all-in costs', long: 'All-in monthly cost of a typical home, as a share of median household income', cut: [20, 24, 28, 32, 38, 48], tight: 1, f: int0, u: '%', ends: ['Easier to afford', 'About 30%', 'Harder to afford'] },
     mos: { name: 'Months of supply', long: 'Months of supply (estimate)', cut: [1.5, 2.2, 2.8, 3.4, 4.2, 5.5], tight: -1, f: function (v) { return v.toFixed(1); }, ends: ['More supply', 'Typical', 'Less supply'] },
     dom: { name: 'Days on market', long: 'Typical days on the market', cut: [35, 45, 55, 65, 80, 95], tight: -1, f: int, ends: ['Slower', 'Typical', 'Faster'] },
     inv: { name: 'Inventory vs. 2017–19', long: 'Homes for sale vs. same months of 2017–19', cut: [-60, -40, -15, 10, 30, 60], tight: -1, f: spct0, u: '%', ends: ['More homes than before', 'Similar', 'Fewer homes'] },
@@ -45,7 +46,8 @@
   function verdict(s) { return VERDICT[Math.min(4, Math.floor(s / 20))]; }
 
   // ---------- views and levels
-  var US = ['score', 'yoy', 'mos', 'dom', 'inv', 'act_yoy', 'cut', 'views', 'rent_yoy', 'vac', 'build', 'grow', 'price', 'rent'];
+  function int0(v) { return Math.round(v) + '%'; }
+  var US = ['score', 'afford', 'yoy', 'mos', 'dom', 'inv', 'act_yoy', 'cut', 'views', 'rent_yoy', 'vac', 'build', 'grow', 'price', 'rent'];
   var V = {
     us: { name: 'United States', first: 'county', max: 260, levels: {
       state: { name: 'States', one: 'state', has: US.filter(function (m) { return m !== 'views' && m !== 'rent' && m !== 'rent_yoy'; }), floor: 0 },
@@ -54,12 +56,12 @@
       zip: { name: 'ZIP codes', one: 'ZIP code', has: US.filter(function (m) { return m !== 'build'; }), floor: 50 },
       tract: { name: 'Census tracts', one: 'tract', has: ['score', 'vac', 'grow', 'price', 'rent'], floor: 0 } } },
     chicago: { name: 'Chicago', first: 'ca', max: 60, levels: {
-      ca: { name: 'Neighborhoods', one: 'neighborhood', has: ['score', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 },
-      zip: { name: 'ZIP codes', one: 'ZIP code', has: ['score', 'yoy', 'mos', 'dom', 'inv', 'cut', 'rent_yoy', 'vac', 'price', 'rent'], floor: 0 },
-      tract: { name: 'Census tracts', one: 'tract', has: ['score', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 },
+      ca: { name: 'Neighborhoods', one: 'neighborhood', has: ['score', 'afford', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 },
+      zip: { name: 'ZIP codes', one: 'ZIP code', has: ['score', 'afford', 'yoy', 'mos', 'dom', 'inv', 'cut', 'rent_yoy', 'vac', 'price', 'rent'], floor: 0 },
+      tract: { name: 'Census tracts', one: 'tract', has: ['score', 'afford', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 },
       bg: { name: 'Block groups', one: 'block group', has: ['score', 'yoy', 'mos', 'dom', 'cut', 'pace', 'rent_yoy', 'vac', 'build', 'price', 'rent'], floor: 0 } } }
   };
-  var S = { view: 'us', level: 'county', m: 'score', pick: null, only: null, back: null, permits: false, st: '' };
+  var S = { view: 'us', level: 'county', m: 'score', pick: null, only: null, back: null, permits: false, lmi: false, st: '' };
   var ORIGIN = { us: [0, 0], chicago: [0, 4651000] };
 
   // ---------- shapes
@@ -102,6 +104,23 @@
   }
   var ALIAS = { hv_yoy: 'yoy', hv: 'price', price: 'ask' };
   var tables = {}, info = {};
+  // All-in cost of a typical home: mortgage (20% down, 30 years) + property tax + insurance, against median household income
+  function afford(level, t) {
+    return Promise.all([get('afford/' + level), get('afford/county'), get('../rates'), get('afford/state'), get('us')]).then(function (a) {
+      var own = a[0], rate = a[2].rows.filter(function (r) { return r.mtg30 != null; }).pop(), i = rate.mtg30 / 1200, pay = .8 * i / (1 - Math.pow(1 + i, -360)), at = {}, chicago = level === 'ca' || level === 'tract';
+      a[1].ids.forEach(function (id, k) { at[id] = k; }); info.rate = rate; info.moved = own.moved;
+      function cost(r, inc, tax, ins) {
+        r.inc = inc; if (r.price == null || !inc || tax == null || ins == null) return r;
+        r.loan = r.price * pay; r.tax = r.price * tax / 1200; r.ins = ins / 12; r.all = r.loan + r.tax + r.ins; r.afford = r.all * 1200 / inc; return r;
+      }
+      own.ids.forEach(function (id, k) { var r = t[id]; if (!r) return; var c = own.tax ? k : at[chicago ? '17031' : own.county[k]], from = own.tax ? own : a[1]; cost(r, own.inc[k], c == null ? null : from.tax[c], c == null ? null : from.ins[c]); });
+      info.usAfford = cost({ price: a[4].hv[0] }, a[3].us.inc, a[3].us.tax, a[3].us.ins).afford;
+      return t;
+    }).catch(function (e) { console.error(e); return t; });
+  }
+  // Income level of each census tract (FFIEC)
+  var INC = {};
+  function income(st) { return get('income/' + st).then(function (t) { if (!t.done) { t.done = 1; t.ids.forEach(function (id, i) { INC[id] = t.pct[i]; }); } return t; }); }
   function table(level) {
     if (tables[level]) return tables[level];
     return tables[level] = Promise.all([get(level), get('census/' + level), level === 'zip' ? null : get('permits'), level === 'metro' ? get('geo/metro_counties') : null, level === 'county' ? get('geo/us') : null]).then(function (a) {
@@ -113,13 +132,13 @@
         t[id].added = n == null ? null : n; t[id].build = n != null && t[id].units >= 500 ? n / t[id].units * 1000 : null;
       });
       if (a[4]) a[4].objects.county.geometries.forEach(function (g) { var r = t[g.id]; if (r && !r.names) r.names = g.properties.name + ', ' + FIPS[g.id.slice(0, 2)]; });
-      Object.keys(t).forEach(function (id) { var r = t[id]; r.name = level === 'zip' ? id : level === 'county' && r.names ? r.names.replace(/, ([A-Z]{2})$/, function (x, s) { return (s === 'LA' ? ' Parish' : s === 'AK' || s === 'CT' || s === 'DC' || / City$/.test(r.names.slice(0, -4)) ? '' : ' County') + ', ' + s; }) : r.names || id; r.sub = level === 'zip' ? r.names || '' : ''; });
-      return t;
+      Object.keys(t).forEach(function (id) { var r = t[id]; r.name = level === 'zip' ? id : level === 'county' && r.names ? r.names.replace(/, ([A-Z]{2})$/, function (x, s) { return (id === '29510' || id === '24510' || /^51[5-8]/.test(id) ? / City, /i.test(r.names) ? '' : ' city' : s === 'LA' ? ' Parish' : s === 'AK' || s === 'CT' || s === 'DC' || id === '32510' || / City$/.test(r.names.slice(0, -4)) ? '' : ' County') + ', ' + s; }) : r.names || id; r.sub = level === 'zip' ? r.names || '' : ''; });
+      return afford(level, t);
     });
   }
   function tracts(st) {
     var k = 'tract' + st; if (tables[k]) return tables[k];
-    return tables[k] = Promise.all([get('census/tract/' + st), table('zip'), table('county')]).then(function (a) {
+    return tables[k] = Promise.all([get('census/tract/' + st), table('zip'), table('county'), income(st)]).then(function (a) {
       info.census = a[0].years; var t = rows(a[0], { value: 'price' });
       Object.keys(t).forEach(function (id) {
         var r = t[id], z = a[1][r.zip], c = a[2][id.slice(0, 5)], base = z && z.score != null ? z : c && c.score != null ? c : null;
@@ -130,18 +149,37 @@
       return t;
     });
   }
+  // Low-to-moderate income: tract median family income under 80% of the metropolitan division's (FFIEC)
+  function lmi(id) { var p = INC[id.slice(0, 11)]; return p != null && p < 80; }
+  function incomeLevel(p) { return p == null ? 'Not known' : p < 50 ? 'Low' : p < 80 ? 'Moderate' : p < 120 ? 'Middle' : 'Upper'; }
+  function lmiOn() { return S.lmi; }
+  var clips = {};
+  function lmiClip(m) {     // the outline to color inside: every state's light one, then exact tracts once zoomed in
+    var chi = S.view === 'chicago', out = new Path2D(), want = chi ? ['17031'] : world.states.filter(function (f) { return seen(f.b, m); }).map(function (f) { return f.id; });
+    if (!chi && !clips.us) { clips.us = {}; shape('lmi', 'lmi', 'us').then(function (f) { f.forEach(function (s) { clips.us[s.id] = s.path; }); kick(); }); }
+    want.forEach(function (st) {
+      var k = (chi ? 'c' : 'u') + st;
+      if ((chi || T.k >= 6) && clips[k] === undefined) {
+        clips[k] = null;
+        Promise.all([chi ? shape('chitract', 'chi-tract', 'chicago') : shape('tract' + st, 'tract/' + st, 'us'), income(st.slice(0, 2))]).then(function (a) { var p = new Path2D(); a[0].forEach(function (t) { if (lmi(t.id)) p.addPath(t.path); }); clips[k] = p; kick(); }).catch(function (e) { console.error(e); delete clips[k]; });
+      }
+      var p = (chi || T.k >= 6) && clips[k] || !chi && clips.us[st]; if (p) out.addPath(p);
+    });
+    return out;
+  }
   function chi(level) {
     var k = 'chi' + level; if (tables[k]) return tables[k];
-    return tables[k] = Promise.all([level === 'zip' ? table('zip') : get('chicago/' + level), get('chicago/areas'), get('chicago/meta')]).then(function (a) {
+    return tables[k] = Promise.all([level === 'zip' ? table('zip') : get('chicago/' + level), get('chicago/areas'), get('chicago/meta'), income('17')]).then(function (a) {
+      var all = Object.keys(a[1].tract_ca); info.lmiChi = { n: all.filter(lmi).length, of: all.length, years: a[3].years };
       info.chi = a[2]; info.listings = a[2].listings; if (level === 'zip') return a[0];
       var t = rows(a[0]), nm = a[1].ca_names;
       Object.keys(t).forEach(function (id) {
         var r = t[id], c = nm[r.ca] || ''; r.zip = a[1].bg_zip[id];
-        if (level === 'ca') { r.name = r.names; r.sub = 'Community area ' + id; }
+        if (level === 'ca') { var in_ = all.filter(function (t) { return a[1].tract_ca[t] === id; }); r.tracts = in_.length; r.lmi = in_.filter(lmi).length; r.name = r.names; r.sub = 'Community area ' + id; }
         else if (level === 'tract') { r.name = 'Census tract ' + (+id.slice(5) / 100); r.sub = c; }
         else { r.name = 'Block group ' + id.slice(11) + ', tract ' + (+id.slice(5, 11) / 100); r.sub = c + (r.zip ? ' · ZIP ' + r.zip : ''); }
       });
-      return t;
+      return level === 'bg' ? t : afford(level, t);
     });
   }
 
@@ -207,7 +245,13 @@
     }
     ctx.setTransform(dpr * m[0], 0, 0, dpr * m[0], dpr * m[1], dpr * m[2]); ctx.lineJoin = 'round';
     var px = 1 / m[0];
+    var only = lmiOn();
+    if (only) {     // color only the low-to-moderate income tracts
+      ctx.fillStyle = C.land; (world.outline || world.states).forEach(function (f) { ctx.fill(f.path, 'evenodd'); });
+      ctx.save(); ctx.clip(lmiClip(m));
+    }
     active().forEach(function (a) { paint(a[0], m, a[1]); });
+    if (only) ctx.restore();
     if (world.states && !((S.level === 'zip' || S.level === 'tract') && T.k > 14)) { ctx.strokeStyle = C.edge2; ctx.lineWidth = (T.k > 6 ? 1.3 : .8) * px; world.states.forEach(function (f) { if (seen(f.b, m)) ctx.stroke(f.path); }); }
     if (world.outline) { ctx.strokeStyle = C.edge2; ctx.lineWidth = 1 * px; world.outline.forEach(function (f) { ctx.stroke(f.path); }); }
     if (world.lines) {
@@ -270,12 +314,13 @@
   function load(keep) {
     var mine = ++run, v = S.view, l = S.level; $('busy').hidden = false; $('busy').textContent = 'Loading ' + V[v].levels[l].name.toLowerCase();
     var jobs = v === 'us'
-      ? [shape('state', 'us', v, 'state'), get('geo/cities'), l === 'state' ? shape('state', 'us', v, 'state') : l === 'metro' ? shape('metro', 'metro', v) : l === 'zip' ? shape('zip', 'zip', v) : shape('county', 'us', v, 'county'), l === 'tract' ? table('county') : table(l), get('us')]
+      ? [shape('state', 'us', v, 'state'), get('geo/cities'), l === 'state' ? shape('state', 'us', v, 'state') : l === 'metro' ? shape('metro', 'metro', v) : l === 'zip' ? shape('zip', 'zip', v) : shape('county', 'us', v, 'county'), l === 'tract' ? table('county') : table(l), get('us'), get('income/us')]
       : [shape('ca', 'chi-ca', v), get('geo/chi-lines'), shape('chi' + l, 'chi-' + l, v), chi(l), get('us'), get('chicago/permits'), get('chicago/areas')];
     return Promise.all(jobs).then(function (a) {
       if (mine !== run) return;
       var w = { detail: v === 'us' ? world.detail : {}, table: a[3], usa: rows(a[4], ALIAS)['United States'], labels: [], cities: [] };
       if (v === 'us') {
+        info.lmiUS = a[5];
         w.states = a[0].map(function (f) { if (f.cx == null) { f.cx = (f.b[0] + f.b[2]) / 2; f.cy = (f.b[1] + f.b[3]) / 2; var n = NUDGE[FIPS[f.id]]; if (n) { f.cx += n[0] * 1e3; f.cy += n[1] * 1e3; } } return f; });
         w.cities = a[1]; w.chunks = l === 'metro' ? [chunkOf('m', a[2], '')] : byState(a[2], function (f) { return l === 'zip' ? f.props.st : f.id.slice(0, 2); });
         if (l === 'metro') w.under = a[0];
@@ -342,6 +387,7 @@
 
   // ---------- hover and click
   function where(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function incomeText(id) { var p = INC[id.slice(0, 11)]; return p == null ? 'Income level not known' : incomeLevel(p) + ' income tract, ' + Math.floor(p) + '% of area median'; }
   function dotText(d) { return '<b>' + esc(d.at) + '</b>' + int(d.u) + (d.u === 1 ? ' new home' : ' new homes') + (d.est ? ' (from the permit text)' : '') + '<br><span>Permitted ' + day(d.day) + '</span>'; }
   function tip(e) {
     if (e.pointerType === 'touch' || e.buttons || moving) return; var p = where(e), h = hit(p[0], p[1]), t = $('tip'); cv.style.cursor = h ? 'pointer' : '';
@@ -349,7 +395,7 @@
   }
   function showTip(h, p) {
     var t = $('tip'); if (h.dot) t.innerHTML = dotText(h.dot);
-    else { var v = value(h.r), m = M[S.m]; t.innerHTML = '<b>' + esc(h.r.name) + '</b>' + (h.r.sub ? '<span>' + esc(h.r.sub) + '</span><br>' : '') + (v == null ? '<span>Not enough data</span>' : S.m === 'score' ? int(v) + ' · ' + verdict(v) : m.f(v) + ' <span>' + esc(m.name.toLowerCase()) + '</span>'); }
+    else { var v = value(h.r), m = M[S.m]; t.innerHTML = '<b>' + esc(h.r.name) + '</b>' + (h.r.sub ? '<span>' + esc(h.r.sub) + '</span><br>' : '') + (v == null ? '<span>Not enough data</span>' : S.m === 'score' ? int(v) + ' · ' + verdict(v) : m.f(v) + ' <span>' + esc(m.tip || m.name.toLowerCase()) + '</span>') + (lmiOn() && h.r.id.length > 10 ? '<br><span>' + incomeText(h.r.id) + '</span>' : ''); }
     t.hidden = false; var w = t.offsetWidth, hh = t.offsetHeight; t.style.left = Math.max(6, Math.min(W - w - 6, p[0] + 14)) + 'px'; t.style.top = (p[1] + hh + 24 > H ? p[1] - hh - 12 : p[1] + 16) + 'px';
   }
   cv.addEventListener('pointermove', tip); cv.addEventListener('pointerleave', function () { $('tip').hidden = true; });
@@ -363,7 +409,7 @@
     seg('levels', Object.keys(v.levels).map(function (k) { return [k, narrow && SHORT[k] || v.levels[k].name]; }), S.level, function (x) { go({ level: x }, true); });
     seg('measures', l.has.map(function (k) { return [k, M[k].name]; }), S.m, function (x) { S.m = x; S.only = null; S.back = null; ui(); link(); });
     var on = $('measures').querySelector('[aria-pressed="true"]'); if (on) { var c = $('measures'); if (on.offsetLeft < c.scrollLeft || on.offsetLeft + on.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = on.offsetLeft - c.offsetLeft - 20; }
-    legend(); timeline(); $('permitwrap').hidden = S.view !== 'chicago'; asof(); panel(); hint(); kick();
+    legend(); timeline(); $('permitwrap').hidden = S.view !== 'chicago'; $('lmi').checked = lmiOn(); asof(); panel(); hint(); kick();
   }
   function legend() {
     var m = M[S.m], c = bins(m), n = c.length, L = $('legend'), t = function (v) { return m.money ? (v >= 1e6 ? '$' + v / 1e6 + 'M' : v >= 1e4 ? '$' + v / 1e3 + 'K' : '$' + int(v)) : (v < 0 ? '−' : '') + Math.abs(v); }, u = m.u || '';
@@ -385,16 +431,18 @@
   }
   $('time').oninput = function () { if (!hist) return; S.back = +this.value === hist.months.length - 1 ? null : +this.value; $('timelab').textContent = month(hist.months[+this.value]); asof(); kick(); if (!S.pick) panel(); };
   $('permits').onchange = function () { S.permits = this.checked; $('tip').hidden = true; asof(); kick(); };
+  $('lmi').onchange = function () { S.lmi = this.checked; $('tip').hidden = true; asof(); if (!S.pick) panel(); link(); kick(); };
   function asof() {
-    var m = M[S.m], ch = S.view === 'chicago' && S.level !== 'zip', t = ((ch && LONGCHI[S.m]) || m.long || 'Supply vs. demand score') + (ch && S.level === 'bg' && S.m === 'yoy' ? ' (whole census tract)' : ''), d = info.chi || {}, when;
+    var m = M[S.m], ch = S.view === 'chicago' && S.level !== 'zip', t = ((ch && LONGCHI[S.m]) || m.long || 'Supply vs. demand score') + (ch && S.level === 'bg' && S.m === 'yoy' ? ' (whole census tract)' : ''), d = info.chi || {}, lm = S.view === 'us' ? info.lmiUS : info.lmiChi, when;
     if (ch && (S.m === 'yoy' || S.m === 'price' || S.m === 'pace')) when = 'sales recorded through ' + month(d.sales_through);
     else if (ch && S.m === 'build') when = 'permits through ' + day(d.permits_through);
     else if (S.m === 'vac' || S.m === 'grow' || (S.level === 'tract' && S.view === 'us' && (S.m === 'price' || S.m === 'rent')) || (ch && S.m === 'rent')) when = 'Census survey, ' + (info.census || '2020 to 2024');
     else if (S.m === 'build') when = '12 months through ' + month(info.permits || info.listings);
     else when = 'three months through ' + month(info.listings);
     if (S.m === 'yoy' || S.m === 'price' || S.m === 'rent' || S.m === 'rent_yoy') when = when.replace('three months through ', '');
+    if (S.m === 'afford') when = '20% down, a ' + (info.rate ? info.rate.mtg30.toFixed(2) + '% 30-year mortgage (Freddie Mac, ' + day(info.rate.date) + ')' : '30-year mortgage') + ', plus the county’s typical property tax and home insurance. Home prices are ' + (ch ? 'recorded sales through ' + month(d.sales_through) : 'Zillow values for ' + month(info.listings)) + '; incomes, taxes and insurance are Census figures brought up to ' + info.moved;
     if (S.back != null && hist) when = 'three months through ' + month(hist.months[S.back]);
-    $('asof').textContent = t + ': ' + when + '.' + (S.permits && d.permits_through ? ' New buildings: permits from ' + day(d.since) + ' to ' + day(d.permits_through) + ', bigger dots mean more homes.' : '') + ' Areas left blank have too little data. Click a color to see only those areas.';
+    $('asof').textContent = t + ': ' + when + '.' + (S.permits && d.permits_through ? ' New buildings: permits from ' + day(d.since) + ' to ' + day(d.permits_through) + ', bigger dots mean more homes.' : '') + (lmiOn() && lm ? ' Showing the ' + int(lm.n) + ' of ' + int(lm.of) + ' census tracts where median family income is under 80% of the metro area’s' + (S.view === 'us' ? ', or of the rural part of their state’s' : '') + '. That is the definition bank regulators use (FFIEC, ' + lm.years + ' Census survey).' : '') + (lmiOn() ? ' Other tracts, and areas with too little data, are left blank.' : ' Areas left blank have too little data.') + ' Click a color to see only those areas.';
   }
 
   // ---------- side panel
@@ -421,8 +469,14 @@
     var n = world.caNames && world.caNames[r.ca]; if (S.view !== 'chicago' || !n) return '';
     return '<p class="say"><a href="neighborhoods/' + (REPORT[r.ca] || n.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-')) + '/">Read the ' + esc(n.replace(/^The /, '')) + ' report</a></p>';
   }
+  function tractIncome(id) { var p = INC[id.slice(0, 11)]; return '<h3>Income level (FFIEC)</h3>' + facts([['Census tract income level', incomeLevel(p)], ['Median family income vs. its area', p == null ? null : Math.floor(p) + '%']]); }
+  function costs(r) {
+    if (r.all == null) return S.m === 'afford' ? '<p class="note">Not enough data here to work out the all-in cost.</p>' : ''; var d = function (v) { return '$' + int(v); };
+    return '<h3>All-in cost of a typical home</h3>' + facts([['Typical home price', d(Math.round(r.price / 1000) * 1000)], ['Mortgage payment, 20% down', d(r.loan)], ['Property tax', d(r.tax)], ['Home insurance', d(r.ins)], ['<b>All-in monthly cost</b>', '<b>' + d(r.all) + '</b>'], ['Median household income', d(r.inc)], ['<b>Share of income</b>', '<b>' + int0(r.afford) + '</b>'], ['Income needed to keep it to 30%', d(Math.round(r.all * 40 / 100) * 100)]]);
+  }
   function place(r) {
     var P = $('panel'), small = r.loc !== undefined && r.base !== undefined, c = S.view === 'chicago' && S.level !== 'zip', h = '<div class="phead"><div><h2>' + esc(r.name) + '</h2>' + (r.sub ? '<p class="where">' + esc(r.sub) + '</p>' : '') + '</div><button type="button" class="close" id="x">Close</button></div>' + scoreHead(r.score) + say(r) + report(r);
+    var cost = costs(r), first = S.m === 'afford'; if (first) h += cost;
     var key = '<p class="keyline">fewer buyers · fewer homes</p>';
     if (small) {
       h += '<h3>What makes up the score</h3>' + facts([[r.from + ' score (70%)', r.base == null ? null : int(r.base), r.base], ['This tract’s Census signal (30%)', r.loc == null ? null : int(r.loc), r.loc]]) + '<h3>In this tract</h3>' + facts([['Vacant, for sale or rent', fv('vac', r)], ['Median home value', fv('price', r)], ['Value change over five years', r.value5 == null ? null : spct0(r.value5)], ['Median rent', fv('rent', r)], ['Rent change over five years', r.rent5 == null ? null : spct0(r.rent5)], ['Homes', r.units == null ? null : int(r.units)], ['Homes added in five years', fv('grow', r)]]) + '<p class="note">Census figures cover ' + info.census + '. Small-area estimates can be off by a wide margin.</p>';
@@ -430,12 +484,17 @@
       h += '<h3>What makes up the score</h3>' + facts([['ZIP code score (60%)', r.zipscore == null ? null : int(r.zipscore), r.zipscore], ['Local signal (40%)', r.local == null ? null : int(r.local), r.local]]);
       h += '<h3>Recorded sales, last 12 months</h3>' + facts([['Homes sold', r.sold == null ? null : int(r.sold)], ['Median price', fv('price', r)], [S.level === 'bg' ? 'Price change, past year (tract)' : 'Price change from a year ago', fv('yoy', r)], ['Sold per 100 homes', fv('pace', r)]]);
       h += '<h3>Supply</h3>' + facts([['Months of supply (ZIP)', fv('mos', r)], ['Days on the market (ZIP)', fv('dom', r)], ['Vacant, for sale or rent', fv('vac', r)], ['New homes permitted, last year', r.added == null ? null : int(r.added)], ['Homes lost to demolition or conversion', r.removed == null ? null : int(r.removed)], ['Homes', r.units == null ? null : int(r.units)]]);
+      if (S.level === 'ca') h += '<h3>Income level (FFIEC)</h3>' + facts([['Low-to-moderate income tracts', r.lmi + ' of ' + r.tracts]]);
+      else h += tractIncome(r.id);
       if (r.yoy == null) h += '<p class="note">Too few sales here in both years to measure a price change.</p>';
     } else {
       var p = r.parts || {};
       if (r.parts) h += '<h3>What makes up the score</h3>' + key + facts([['Months of supply', fv('mos', r), p.mos], ['Days on the market', fv('dom', r), p.dom], [r.yoy != null ? 'Home values, past year' : 'Asking price per sq. ft., past year', r.yoy != null ? fv('yoy', r) : r.px == null ? null : spct(r.px), p.yoy], ['Homes for sale vs. 2017–19', fv('inv', r), p.inv], ['Listings with a price cut', fv('cut', r), p.cut], ['Online views vs. US', fv('views', r), p.views]]) + '<div id="spark"></div>';
       h += '<h3>More about this place</h3>' + facts([['Homes for sale', r.act == null ? null : int(r.act)], ['Homes for sale, past year', fv('act_yoy', r)], ['Typical home value', fv('price', r)], ['Typical asking rent', fv('rent', r)], ['Asking rent, past year', fv('rent_yoy', r)], ['Vacant, for sale or rent', fv('vac', r)], ['New homes permitted, 12 months', r.added == null ? null : int(r.added)], ['Homes added in five years', fv('grow', r)]]);
     }
+    if (!first) h += cost;
+    if (S.view === 'us' && S.level === 'county' && info.lmiUS && info.lmiUS.county[r.id]) { var lc = info.lmiUS.county[r.id]; h += '<h3>Income level (FFIEC)</h3>' + facts([['Low-to-moderate income tracts', lc[0] + ' of ' + lc[1]]]); }
+    if (small) h += tractIncome(r.id);
     var next = S.view === 'us' && { state: 'county', county: 'zip', metro: 'zip', zip: 'tract' }[S.level], b = [];
     if (S.view === 'us' && r.id === '16980' || r.id === '17031' || /^606/.test(r.id) && S.view === 'us') b.push(['chi', 'Open the Chicago map']);
     if (next) b.push(['next', 'See its ' + (next === 'tract' ? 'census tracts' : V.us.levels[next].name.replace('Counties', 'counties'))]);
@@ -459,8 +518,8 @@
     var ids = S.view === 'chicago' ? world.chunks[0].feats.map(function (f) { return f.id; }) : null, stOf = {};
     if (S.view === 'us' && lv === 'zip') world.chunks.forEach(function (c) { c.feats.forEach(function (f) { stOf[f.id] = c.st; }); });
     var list = (ids ? ids.map(function (i) { return tb[i]; }) : Object.keys(tb).map(function (i) { return tb[i]; })).filter(function (r) {
-      if (!r || value(r) == null) return false; if (S.view === 'us' && !(r.act >= (S.st ? 20 : l.floor))) return false;
-      if (S.view === 'chicago' && r.units != null && r.units < 200) return false; if (S.view === 'chicago' && S.level !== 'zip' && S.m === 'yoy' && r.sold < 20) return false;
+      if (!r || value(r) == null) return false; if (lmiOn() && S.view === 'chicago' && (S.level === 'tract' || S.level === 'bg') && !lmi(r.id)) return false; if (S.view === 'us' && !(r.act >= (S.st ? 20 : l.floor))) return false;
+      if (S.view === 'chicago' && r.units != null && r.units < 200) return false; if (S.view === 'chicago' && S.level !== 'zip' && (S.m === 'yoy' || S.m === 'afford') && r.sold < 20) return false;
       return !S.st || lv === 'state' || (lv === 'metro' ? r.name.split(', ')[1].split('-').indexOf(FIPS[S.st]) >= 0 : lv === 'zip' ? stOf[r.id] === S.st : r.id.slice(0, 2) === S.st);
     }).sort(function (a, b) { return value(b) - value(a); });
     var n = Math.min(8, Math.floor(list.length / 2)), top = list.slice(0, n), low = list.slice(-n).reverse(), swap = m.tight < 0, cols = bins(m);
@@ -469,8 +528,10 @@
     var h = '<div class="rsel"><h2>' + (S.view === 'us' ? (S.st ? '' : 'Nationwide') : 'Across Chicago') + '</h2>' + (S.view === 'us' && lv !== 'state' ? '<select id="stsel" aria-label="State"><option value="">All states</option>' + Object.keys(POST).sort().map(function (p) { return '<option value="' + POST[p] + '"' + (POST[p] === S.st ? ' selected' : '') + '>' + stName(POST[p]) + '</option>'; }).join('') + '</select>' : '') + '</div>';
     if (!n) h += '<p class="note">Too few places here have this figure to rank them.</p>';
     else h += '<h3>' + A + '</h3>' + ul(swap ? low : top) + '<h3>' + B + '</h3>' + ul(swap ? top : low);
+    if (S.m === 'afford' && info.usAfford) h += '<p class="note">For the US as a whole it’s ' + int0(info.usAfford) + '. Spending more than 30% of income on housing is the usual line for cost-burdened.</p>';
+    if (lmiOn()) h += '<p class="note">' + (S.view === 'chicago' && (S.level === 'tract' || S.level === 'bg') ? 'Ranked among low-to-moderate income tracts only.' : 'Figures are for each whole ' + l.one + ', not just its low-to-moderate income tracts.') + '</p>';
     if (S.view === 'us' && l.floor && !S.st) h += '<p class="note">Ranked among places with at least ' + l.floor + ' homes for sale.</p>';
-    if (S.view === 'chicago' && S.level !== 'zip' && S.m === 'yoy') h += '<p class="note">Ranked among places with at least 20 sales.</p>';
+    if (S.view === 'chicago' && S.level !== 'zip' && (S.m === 'yoy' || S.m === 'afford')) h += '<p class="note">Ranked among places with at least 20 sales.</p>';
     if (lv !== S.level) h += '<p class="note">Counties are ranked here. Click any tract on the map to see its own figures.</p>';
     P.innerHTML = h;
     P.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { S.pick = b.dataset.id; var f = null; world.chunks.some(function (c) { return f = (c.stand || c).feats.filter(function (f) { return f.id === S.pick; })[0]; }); if (f) fly(f.b, S.view === 'us' ? .25 : .4, S.view === 'us' ? (lv === 'zip' ? 60 : 14) : 14); panel(); link(); if (innerWidth < 900) box.scrollIntoView({ block: 'nearest' }); }; });
@@ -523,8 +584,8 @@
     if (V[S.view].levels[S.level].has.indexOf(S.m) < 0) S.m = 'score';
     link(); return load(keep && same).then(function () { if (then) then(); });
   }
-  function link() { try { history.replaceState(null, '', '#' + [S.view, S.level, S.m].concat(S.pick ? [S.pick] : []).join('/')); } catch (e) {} }
-  function read() { var h = location.hash.slice(1).split('/'); if (V[h[0]]) { S.view = h[0]; S.level = V[h[0]].levels[h[1]] ? h[1] : V[h[0]].first; S.m = V[S.view].levels[S.level].has.indexOf(h[2]) >= 0 ? h[2] : 'score'; return h[3] || null; } return null; }
+  function link() { try { history.replaceState(null, '', '#' + [S.view, S.level, S.m].concat(lmiOn() ? ['lmi'] : [], S.pick ? [S.pick] : []).join('/')); } catch (e) {} }
+  function read() { var h = location.hash.slice(1).split('/'); S.lmi = h[3] === 'lmi'; if (S.lmi) h.splice(3, 1); if (V[h[0]]) { S.view = h[0]; S.level = V[h[0]].levels[h[1]] ? h[1] : V[h[0]].first; S.m = V[S.view].levels[S.level].has.indexOf(h[2]) >= 0 ? h[2] : 'score'; return h[3] || null; } return null; }
 
   // ---------- words around the map
   function around() {
@@ -532,14 +593,16 @@
     Promise.all([get('us'), table('state'), table('metro'), get('chicago/meta'), get('permits')]).then(function (a) {
       Object.keys(a[1]).forEach(function (i) { stNames[i] = a[1][i].name; }); var u = a[0].score[0], c = a[2]['16980'], d = a[3];
       $('lede').innerHTML = '<span>Red areas are supply-constrained: there are too few homes for the buyers who want them. Blue areas are demand-constrained: homes are waiting for buyers.</span> The country as a whole scores <b>' + u + '</b> out of 100' + (c && c.score != null ? ', and metro Chicago scores <b>' + int(c.score) + '</b>' : '') + ', where 50 is a typical market for the season.';
-      $('fresh').innerHTML = [['Chicago building permits', 'daily', day(d.permits_through)], ['Listings, home values, rents', 'monthly', month(a[0].month)], ['Chicago recorded sales', 'monthly', month(d.sales_through)], ['US building permits', 'monthly', month(a[4].month)], ['Vacancy, homes added', 'yearly', info.census]].map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>'; }).join('');
+      $('fresh').innerHTML = [['Chicago building permits', 'daily', day(d.permits_through)], ['Listings, home values, rents', 'monthly', month(a[0].month)], ['Chicago recorded sales', 'monthly', month(d.sales_through)], ['Mortgage rate, for affordability', 'weekly', info.rate ? day(info.rate.date) : ''], ['US building permits', 'monthly', month(a[4].month)], ['Vacancy, homes added', 'yearly', info.census]].map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>'; }).join('');
       if (world.ready && !S.pick) panel();
     }).catch(function (e) { console.error(e); });
   }
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { colors(); if (world.ready) ui(); });
   var lastW = 0, rt; new ResizeObserver(function () { var w = box.clientWidth; if (w === lastW && Math.abs(box.clientHeight - H) < 60) return; lastW = w; clearTimeout(rt); rt = setTimeout(function () { if (world.ready) { size(); ui(); } }, 120); }).observe(box);
-  window.addEventListener('hashchange', function () { var id = read(); load(false).then(function () { if (id) { S.pick = id; seek(id); } }); });
+  var opened = Date.now();
+  window.addEventListener('hashchange', function () { if (Date.now() - opened > 6e5) return location.reload();     // a tab left open may be running an old version
+    var id = read(); load(false).then(function () { if (id) { S.pick = id; seek(id); } }); });
   colors(); var start = read();
   load(false).then(function () { around(); if (start) { S.pick = start; seek(start); } });
   window.STMAP = { state: S, info: info, world: function () { return world; } };
