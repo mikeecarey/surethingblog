@@ -3,7 +3,7 @@
 Chicago housing and the economy, every day. Public site: https://surethingblog.com
 
 - `site/` is the whole website: `index.html`, `assets/` (d3 and a small runtime), and `data/` (one JSON file per dataset).
-- `scripts/fetch.sh` + `scripts/build.py` download the main FRED series and build `latest`, `prices`, `construction`, `sales`, `inventory`, `rates`, `quarterly`, `inflation`, `labor`, `claims`, `activity`.
+- `scripts/fetch.sh` + `scripts/build.py` download the main FRED series and build `latest`, `prices`, `construction`, `sales`, `inventory`, `rates`, `insurance` (what insurers charge, for the map), `quarterly`, `inflation`, `labor`, `claims`, `activity`.
 - `scripts/extra.py` builds `risk_weekly`, `risk_monthly`, `fed_target` (FRED) and `hoods`, `hoods_latest` (Realtor.com ZIP-level data).
 - `scripts/daily.py` writes the dated posts into `site/data/posts.json`: one per new release, plus Saturday's schedule, Sunday's Weighing the Week, and an evening look ahead. Its `FOMC`, `JOBS` and `CPI` dates need topping up each year.
 - `site/map.html` + `assets/map.js`, `assets/map.css`: the housing supply and demand map. Its data is in `site/data/map/`:

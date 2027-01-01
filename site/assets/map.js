@@ -106,14 +106,16 @@
   var tables = {}, info = {};
   // All-in cost of a typical home: mortgage (20% down, 30 years) + property tax + insurance + HOA fees (averaged over homes with and without one), against median household income
   function afford(level, t) {
-    return Promise.all([get('afford/' + level), get('afford/county'), get('../rates'), get('afford/state'), get('us')]).then(function (a) {
+    return Promise.all([get('afford/' + level), get('afford/county'), get('../rates'), get('afford/state'), get('us'), get('../insurance')]).then(function (a) {
       var own = a[0], rate = a[2].rows.filter(function (r) { return r.mtg30 != null; }).pop(), i = rate.mtg30 / 1200, loan = .8 * i / (1 - Math.pow(1 + i, -360)), at = {}, chicago = level === 'ca' || level === 'tract';
       a[1].ids.forEach(function (id, k) { at[id] = k; }); info.rate = rate; info.moved = own.moved;
+      // Survey answers cover the past 12 months, so premiums are centered on the year to June; the producer price index moves them to now
+      var px = a[5].rows, base = px.filter(function (r) { return r.date >= own.moved - 1 + '-07' && r.date < own.moved + '-07'; }), now = px[px.length - 1], up = now.index / d3.mean(base, function (r) { return r.index; }); info.ins = now.date;
       function cost(r, inc, tax, ins, pay, fee) {
         r.inc = inc; if (r.price == null || !inc || tax == null || ins == null || pay == null || fee == null) return r;
-        r.loan = r.price * loan; r.tax = r.price * tax / 1200; r.ins = ins / 12; r.pays = pay; r.fee = fee; r.hoa = pay * fee / 100; r.all = r.loan + r.tax + r.ins + r.hoa; r.afford = r.all * 1200 / inc; return r;
+        r.loan = r.price * loan; r.tax = r.price * tax / 1200; r.ins = ins * up / 12; r.pays = pay; r.fee = fee; r.hoa = pay * fee / 100; r.all = r.loan + r.tax + r.ins + r.hoa; r.afford = r.all * 1200 / inc; return r;
       }
-      own.ids.forEach(function (id, k) { var r = t[id]; if (!r) return; var c = own.tax ? k : at[chicago ? '17031' : own.county[k]], from = own.tax ? own : a[1]; cost(r, own.inc[k], c == null ? null : from.tax[c], c == null ? null : from.ins[c], chicago ? r.condo : own.pay[k], own.fee[k]); });
+      own.ids.forEach(function (id, k) { var r = t[id]; if (!r) return; var c = own.tax ? k : at[chicago ? '17031' : own.county[k]], from = own.tax ? own : a[1]; cost(r, own.inc[k], c == null ? null : from.tax[c], c == null ? null : from.ins[c], chicago ? r.condo : own.pay[k], own.fee[k]); if (own.near) { r.near = own.near[k]; r.miles = own.miles[k]; r.metro = own.metros[own.metro[k]]; } });
       info.usAfford = cost({ price: a[4].hv[0] }, a[3].us.inc, a[3].us.tax, a[3].us.ins, a[3].us.pay, a[3].us.fee).afford;
       return t;
     }).catch(function (e) { console.error(e); return t; });
@@ -444,7 +446,7 @@
     else if (S.m === 'build') when = '12 months through ' + month(info.permits || info.listings);
     else when = 'three months through ' + month(info.listings);
     if (S.m === 'yoy' || S.m === 'price' || S.m === 'rent' || S.m === 'rent_yoy') when = when.replace('three months through ', '');
-    if (S.m === 'afford') when = '20% down, a ' + (info.rate ? info.rate.mtg30.toFixed(2) + '% 30-year mortgage (Freddie Mac, ' + day(info.rate.date) + ')' : '30-year mortgage') + ', plus the county’s typical property tax and home insurance, and average HOA fees. Home prices are ' + (ch ? 'recorded sales through ' + month(d.sales_through) : 'Zillow values for ' + month(info.listings)) + '; incomes, taxes, insurance and HOA fees are Census figures brought up to ' + info.moved;
+    if (S.m === 'afford') when = '20% down, a ' + (info.rate ? info.rate.mtg30.toFixed(2) + '% 30-year mortgage (Freddie Mac, ' + day(info.rate.date) + ')' : '30-year mortgage') + ', plus the county’s typical property tax and home insurance, and average HOA fees. Home prices are ' + (ch ? 'recorded sales through ' + month(d.sales_through) : 'Zillow values for ' + month(info.listings)) + '; incomes, taxes and HOA fees are Census figures brought up to ' + info.moved + ', and insurance to ' + month(info.ins);
     if (S.back != null && hist) when = 'three months through ' + month(hist.months[S.back]);
     $('asof').textContent = t + ': ' + when + '.' + (S.permits && d.permits_through ? ' New buildings: permits from ' + day(d.since) + ' to ' + day(d.permits_through) + ', bigger dots mean more homes. Click one for its owner, builder and details.' : '') + (lmiOn() && lm ? ' Showing the ' + int(lm.n) + ' of ' + int(lm.of) + ' census tracts where median family income is under 80% of the metro area’s' + (S.view === 'us' ? ', or of the rural part of their state’s' : '') + '. That is the definition bank regulators use (FFIEC, ' + lm.years + ' Census survey).' : '') + (lmiOn() ? ' Other tracts, and areas with too little data, are left blank.' : ' Areas left blank have too little data.') + ' Click a color to see only those areas.';
   }
@@ -484,9 +486,15 @@
     }).catch(function () { if (S.dot === d) show('<p class="note">The permit details did not load. Try again.</p>'); });
   }
   function tractIncome(id) { var p = INC[id.slice(0, 11)]; return '<h3>Income level (FFIEC)</h3>' + facts([['Census tract income level', incomeLevel(p)], ['Median family income vs. its area', p == null ? null : Math.floor(p) + '%']]); }
+  // The same cost against local, nearby and metro incomes; the map's colors use the local one
+  function shares(r) {
+    var row = function (what, inc) { return [what + ' <span class="inc">$' + int(inc) + '</span>', int0(r.all * 1200 / inc)]; }, out = [row('<b>In this ' + (V[S.view].levels[S.level].one || 'area') + '</b>', r.inc)];
+    if (r.near) out.push(row('Within ' + r.miles + (r.miles === 1 ? ' mile' : ' miles'), r.near)); if (r.metro) out.push(row(esc(r.metro[0].replace(/^([^-,]+).*$/, '$1')) + ' metro area', r.metro[1]));
+    return '<h3>Share of median household income</h3>' + facts(out) + (r.near ? '<p class="note">The map’s colors use this ' + V[S.view].levels[S.level].one + '’s own income. The nearby circle ' + (r.miles < 30 ? 'widens until it holds about 500,000 people.' : 'stops at 30 miles.') + '</p>' : '');
+  }
   function costs(r) {
     if (r.all == null) return S.m === 'afford' ? '<p class="note">Not enough data here to work out the all-in cost.</p>' : ''; var d = function (v) { return '$' + int(v); };
-    return '<h3>All-in cost of a typical home</h3>' + facts([['Typical home price', d(Math.round(r.price / 1000) * 1000)], ['Mortgage payment, 20% down', d(r.loan)], ['Property tax', d(r.tax)], ['Home insurance', d(r.ins)], ['HOA and condo fees, average', d(r.hoa)], ['<b>All-in monthly cost</b>', '<b>' + d(r.all) + '</b>'], ['Median household income', d(r.inc)], ['<b>Share of income</b>', '<b>' + int0(r.afford) + '</b>'], ['Income needed to keep it to 30%', d(Math.round(r.all * 40 / 100) * 100)]]) + '<p class="note">' + (r.pays < .5 ? (S.view === 'chicago' && S.level !== 'zip' ? 'Almost none of the homes sold here are condos, so no fee is counted.' : 'Almost no homes here pay an HOA or condo fee.') : (S.view === 'chicago' && S.level !== 'zip' ? 'About ' + int0(r.pays) + ' of homes sold here are condos, where the typical fee is ' : 'About ' + int0(r.pays) + ' of homes here pay an HOA or condo fee, typically ') + d(r.fee) + ' a month.' + (r.pays < 99.5 ? ' The cost above averages that over all homes, so one with a fee costs more and one without costs less.' : '')) + '</p>';
+    return '<h3>All-in cost of a typical home</h3>' + facts([['Typical home price', d(Math.round(r.price / 1000) * 1000)], ['Mortgage payment, 20% down', d(r.loan)], ['Property tax', d(r.tax)], ['Home insurance', d(r.ins)], ['HOA and condo fees, average', d(r.hoa)], ['<b>All-in monthly cost</b>', '<b>' + d(r.all) + '</b>'], ['Income needed to keep it to 30%', d(Math.round(r.all * 40 / 100) * 100)]]) + '<p class="note">' + (r.pays < .5 ? (S.view === 'chicago' && S.level !== 'zip' ? 'Almost none of the homes sold here are condos, so no fee is counted.' : 'Almost no homes here pay an HOA or condo fee.') : (S.view === 'chicago' && S.level !== 'zip' ? 'About ' + int0(r.pays) + ' of homes sold here are condos, where the typical fee is ' : 'About ' + int0(r.pays) + ' of homes here pay an HOA or condo fee, typically ') + d(r.fee) + ' a month.' + (r.pays < 99.5 ? ' The cost above averages that over all homes, so one with a fee costs more and one without costs less.' : '')) + '</p>' + shares(r);
   }
   function place(r) {
     var P = $('panel'), small = r.loc !== undefined && r.base !== undefined, c = S.view === 'chicago' && S.level !== 'zip', h = '<div class="phead"><div><h2>' + esc(r.name) + '</h2>' + (r.sub ? '<p class="where">' + esc(r.sub) + '</p>' : '') + '</div><button type="button" class="close" id="x">Close</button></div>' + scoreHead(r.score) + say(r);
