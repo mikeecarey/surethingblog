@@ -4,10 +4,13 @@ Usage: python3 heatmap_afford.py <outdir> <downloads dir>     (writes <outdir>/m
 
 Run by hand once a year, after heatmap_yearly.py, when the Census posts a new 5-year survey (usually December or January).
 Set ACS5 and ACS1 below, put these files in the downloads dir, run, and commit. It is not part of the daily job.
-  www2.census.gov/programs-surveys/acs/summary_file/<ACS5>/table-based-SF/data/5YRData/acsdt5y<ACS5>-{b19001,b19013,b25077,b25103,b25141}.dat
+  www2.census.gov/programs-surveys/acs/summary_file/<ACS5>/table-based-SF/data/5YRData/acsdt5y<ACS5>-{b01003,b19001,b19013,b25077,b25103,b25141}.dat
   www2.census.gov/programs-surveys/acs/summary_file/<ACS1>/table-based-SF/data/1YRData/acsdt1y<ACS1>-{b19013,b25077,b25103,b25141,b25142,b25143}.dat
   the same b25142 and b25143 files for the year before ACS1
   www2.census.gov/programs-surveys/acs/data/pums/<ACS5>/5-Year/csv_hus.zip      (1 GB; leave it zipped)
+  www2.census.gov/geo/docs/reference/cenpop2020/tract/CenPop2020_Mean_TR.txt      (save as cenpop.txt: where people live in each tract)
+  www2.census.gov/geo/docs/maps-data/data/gazetteer/2020_Gazetteer/2020_Gaz_zcta_national.zip      (save as gaz.zip)
+  raw.githubusercontent.com/benkeys/insurance_data/main/data/{All-county,All-state}.csv      (Keys and Mulder, NBER 32579)
   www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt
 
 The page does the monthly math, so it always uses the newest home values and Freddie Mac's latest 30-year rate:
@@ -15,12 +18,18 @@ The page does the monthly math, so it always uses the newest home values and Fre
   affordability = all-in cost x 12 / median household income
 Tax rate = median property tax bill / median home value. Insurance = median yearly premium of owners with a mortgage.
 Each figure covers five years, so it is moved up to ACS1 by how much its state's figure changed between the two surveys.
+Insurance then gets three more steps, because premiums have jumped unevenly. (1) Where over 20% of owners pay $4,000 or
+more, the county's figure also moves by how much faster or slower premiums rose there than in its state, from mortgage
+escrow payments through 2024 (Keys and Mulder). Only the change is used: escrow levels run about 30% higher, since they
+leave out condos and can include flood insurance. (2) Counties of 65,000 or more have their own ACS1 median, averaged in by
+how many homes stand behind it. (3) The page moves it from ACS1 to now with the producer price index for home insurance.
 HOA fees = share of homes that pay an HOA or condo fee x the typical fee among those that do, so it is an average over
 all homes. The survey asked about condo fees only until 2024, when it added HOA fees, so older years are not used for the
 share. Large places have their own published figures (two years pooled). Others, and ZIP codes, use the survey records for
 their Census district (about 100,000 people or more). In Chicago the share is the condo share of recorded sales, added by
 heatmap_chicago.py, since those same sales set the price; only the typical fee comes from here.
-Income is the place's own. Taxes and insurance are the county's for ZIP codes, neighborhoods and tracts.
+Income is the place's own. The side panel also shows two wider ones for ZIP codes, neighborhoods and tracts: the median
+in a circle around the place, widened until it holds 500,000 people or reaches 30 miles, and the metro area's. Taxes and insurance are the county's for ZIP codes, neighborhoods and tracts.
 """
 import glob, json, os, sys, zipfile
 import numpy as np, pandas as pd
@@ -110,6 +119,21 @@ county = county * move.reindex(county.index.str[:2]).values
 real = level(one, "0500000US").reindex(county.index)      # large counties have their own newer figures: how close did this get?
 for c in county: e = (county[c] / real[c] - 1).dropna() * 100; print(f"  check on {len(e)} large counties, {c}: typically off {e.abs().median():.1f}%, leaning {e.median():+.1f}%")
 county["pay"], county["fee"] = fees("0500000US", county.index, blend(T.index.str[:5]))
+K, KS = (pd.read_csv(f"{SRC}/All-{x}.csv", dtype={"county_FIPS": str, "state_FIPS": str}) for x in ("county", "state"))
+def rise(d, c):      # newest year against the survey's five-year average
+    p = d.drop_duplicates([c, "year"]).pivot_table(index=c, columns="year", values="median_premium"); p = p[[y for y in range(ACS5 - 4, ACS5 + 1) if y in p]].dropna()
+    return p[p.columns[-1]] / p.mean(axis=1)
+K["county_FIPS"] = K.county_FIPS.str.zfill(5); kc, ks = rise(K, "county_FIPS"), rise(KS, "state_FIPS")
+faster = (kc / ks.reindex(kc.index.str[:2]).values).reindex(county.index)
+i5, i1 = (level(table(y, n, "b25141"), "0500000US").reindex(county.index) for y, n in ((ACS5, 5), (ACS1, 1)))
+steep = (i5.B25141_E014 / i5.B25141_E002 > .2) & faster.notna(); was = county.ins.copy()
+county["ins"] = county.ins * faster.where(steep, 1)
+def settle(est, own, homes):      # about 1% of homes are surveyed a year; the estimate alone is typically 6% off
+    w = (.06 ** 2 / (.06 ** 2 + .88 ** 2 / (homes * .01))).where(own.notna(), 0).fillna(0)
+    return np.exp(np.log(est) * (1 - w) + np.log(own.fillna(est)) * w), w
+county["ins"], w = settle(county.ins, real.ins, i1.B25141_E002)
+county.loc[was.isna(), "ins"] = real.ins
+print(f"  insurance: {int(steep.sum())} counties moved by local escrow growth, {int((w > 0).sum())} by their own newer survey (weight {w[w > 0].median():.2f})")
 write("county", county)
 state = level(one, "0400000US"); state["pay"], state["fee"] = fees("0400000US", state.index, blend(T.index.str[:2])); write("state", state[state.index < "57"], {"us": {"inc": int(round(one.inc["0100000US"], -2)), "tax": round(float(one.tax["0100000US"]), 2), "ins": int(round(one.ins["0100000US"], -1)), "pay": round(float(both.pay[US]), 1), "fee": int(both.fee[US])}})
 
@@ -121,7 +145,31 @@ metro = level(five, "310"); metro = metro[metro.index.isin(list(first))]
 metro = metro * move.reindex([first[i] for i in metro.index]).values
 inside = {c: m for m, cs in load("geo/metro_counties.json").items() for c in cs}
 metro["pay"], metro["fee"] = fees("310", metro.index, blend(T.index.str[:5].map(inside)))
+metro["ins"], w = settle(metro.ins, level(one, "310").ins.reindex(metro.index), level(table(ACS1, 1, "b25141"), "310").B25141_E002.reindex(metro.index))
 write("metro", metro)
+
+# Income nearby: pool the counts of households by income in every tract whose people are, on average, inside the circle
+PEOPLE, FAR = 500000, 30
+EDGES = [e * 1000 for e in (0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 100, 125, 150, 200)]
+by_inc = level(table(ACS5, 5, "b19001"), "1400000US")[[f"B19001_E{i:03d}" for i in range(2, 18)]].fillna(0)
+g = pd.read_csv(f"{SRC}/cenpop.txt", dtype=str, encoding="utf-8-sig"); g.index = (g.STATEFP + g.COUNTYFP + g.TRACTCE).map(key); g = g[~g.index.duplicated()]
+spot = g[["LATITUDE", "LONGITUDE"]].astype(float).set_axis(["lat", "lon"], axis=1).reindex(by_inc.index.map(key)).set_axis(by_inc.index)
+pop = level(table(ACS5, 5, "b01003"), "1400000US").B01003_E001.reindex(by_inc.index).fillna(0); ok = spot.lat.notna() & (pop > 0) & (by_inc.index.str[:2] < "57")
+print("people in tracts without a location:", int(pop[spot.lat.isna()].sum()))
+TR = {"lat": np.radians(spot.lat[ok].values), "lon": np.radians(spot.lon[ok].values), "pop": pop[ok].values, "n": by_inc[ok].values}
+up_st = move.inc.reindex(by_inc.index[ok].str[:2]).values; minc = metro.inc; mname = dict(zip(M["ids"], M["names"]))
+def nearby(c, counties):
+    rows, mile, up = [], [], []
+    for la, lo in np.radians(c[["lat", "lon"]].values.astype(float)):
+        near = np.flatnonzero(abs(TR["lat"] - la) < FAR / 3959 * 1.05)
+        d = 2 * 3959 * np.arcsin(np.sqrt(np.sin((TR["lat"][near] - la) / 2) ** 2 + np.cos(la) * np.cos(TR["lat"][near]) * np.sin((TR["lon"][near] - lo) / 2) ** 2))
+        o = np.argsort(d); o = o[d[o] <= FAR]
+        if not len(o): rows.append(np.zeros(16)); mile.append(np.nan); up.append(np.nan); continue
+        people = TR["pop"][near[o]].cumsum(); full = people[-1] >= PEOPLE; k = min(np.searchsorted(people, PEOPLE), len(o) - 1); i = near[o[:k + 1]]
+        rows.append(TR["n"][i].sum(0)); mile.append(max(d[o[k]], 1) if full else FAR); up.append(np.average(up_st[i], weights=TR["pop"][i]))
+    near = median(pd.DataFrame(rows, c.index), EDGES, 100) * up; m = [i if i in minc.index and pd.notna(minc[i]) else None for i in (inside.get(x) for x in counties)]
+    return {"near": [None if pd.isna(v) else int(round(v, -2)) for v in near], "miles": [None if pd.isna(v) else int(round(v)) for v in mile], "metro": m,
+            "metros": {i: [mname[i], int(round(minc[i], -2))] for i in sorted(set(m) - {None})}}
 
 # ZIP codes: own income, and the county most of their homes are in
 t = pd.concat([pd.DataFrame({k: d[k] for k in ("ids", "zip", "units")}) for d in (json.load(open(f)) for f in sorted(glob.glob(f"{MAP}/census/tract/*.json")))])
@@ -131,7 +179,8 @@ zs = z.index.to_series().map(dict(zip(load("zip.json")["ids"], load("zip.json")[
 z["inc"] *= move.inc.reindex(z.county.str[:2].fillna(zs)).values
 zf = blend(t.drop_duplicates("ids").set_index("ids").zip.reindex(T.index)).reindex(z.index)
 for c in ("pay", "fee"): z[c] = zf[c].fillna(county[c].reindex(z.county).set_axis(z.index)).fillna(state[c].reindex(zs).set_axis(z.index))
-write("zip", z[["inc", "pay", "fee"]], {"county": [None if pd.isna(c) else c for c in z.county]})
+gz = pd.read_csv(f"{SRC}/gaz.zip", sep="\t", dtype={"GEOID": str}).rename(columns=str.strip).set_index("GEOID").reindex(z.index)
+write("zip", z[["inc", "pay", "fee"]], {"county": [None if pd.isna(c) else c for c in z.county], **nearby(gz[["INTPTLAT", "INTPTLONG"]].set_axis(["lat", "lon"], axis=1), z.county)})
 
 # Chicago: tracts as surveyed; neighborhoods from their tracts' counts of households by income
 A = load("chicago/areas.json"); up = move.inc["17"]; ids = load("chicago/tract.json")["ids"]; i5 = five.inc.reindex(["1400000US" + i for i in ids])
@@ -139,9 +188,10 @@ A = load("chicago/areas.json"); up = move.inc["17"]; ids = load("chicago/tract.j
 C = R[(R.fee > 0) & R.q.isin(T.q.reindex(ids).dropna())].copy(); city = published(ACS1).fee["1600000US1714000"]; C["fee"] *= city / wmed(C)
 cf = C.groupby("q")[["fee", "w"]].apply(wmed); cn = C.groupby("q").size(); cf = (cf * cn + city * 20) / (cn + 20); print("  Chicago typical fee by district:", cf.round(0).to_dict(), cn.min())
 tf = pd.Series(cf.reindex(T.q.reindex(ids)).values, ids)
-write("tract", pd.DataFrame({"inc": i5.values * up, "fee": tf}))
+write("tract", pd.DataFrame({"inc": i5.values * up, "fee": tf}).reindex(ids), nearby(spot.reindex(ids), ["17031"] * len(ids)))
 b = table(ACS5, 5, "b19001"); b = b.reindex(["1400000US" + i for i in A["tract_ca"]])[[f"B19001_E{i:03d}" for i in range(2, 18)]].fillna(0); edges = [0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 100, 125, 150, 200]
 m = lambda d: median(d, [e * 1000 for e in edges], 100)
 ca = m(b.groupby(list(A["tract_ca"].values())).sum()); print("  check, Chicago city median from the same counts:", m(b.sum().to_frame().T).round(0).tolist(), "survey says", five.inc["1600000US1714000"])
+pw = pop.reindex(ids) + .01; part = pd.Series(A["tract_ca"]).reindex(ids); mid = spot.reindex(ids).mul(pw, axis=0).groupby(part).sum().div(pw.groupby(part).sum(), axis=0)
 ow = T.own.reindex(ids); cg = pd.Series(A["tract_ca"]).reindex(ids); ok = tf.notna()
-write("ca", pd.DataFrame({"inc": ca * up, "fee": (tf * ow)[ok].groupby(cg[ok]).sum() / ow[ok].groupby(cg[ok]).sum()}).reindex(load("chicago/ca.json")["ids"]))
+write("ca", pd.DataFrame({"inc": ca * up, "fee": (tf * ow)[ok].groupby(cg[ok]).sum() / ow[ok].groupby(cg[ok]).sum()}).reindex(load("chicago/ca.json")["ids"]), nearby(mid.reindex(load("chicago/ca.json")["ids"]), ["17031"] * 77))
