@@ -23,6 +23,11 @@ more, the county's figure also moves by how much faster or slower premiums rose 
 escrow payments through 2024 (Keys and Mulder). Only the change is used: escrow levels run about 30% higher, since they
 leave out condos and can include flood insurance. (2) Counties of 65,000 or more have their own ACS1 median, averaged in by
 how many homes stand behind it. (3) The page moves it from ACS1 to now with the producer price index for home insurance.
+Florida is the exception: its regulator publishes what insurers actually charge by county, so that replaces the survey.
+scripts/florida_insurance.csv holds the average yearly premium on policies in force, for houses and for condos, from the
+table by county in the newest Property Insurance Stability Report (floir.gov, every January 1 and July 1; update it and
+FLORIDA below together). Houses and condos are mixed by each county's condo share, and the average is turned into a median
+with the county's ratio of the two in the escrow records.
 HOA fees = share of homes that pay an HOA or condo fee x the typical fee among those that do, so it is an average over
 all homes. The survey asked about condo fees only until 2024, when it added HOA fees, so older years are not used for the
 share. Large places have their own published figures (two years pooled). Others, and ZIP codes, use the survey records for
@@ -34,6 +39,7 @@ in a circle around the place, widened until it holds 500,000 people or reaches 3
 import glob, json, os, sys, zipfile
 import numpy as np, pandas as pd
 ACS5, ACS1 = 2024, 2025
+FLORIDA = "2026-03-01"      # month of the premiums in florida_insurance.csv
 MAP, SRC = os.path.join(sys.argv[1], "map"), sys.argv[2]; OUT = os.path.join(MAP, "afford"); os.makedirs(OUT, exist_ok=True)
 load = lambda p: json.load(open(os.path.join(MAP, p)))
 TOP = 8000      # the survey's last step is "$4,000 or more"; medians beyond it are estimated, up to this
@@ -134,8 +140,20 @@ def settle(est, own, homes):      # about 1% of homes are surveyed a year; the e
 county["ins"], w = settle(county.ins, real.ins, i1.B25141_E002)
 county.loc[was.isna(), "ins"] = real.ins
 print(f"  insurance: {int(steep.sum())} counties moved by local escrow growth, {int((w > 0).sum())} by their own newer survey (weight {w[w > 0].median():.2f})")
+# Florida: premiums charged, stepped back to the survey's year because the page moves every figure from there to now
+px = pd.DataFrame(json.load(open(os.path.join(sys.argv[1], "insurance.json")))["rows"]).set_index("date")["index"]
+back = px[(px.index >= f"{ACS1 - 1}-07") & (px.index < f"{ACS1}-07")].mean() / px[FLORIDA]
+fl = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "florida_insurance.csv"), dtype={"county": str}).set_index("county")
+early = R[R.y < 2024]; cs = early[early.fee > 0].groupby("q").w.sum() / early.groupby("q").w.sum()      # until 2024 the survey asked about condo fees only
+q = pd.DataFrame({"g": T.index.str[:5], "w": T.own, "c": cs.reindex(T.q).fillna(0).values}, T.index); q = q[q.g.str[:2] == "12"]; cs = (q.w * q.c).groupby(q.g).sum() / q.w.groupby(q.g).sum()
+last_k = K[K.year == K.year.max()].drop_duplicates("county_FIPS").set_index("county_FIPS"); mid_avg = (last_k.median_premium / last_k.mean_premium).reindex(fl.index); mid_avg = mid_avg.fillna(mid_avg.median())
+fl["share"] = cs.reindex(fl.index); fl["typical"] = (fl.homeowners * (1 - fl.share) + fl.condo.fillna(fl.homeowners * .4) * fl.share) * mid_avg
+was = county.ins.reindex(fl.index); county.loc[fl.index, "ins"] = fl.typical * back; e = (fl.typical * back / was - 1) * 100
+print(f"  Florida: {len(fl)} counties on the regulator's premiums, typically {e.median():+.0f}% against the survey ({e.min():+.0f}% to {e.max():+.0f}%)\n", fl.assign(was=was / back).loc[["12086", "12011", "12099", "12057", "12095", "12001", "12021", "12087"]].round(2).to_string())
+owners = T.own.groupby(T.index.str[:5]).sum()
+def florida(cs): w = owners.reindex(cs); return float((county.ins.reindex(cs) * w).sum() / w.sum())
 write("county", county)
-state = level(one, "0400000US"); state["pay"], state["fee"] = fees("0400000US", state.index, blend(T.index.str[:2])); write("state", state[state.index < "57"], {"us": {"inc": int(round(one.inc["0100000US"], -2)), "tax": round(float(one.tax["0100000US"]), 2), "ins": int(round(one.ins["0100000US"], -1)), "pay": round(float(both.pay[US]), 1), "fee": int(both.fee[US])}})
+state = level(one, "0400000US"); state["pay"], state["fee"] = fees("0400000US", state.index, blend(T.index.str[:2])); state.loc["12", "ins"] = florida(fl.index); write("state", state[state.index < "57"], {"us": {"inc": int(round(one.inc["0100000US"], -2)), "tax": round(float(one.tax["0100000US"]), 2), "ins": int(round(one.ins["0100000US"], -1)), "pay": round(float(both.pay[US]), 1), "fee": int(both.fee[US])}})
 
 def home(ids):      # a metro's state: the one its name lists first
     FIPS = dict(zip("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(), state.index.sort_values()))
@@ -146,6 +164,8 @@ metro = metro * move.reindex([first[i] for i in metro.index]).values
 inside = {c: m for m, cs in load("geo/metro_counties.json").items() for c in cs}
 metro["pay"], metro["fee"] = fees("310", metro.index, blend(T.index.str[:5].map(inside)))
 metro["ins"], w = settle(metro.ins, level(one, "310").ins.reindex(metro.index), level(table(ACS1, 1, "b25141"), "310").B25141_E002.reindex(metro.index))
+for i, cs in load("geo/metro_counties.json").items():
+    if i in metro.index and all(c[:2] == "12" for c in cs): metro.loc[i, "ins"] = florida(cs)
 write("metro", metro)
 
 # Income nearby: pool the counts of households by income in every tract whose people are, on average, inside the circle
