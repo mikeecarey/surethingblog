@@ -22,6 +22,16 @@ The same home on both sides
   2000 on. The survey doesn't say where in the metro a home is, so those premiums partly measure location; HOLD cuts
   them by what Census records show is left of the newer-building premium once location is held still.
 
+Houses: one standard house, 2,500 square feet by the county's measure, which leaves out basements, even finished ones
+  (one-story houses average about 1,030 square feet on a slab and 1,110 over a finished full basement).
+  Four bedrooms and two and a half baths are what city houses that size usually have.
+  Price: a regression on sales of 1,800 to 3,400 square foot houses, kept as a ratio to Zillow's 4-bedroom value.
+  Rent: the Census and the housing survey have too few big rented houses to say. So house_rents.csv holds asking rents for
+  4-bedroom homes of 2,000 to 3,200 square feet, moved to the standard house and less a parking space for houses, and the
+  rent is the average of two estimates fitted to them: a multiple of the neighborhood's typical 3-bedroom rent, and a
+  curve on the price of the standard house. Collect new asking rents each year (homes.com, redfin.com; some advertised
+  sizes include a basement), and run rentbuy.py first so the 3-bedroom rents are from the same month.
+
 Property tax = (price x assessment level x equalizer - homeowner exemption) x tax rate. The assessment level is what
 the county actually put on homes that sold in each neighborhood in the last year, as a share of what they sold for.
 HOA fees, insurance and the rent for each number of bedrooms come from Census survey records for the Census district
@@ -38,7 +48,9 @@ RATE = .06853152         # Cook County Clerk, 2025 general composite rate for th
 EXEMPTION = 10000        # homeowner exemption, in equalized value
 FEE_NOW = 439            # median monthly condo/HOA fee, Chicago owners with a mortgage: 2025 ACS 1-year, table B25143
 # The standard home: county square feet, full baths
-SPEC = {"condo": {1: (750, 1), 2: (1100, 2), 3: (1500, 2)}, "house": {2: (1000, 1), 3: (1250, 1)}}
+SPEC = {"condo": {1: (750, 1), 2: (1100, 2), 3: (1500, 2)}, "house": {4: (2500, 2.5)}}
+ENOUGH = 15              # sales of big houses in two years; with fewer, or under FLOOR, a neighborhood is left out
+FLOOR = 200000           # where a 2,500 square foot house sells for less than this, most need work and the rented ones are fixed up
 SOLD = {1: 800, 2: 1250, 3: 1800}      # typical size of the condos behind the Census fees; fees follow size
 # Monthly rent of a private parking space, by community area; 150 elsewhere. Middle of the ranges at
 # tourwithagent.com/real-estate/parking-costs-by-neighborhood-chicago (January 2026)
@@ -84,7 +96,7 @@ puma = pd.Series(t.PUMA5CE.values, t.STATEFP + t.COUNTYFP + t.TRACTCE)
 bg = pd.DataFrame({"ca": pd.Series(where["bg_ca"])}); bg["puma"] = puma.reindex(bg.index.str[:11]).values; bg["w"] = units.reindex(bg.index).fillna(0) + .01
 mix = bg.groupby(["ca", "puma"]).w.sum(); mix = mix / mix.groupby(level=0).transform("sum")
 big = bg.groupby("puma").w.sum(); keep = big[big > 5000].index
-h = pd.read_csv(f"{SRC}/psam_h17.csv", dtype={"PUMA": str}, usecols=["PUMA", "ADJHSG", "WGTP", "BDSP", "CONP", "INSP", "RNTP", "TEN", "MV", "YRBLT", "BLD"])
+h = pd.read_csv(f"{SRC}/psam_h17.csv", dtype={"PUMA": str}, usecols=["PUMA", "ADJHSG", "WGTP", "BDSP", "CONP", "INSP", "RNTP", "TEN", "MV", "YRBLT", "BLD", "RMSP"])
 h["PUMA"] = h.PUMA.str.zfill(5); h = h[h.PUMA.isin(keep)]
 for c in ("CONP", "INSP", "RNTP"): h[c] = h[c] * h.ADJHSG / 1e6
 own, rent = h[h.TEN.isin([1, 2])], h[(h.TEN == 3) & h.MV.isin([1, 2, 3]) & (h.RNTP > 0)]     # renters who moved in within five years
@@ -135,6 +147,7 @@ c = c[~c.space & c.doc_no.map(n).eq(1) & (c.sale_price >= 30000)].drop_duplicate
 condo_sales = c.groupby("ca").size()
 c = pd.DataFrame({"ca": c.ca, "p": c.sale_price, "t": c.t, "yr": c.char_yrblt, "sf": c.char_unit_sf, "bed": c.char_bedrooms, "bath": c.char_full_baths, "half": c.char_half_baths > 0, "park": c.doc_no.map(k) > 0})
 v = sold[sold["class"].isin(HOUSES) & (sold.num_parcels_sale <= 1) & (sold.sale_price >= 30000)].drop_duplicates("doc_no").merge(hse.drop_duplicates("pin"), on="pin")
+v = v[v.ca.notna() & v.char_bldg_sf.between(1800, 3400) & v.char_beds.between(2, 7)]
 v = pd.DataFrame({"ca": v.ca, "p": v.sale_price, "t": v.t, "yr": v.char_yrblt, "sf": v.char_bldg_sf, "bed": v.char_beds, "bath": v.char_fbath, "half": v.char_hbath > 0, "park": v.char_gar1_size != "0 cars"})
 
 def value(d, label):
@@ -155,7 +168,19 @@ def value(d, label):
         out[b_] = np.exp(g["median"] + beta["size"] * np.log(sf) + (beta["b1"] if b_ == 1 else beta["b3"] if b_ == 3 else 0) + (beta["bath2"] if bath == 2 else 0)
                          + own.xs(float(b_), level=1).reindex(g.index).fillna(0))
     return pd.DataFrame(out), g["size"], beta, (d.yr >= 2000).groupby([d.ca, d.bed]).agg(["sum", "size"])
-C, Cn, Cb, Cnew = value(c, "condo"); H, Hn, Hb, Hnew = value(v, "house")
+C, Cn, Cb, Cnew = value(c, "condo")
+
+def house_value(d):
+    """price of the standard house in each neighborhood; building age stays what it is there"""
+    F = lambda d: pd.DataFrame({"size": np.log(d.sf / SPEC["house"][4][0]), "b3": d.bed <= 3, "b5": d.bed >= 5, "bath1": d.bath == 1, "bath3": d.bath >= 3, "nohalf": ~d.half, "park": d.park, "t": d.t,
+                                "pre40": d.yr < 1940, "new": d.yr.between(2000, 2014), "newest": d.yr >= 2015}).astype(float)
+    full = d
+    for _ in range(2):
+        X, A = F(d), pd.get_dummies(d.ca, dtype=float); M = np.hstack([A, X]); b = np.linalg.lstsq(M, np.log(d.p), rcond=None)[0]
+        d = d[(np.log(d.p) - M @ b).groupby(d.ca).rank(pct=True).between(.1, .9)]
+    b = pd.Series(b[-X.shape[1]:], X.columns); print("big houses, sales", len(full), b.round(3).to_dict()); k = list(b.index[:8])
+    return np.exp((np.log(full.p) - F(full)[k] @ b[k]).groupby(full.ca).median()), full.groupby("ca").size(), b
+H, Hn, Hb = house_value(v)
 
 # Zillow's value for the month sales run to
 def zillow(b):
@@ -165,7 +190,7 @@ w = pd.DataFrame({"ca": pd.Series(where["bg_ca"]), "zip": pd.Series(where["bg_zi
 w = w.groupby(["ca", "zip"]).n.sum().reset_index()
 def by_area(z):
     x = w.assign(v=w.zip.map(z)); x = x[x.v.notna()]; return (x.v * x.n).groupby(x.ca).sum() / x.n.groupby(x.ca).sum()
-Zv = {b: by_area(zillow(b)) for b in (1, 2, 3)}
+Zv = {b: by_area(zillow(b)) for b in (1, 2, 3, 4)}
 def ratios(P, n, beta, label, anchor):
     """Where few sales have their size on record, lean on Zillow's value for the anchor size times the citywide step to the
     other sizes. Zillow's own downtown 3-bedrooms are mostly penthouses."""
@@ -175,7 +200,8 @@ def ratios(P, n, beta, label, anchor):
     print(label, "ratio to Zillow at", anchor, "bedrooms, city", round(city, 2))
     return pd.DataFrame({b: np.exp((np.log(R[b].fillna(T[b])) * m + np.log(T[b]) * 15) / (m + 15)) for b in R})
 known = (Cn / condo_sales).fillna(0); n_c = Cn.where(known >= .08, 0)        # mostly towers with no size on record: lean on Zillow
-RC = ratios(C, n_c, Cb, "condo", 2); RH = ratios(H, Hn, Hb, "house", 3)
+RC = ratios(C, n_c, Cb, "condo", 2)
+x = (H / Zv[4]).dropna(); m = Hn[x.index]; RH = np.exp((np.log(x) * m + np.average(np.log(x), weights=m) * 5) / (m + 5)); Hp = RH * Zv[4]     # a light pull toward the city where sales are few
 sp = spaces.groupby("ca").sale_price.agg(["median", "size"]); sp_city = spaces.sale_price.median()
 space = lambda ca: float((sp["median"].get(ca, sp_city) * sp["size"].get(ca, 0) + sp_city * 15) / (sp["size"].get(ca, 0) + 15))
 
@@ -207,7 +233,7 @@ def lift_of(kind, b, pr):
     gap = avg(mine) - avg(renters & (q.BEDROOMS == b)); gap["bath2"] = (SPEC[kind][b][1] == 2) - avg(renters & (q.BEDROOMS == b))["bath2"]
     return float((gap * pr.reindex(gap.index))[["dish", "bath2", "washer"]].sum() * HOLD)
 print("rent premiums", prem[["dish", "bath2", "washer", "new", "size"]].round(3).to_dict(), "kept after location", round(HOLD, 2))
-FIN = {(k, b): lift_of(k, b, prem) for k in SPEC for b in SPEC[k]}
+FIN = {("condo", b): lift_of("condo", b, prem) for b in SPEC["condo"]}
 rng, homes = np.random.default_rng(1), q.CONTROL.unique(); spread = []
 groups = {i: g for i, g in pd.Series(np.arange(len(q)), q.CONTROL.values).groupby(level=0)}
 q0, f0, X0, r0 = q, f, X, renters
@@ -223,17 +249,31 @@ def age_gap(ca, b, S, m):
     cs, cn = S.groupby(level=1).sum().loc[float(b)]; mine = (s_ + 15 * cs / cn) / (n_ + 15)
     r_ = sum(share * np.average(rn.new[(rn.PUMA == p_) & (rn.BDSP == b)], weights=rn.WGTP[(rn.PUMA == p_) & (rn.BDSP == b)]) for p_, share in m.items())
     return mine - r_
+# ---------- rent of the standard house
+three = pd.Series({a["id"]: a.get("typical3") for a in json.load(open(f"{OUT}/rentbuy.json"))["areas"]}).astype(float)
+L = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "house_rents.csv"), dtype={"zip": str})
+def by_zip(s):
+    x = w.assign(v=w.ca.map(s)); x = x[x.v.notna()]; return L.zip.map((x.v * x.n).groupby(x.zip).sum() / x.n.groupby(x.zip).sum())
+L["three"], L["price"], L["space"] = by_zip(three), by_zip(Hp), by_zip(pd.Series({ca: SPACE_RENT.get(ca, 150) for ca in out["areas"]}))
+sf, bath = SPEC["house"][4]; L["adj"] = np.log(L.rent - L.house * L.space) + .3 * np.log(sf / L.sqft) + .07 * (bath - L.baths)       # size and bath steps: Census rooms and housing survey rents
+L = L.dropna(); times = (L.adj - np.log(L.three)).mean(); slope, flat = np.polyfit(np.log(L.price), L.adj, 1)
+guess = lambda t, p: np.exp((times + np.log(t) + flat + slope * np.log(p)) / 2)
+miss = (np.exp(L.adj) / guess(L.three, L.price) - 1).abs()
+print("house rents:", len(L), "asking rents,", round(float(np.exp(times)), 2), "times a 3-bedroom; price slope", round(slope, 2), "; typical miss", round(miss.median(), 2), "; off by over 30%", round((miss > .3).mean(), 2))
+asked = set(w[w.zip.isin(L.zip) & (w.n / w.groupby("ca").n.transform("sum") >= .25)].ca)      # neighborhoods with an asking rent in one of their main ZIP codes
 for ca, e in out["areas"].items():
     m = mix[ca]; m = m[m.index.isin(keep)]; m = m / m.sum(); e["space"] = round(space(ca), -2); e["space_rent"] = SPACE_RENT.get(ca, 150)
-    for kind, R, n, S in (("condo", RC, condo_sales, Cnew), ("house", RH, Hn, Hnew)):
+    for kind, R, n, S in (("condo", RC, condo_sales, Cnew),):
         if n.get(ca, 0) < 40: continue        # too few sold in two years to call it a market
         e[kind] = {str(b): [round(float(R[b][ca]), 3), round(float(np.exp(FIN[kind, b] + prem["new"] * HOLD * age_gap(ca, b, S, m))), 3)] for b in SPEC[kind] if np.isfinite(R[b][ca])}
-        if kind == "house":      # a house policy covers the whole building, so it costs more than a condo's
-            for b in SPEC[kind]:
-                hq = own[(own.BDSP == b) & own.BLD.isin([2, 3]) & ~(own.CONP > 0)]; base_ = wmed(hq, "INSP")
-                e[kind][str(b)].append(round(sum(share * shrink(wmed(hq[hq.PUMA == p_], "INSP"), (hq.PUMA == p_).sum(), base_) for p_, share in m.items()) / 12))
+    if Hn.get(ca, 0) >= ENOUGH and ca in RH and Hp[ca] >= FLOOR and three.get(ca, 0) > 0:
+        # A house policy covers the whole building, so it costs more than a condo's. Big houses: 4 or more bedrooms, 8 or more rooms
+        hq = own[(own.BDSP >= 4) & (own.RMSP >= 8) & own.BLD.isin([2, 3]) & ~(own.CONP > 0)]; base_ = wmed(hq, "INSP")
+        ins = sum(share * shrink(wmed(hq[hq.PUMA == p_], "INSP"), (hq.PUMA == p_).sum(), base_) for p_, share in m.items()) / 12
+        # price against Zillow's 4-bedroom value, rent against the typical 3-bedroom, insurance, 1 where no asking rent was found nearby
+        e["house"] = {"4": [round(float(RH[ca]), 3), round(float(guess(three[ca], Hp[ca]) / three[ca]), 3), round(ins), int(ca not in asked)]}
 out["spec"] = {k: {str(b): x for b, x in v.items()} for k, v in SPEC.items()}
-out["garage"] = round(float(np.exp(Hb["park"]) - 1), 3)
+out["asks"] = len(L); out["garage"] = round(float(np.exp(Hb["park"]) - 1), 3)
 # Census median rent by ZIP code: all rentals, then 1, 2 and 3 bedrooms. 3,501 means "3,500 or more", so it is left out
 z = pd.read_csv(f"{SRC}/acsdt5y{ACS5}-b25031.dat", sep="|", dtype={"GEO_ID": str}, usecols=["GEO_ID"] + [f"B25031_E00{i}" for i in (1, 3, 4, 5)]).set_index("GEO_ID")
 for i in sorted(set(where["bg_zip"].values())):
