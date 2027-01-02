@@ -5,6 +5,7 @@
   var PAGES = [
     ['rent-or-buy.html', 'Rent or buy'],
     ['pencil.html', 'Does it pencil?'],
+    ['building.html', "What's getting built"],
     ['https://surethingindex.com', 'Sure Thing Chicago Index'],
   ];
   var css = '.more{position:relative;margin-bottom:-1px}.more summary{list-style:none;cursor:pointer;padding:6px 12px;border-bottom:2px solid transparent;color:var(--muted,var(--color-fg-muted));white-space:nowrap}' +

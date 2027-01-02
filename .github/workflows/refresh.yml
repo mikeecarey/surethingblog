@@ -30,7 +30,7 @@ jobs:
         continue-on-error: true
         run: python3 scripts/daily.py site/data
       # The map's steps never hold up the posts: a failure is reported at the end and retried next run
-      - name: Refresh the housing map
+      - name: Refresh the housing map and the building permits page
         id: map
         continue-on-error: true
         run: |
@@ -40,6 +40,7 @@ jobs:
           python3 scripts/heatmap_permits.py site/data || fail=1
           python3 scripts/heatmap_chicago.py site/data || fail=1
           python3 scripts/pencil.py site/data || fail=1     # the "Does it pencil?" starting prices
+          python3 scripts/building.py site/data || fail=1
           exit $fail
       - name: Refresh the neighborhood reports
         id: hoods
@@ -67,7 +68,7 @@ jobs:
         run: echo "A post could not be written; see the 'Write today's posts' step." && exit 1
       - name: Report a map layer that could not be refreshed
         if: always() && steps.map.outcome == 'failure'
-        run: echo "Part of the housing map could not be refreshed; see the 'Refresh the housing map' step." && exit 1
+        run: echo "Part of the housing map could not be refreshed; see the 'Refresh the housing map and the building permits page' step." && exit 1
       - name: Report neighborhood pages that could not be refreshed
         if: always() && steps.hoods.outcome == 'failure'
         run: echo "The neighborhood reports could not be refreshed; see the 'Refresh the neighborhood reports' step." && exit 1
