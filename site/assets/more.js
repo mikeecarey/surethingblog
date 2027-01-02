@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var PAGES = [
+    ['squeezed-twice.html', 'Squeezed twice: a story'],
     ['rent-or-buy.html', 'Rent or buy'],
     ['building.html', "What's getting built"],
     ['https://surethingindex.com', 'Sure Thing Chicago Index'],
