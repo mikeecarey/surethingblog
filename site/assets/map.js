@@ -115,7 +115,7 @@
         r.inc = inc; r.raw = [tax, ins, pay, fee]; if (r.price == null || !inc || tax == null || ins == null || pay == null || fee == null) return r;
         r.loan = r.price * loan; r.tax = r.price * tax / 1200; r.ins = ins * up / 12; r.pays = pay; r.fee = fee; r.hoa = pay * fee / 100; r.all = r.loan + r.tax + r.ins + r.hoa; r.afford = r.all * 1200 / inc; return r;
       }
-      own.ids.forEach(function (id, k) { var r = t[id]; if (!r) return; var c = own.tax ? k : at[chicago ? '17031' : own.county[k]], from = own.tax ? own : a[1]; cost(r, own.inc[k], c == null ? null : from.tax[c], c == null ? null : from.ins[c], chicago ? r.condo : own.pay[k], own.fee[k]); if (own.near) { r.near = own.near[k]; r.miles = own.miles[k]; r.metro = own.metros[own.metro[k]]; } });
+      own.ids.forEach(function (id, k) { var r = t[id]; if (!r) return; var c = own.tax ? k : at[chicago ? '17031' : own.county[k]], from = own.tax ? own : a[1]; cost(r, own.inc[k], c == null ? null : from.tax[c], c == null ? null : from.ins[c], chicago ? r.condo : own.pay[k], own.fee[k]); if (own.near) { r.near = own.near[k]; r.miles = own.miles[k]; r.metro = own.metros[own.metro[k]]; r.city = own.cities && own.cities[own.city[k]]; } });
       if (a[6]) { info.resale = true; own.ids.forEach(function (id, k) { var r = t[id], p = a[6].price[k]; if (!r) return; r.pairs = a[6].pairs[k]; r.since = a[6].since[k]; var q = a[6].yoy && a[6].yoy[k]; r.again = q ? q[q.length - 1] : null; r.err = a[6].err && a[6].err[k]; p = p[p.length - 1]; r.resale = p == null ? {} : cost({ price: p * 1000 }, r.raw[0] == null ? null : own.inc[k], r.raw[0], r.raw[1], a[6].condo[k][a[6].years.length - 1], own.fee[k]); }); }
       info.usAfford = cost({ price: a[4].hv[0] }, a[3].us.inc, a[3].us.tax, a[3].us.ins, a[3].us.pay, a[3].us.fee).afford;
       return t;
@@ -143,12 +143,19 @@
   }
   // For one level: a function (place, its number in the file, month, price, condo share) -> that month's costs
   function pastOf(level) {
-    return Promise.all([factors(), get('afford/' + level), get('afford/county'), S.view === 'chicago' && level !== 'zip' ? chi(level) : table(level)]).then(function (a) {
+    return Promise.all([factors(), get('afford/' + level), get('afford/county'), S.view === 'chicago' && level !== 'zip' ? chi(level) : table(level), level === 'zip' || level === 'ca' || level === 'tract' ? get('afford/metro') : null]).then(function (a) {
       var o = a[0], f = o.f, own = a[1], at = {}, t = a[3], chic = level === 'ca' || level === 'tract'; a[2].ids.forEach(function (id, k) { at[id] = k; });
       var fn = function (k, ym, price, pay) {
         var id = own.ids[k], r = t[id]; if (!r || !r.raw) return null; var c = chic ? at['17031'] : level === 'zip' ? at[own.county[k]] : k, src = level === 'zip' || chic ? f.county : f[level]; if (c == null || !src.inc[c]) return null;
         var rel = level === 'zip' ? f.zip.rel[k] : level === 'ca' ? f.ca.rel[k] : level === 'tract' ? f.ca.rel[f.tract_ca[k]] : null, st = chic ? '17' : level === 'metro' ? POST[(r.name.split(', ')[1] || '').slice(0, 2)] : level === 'zip' ? own.county[k].slice(0, 2) : id.slice(0, 2);
         return o.cost(ym, price == null ? null : price * 1000, r.inc, r.raw, o.inc(src.inc[c], ym) * (rel ? o.step(rel, ym) : 1), o.step(src.tax[c], ym), st, pay);
+      };
+      // Incomes around a place in a past month: nearby and the city follow their county's, adjusted for how they compared with it; the metro area its own counties'
+      fn.incomes = function (k, ym) {
+        var r = t[own.ids[k]], c = at[chic ? '17031' : own.county && own.county[k]], out = {}; if (!r || !own.near) return out; var near = level === 'zip' ? f.zip.near : level === 'ca' ? f.ca.near : f.tract_near, city = own.city && own.city[k], j = a[4].ids.indexOf(own.metro[k]), cc = city && at[own.cities[city][2]];
+        if (r.near && c != null && near && near[k]) out.near = r.near * o.inc(f.county.inc[c], ym) * o.step(near[k], ym);
+        if (r.city && cc != null && f.cities && f.cities[city]) out.city = r.city[1] * o.inc(f.county.inc[cc], ym) * o.step(f.cities[city], ym);
+        if (r.metro && j >= 0 && f.metro.inc[j]) out.metro = r.metro[1] * o.inc(f.metro.inc[j], ym); return out;
       };
       fn.ids = own.ids; fn.o = o; return fn;
     });
@@ -174,7 +181,7 @@
     }
     Promise.all([pastOf(lv), get(rsOn() ? 'past/chi-resale' : ch ? 'past/chi-' + lv : 'past/' + lv + '/' + y)]).then(function (a) {
       if (mine !== pastRun || key !== pastKey()) return; var fn = a[0], d = a[1], rows = {}, col = ch ? null : d.price[S.at % 12], yi = ch ? d.years.indexOf(y) : 0;
-      fn.ids.forEach(function (id, k) { rows[id] = fn(k, S.at, ch ? d.price[k][S.at - mi(d.from)] : col && col[k], ch ? d.condo[k][yi] : null); });
+      fn.ids.forEach(function (id, k) { rows[id] = fn(k, S.at, ch ? d.price[k][S.at - mi(d.from)] : col && col[k], ch ? d.condo[k][yi] : null); if (rows[id]) rows[id].around = function () { return fn.incomes(k, S.at); }; });
       past = { key: key, rows: rows, us: fn.o.usAt(S.at), rate: fn.o.rate(S.at) }; $('busy').hidden = true; asof(); panel(); kick();
     }).catch(fail);
   }
@@ -588,15 +595,16 @@
   }
   function tractIncome(id) { var p = INC[id.slice(0, 11)]; return '<h3>Income level (FFIEC)</h3>' + facts([['Census tract income level', incomeLevel(p)], ['Median family income vs. its area', p == null ? null : Math.floor(p) + '%']]); }
   // The same cost against local, nearby and metro incomes; the map's colors use the local one
-  function shares(r) {
-    var row = function (what, inc) { return [what + ' <span class="inc">$' + int(inc) + '</span>', int0(r.all * 1200 / inc)]; }, out = [row('<b>In this ' + (V[S.view].levels[S.level].one || 'area') + '</b>', r.inc)];
-    if (r.near) out.push(row('Within ' + r.miles + (r.miles === 1 ? ' mile' : ' miles'), r.near)); if (r.metro) out.push(row(esc(r.metro[0].replace(/^([^-,]+).*$/, '$1')) + ' metro area', r.metro[1]));
-    return '<h3>Share of median household income</h3>' + facts(out) + (r.near ? '<p class="note">The map’s colors use this ' + V[S.view].levels[S.level].one + '’s own income. The nearby circle ' + (r.miles < 30 ? 'widens until it holds about 500,000 people.' : 'stops at 30 miles.') + '</p>' : '');
+  function shares(r, then) {      // then: a past month's costs, else today's
+    var one = V[S.view].levels[S.level].one || 'area', all = then ? then.all : r.all, inc = then ? then.around() : { near: r.near, city: r.city && r.city[1], metro: r.metro && r.metro[1] }, gone = [], out = [];
+    var row = function (has, what, v) { if (!has) return; if (!v) { gone.push(what); return; } out.push([(what === one ? '<b>In this ' + one + '</b>' : esc(what)) + ' <span class="inc">$' + int(Math.round(v / 100) * 100) + '</span>', int0(all * 1200 / v)]); };
+    row(true, one, then ? then.inc : r.inc); row(r.near, 'Within ' + r.miles + (r.miles === 1 ? ' mile' : ' miles'), inc.near); row(r.city, r.city && r.city[0], inc.city); row(r.metro, r.metro && r.metro[0].replace(/^([^-,]+).*$/, '$1') + ' metro area', inc.metro);
+    return '<h3>Share of median household income' + (then ? ', ' + month(im(S.at)) : '') + '</h3>' + facts(out) + (gone.length ? '<p class="note">No past income to compare for: ' + esc(gone.join(', ')) + '.</p>' : '') + (r.near ? '<p class="note">The same home’s cost against each income' + (then ? ', all estimated for the time' : '') + '. The map’s colors use this ' + one + '’s own. The nearby circle ' + (r.miles < 30 ? 'widens until it holds about 500,000 people.' : 'stops at 30 miles.') + '</p>' : '');
   }
   // One past month's costs for a place
   function costsThen(r) {
     var c = pastReady() && past.rows[r.id], d = function (v) { return '$' + int(v); }, m = month(im(S.at)); if (!c) return '<p class="note">' + (pastReady() ? 'Not enough data here to work out the all-in cost in ' + m + '.' : 'Loading ' + m + '.') + '</p>';
-    return '<h3>All-in cost of a typical home, ' + m + '</h3>' + facts([['Typical home price', d(Math.round(c.price / 1000) * 1000)], ['Mortgage payment at ' + past.rate.toFixed(2) + '%, 20% down', d(c.loan)], ['Property tax', d(c.tax)], ['Home insurance', d(c.ins)], ['HOA and condo fees, average', d(c.hoa)], ['<b>All-in monthly cost</b>', '<b>' + d(c.all) + '</b>'], ['Median household income', d(Math.round(c.inc / 100) * 100)], ['<b>Share of income then</b>', '<b>' + int0(c.afford) + '</b>'], ['Share of income now', nowOf(r).afford == null ? null : int0(nowOf(r).afford)], ['US share of income then', past.us ? int0(past.us.afford) : null]]) + '<p class="note">In dollars of the time. Income, tax, insurance and fees are estimates.</p>';
+    return '<h3>All-in cost of a typical home, ' + m + '</h3>' + facts([['Typical home price', d(Math.round(c.price / 1000) * 1000)], ['Mortgage payment at ' + past.rate.toFixed(2) + '%, 20% down', d(c.loan)], ['Property tax', d(c.tax)], ['Home insurance', d(c.ins)], ['HOA and condo fees, average', d(c.hoa)], ['<b>All-in monthly cost</b>', '<b>' + d(c.all) + '</b>'], ['Median household income', d(Math.round(c.inc / 100) * 100)], ['<b>Share of income then</b>', '<b>' + int0(c.afford) + '</b>'], ['Share of income now', nowOf(r).afford == null ? null : int0(nowOf(r).afford)], ['US share of income then', past.us ? int0(past.us.afford) : null]]) + '<p class="note">In dollars of the time. Income, tax, insurance and fees are estimates.</p>' + shares(r, c);
   }
   function changeThen(r) {
     var c = pastReady() && past.rows[keyOf(r)], m = month(im(S.at)), now = yoyNow(r); if (!c) return '<p class="note">' + (pastReady() ? 'Not enough data here for ' : 'Loading ') + m + '.</p>';
