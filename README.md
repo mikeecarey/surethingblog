@@ -12,6 +12,9 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_chicago.py`: Chicago neighborhoods, tracts and block groups (city permits, Cook County sales).
   - `scripts/heatmap_yearly.py`: Census vacancy, values and rents down to the tract. Run by hand once a year; steps are in the file.
   - `scripts/heatmap_afford.py`: property tax rates, insurance, HOA fees and incomes for the affordability measure. Run by hand once a year, after `heatmap_yearly.py`. The page adds home values and the mortgage rate itself.
+  - `scripts/heatmap_past.py`: past home prices and estimated past incomes, taxes and insurance for the Affordability tab's month menu (`site/data/map/past/`). The daily scripts call it to add new months. Run `heatmap_past.py site/data --build <downloads>` by hand once a year, right after `heatmap_afford.py`; its header lists the downloads.
+  - `scripts/heatmap_places.py`: each ZIP code's city, and how city and nearby incomes moved since 2000, for the side panel's income comparison. Run by hand once a year, last: `heatmap_past.py --build` and `heatmap_afford.py` rewrite the files it adds to.
+  - `scripts/heatmap_resale.py`: the Chicago neighborhoods' same-home price index (Case-Shiller style) from county sales records, called by `heatmap_chicago.py` when the county posts new sales.
   - `scripts/heatmap_income.py`, then `scripts/heatmap_income_shape.js`: which US tracts are low-to-moderate income (FFIEC definition). Run by hand when the FFIEC moves to a newer Census survey, expected summer 2027.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
 - `site/rent-or-buy.html` + `assets/rentbuy.js`, `assets/rentbuy.css`: the monthly cost of renting and buying by neighborhood. The page does the math; link to one neighborhood with `#logan-square` or `#logan-square-3br`.
@@ -19,6 +22,10 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/rentbuy_yearly.py`: property tax, HOA fees, insurance (Cook County, Census). Run by hand once a year; steps are in the file.
 - `site/affordability.html` + `assets/swings.js`, `assets/swings.css`: what home prices did after affordable and unaffordable months since 1975, US and Chicago. The page does the sorting and averages; link to one view with `#chi-10`.
   - `scripts/swings.py`: monthly payment share, prices and inflation-adjusted prices (FRED), into `site/data/swings.json`. Methods are at the top of the file.
+- `index-site/`: a separate website, not part of surethingblog.com: one chart per neighborhood of the same-home price index (`#logan-square`).
+  - `data/index.json` is written by `scripts/heatmap_resale.py` in the same run as the map's file, so the two always agree. `data/places.json` (names, neighbors, other names people use) is edited by hand, and `data/shapes.json` is the map outlines from `site/data/map/geo/chi-ca.json`.
+  - Hosting: its own Cloudflare Worker, `surethingindex`, with root directory `index-site` (`wrangler.jsonc`), at https://surethingindex.com.
+  - The name, Sure Thing Chicago Index, appears only in `index-site/index.html`; change it there and the rest follows.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 
