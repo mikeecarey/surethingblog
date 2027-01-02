@@ -175,8 +175,8 @@
     // The contact box takes on the chosen neighborhood: its dot, its number, and an email that already names it
     var tile = $('tile'), rgbs = shade(a[last]), lum = rgbs.match(/\d+/g); tile.textContent = pct(a[last]); tile.style.background = rgbs; tile.style.color = lum[0] * .299 + lum[1] * .587 + lum[2] * .114 > 140 ? '#1b1d21' : '#fff';
     var mail = function (subject, body) { return 'mailto:mike@dgadvisorsgroup.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Hi Mike,\n\nI read Squeezed twice. ' + body + '\nBest way to reach me:\n'); }, the = name.replace(/^The /, 'the ');
-    put('askp', 'Owning the typical home in ' + the + ' takes ' + pct(a[last]) + ' of the median income there' + (a[last] > 30 ? '.' : '. That’s rare now: 67 of Chicago’s 77 neighborhoods are over 30%.')); put('sell', 'Selling in ' + the + '? Ask what your home could sell for');
-    $('go').href = mail('Buying in ' + the, 'I’m thinking about buying in ' + the + ' and would like to talk it through.\n\nPrice range:\nBedrooms and baths:\nMust-haves:\nOther neighborhoods I’d consider:\nTiming:');
+    put('askp', 'Owning the typical home in ' + the + ' takes ' + pct(a[last]) + ' of the median income there' + (a[last] > 30 ? '.' : ', one of only ten neighborhoods at 30% or less.')); put('sell', 'Selling in ' + the + '? Ask what your home could sell for');
+    $('go').href = mail('Buying in ' + the, 'I’m thinking about buying in ' + the + ' and would like to make a plan.\n\nPrice range:\nBedrooms and baths:\nMust-haves:\nOther neighborhoods I’d consider:\nTiming:');
     $('sell').href = mail('Selling in ' + the, 'I’m thinking about selling in ' + the + ' and would like to know what my home could sell for.\n\nAddress:\nTiming:');
     var slug = SLUG[name] || name.toLowerCase().replace(/[^a-z]+/g, '-'), L = $('links'); L.textContent = ''; [['neighborhoods/' + slug + '/', name + ' report'], [$('maplink').getAttribute('href'), 'Explore the map']].forEach(function (p) { var l = document.createElement('a'); l.href = p[0]; l.textContent = p[1]; L.appendChild(l); });
   }
