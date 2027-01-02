@@ -17,7 +17,8 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_resale.py`: the Chicago neighborhoods' same-home price index (Case-Shiller style) from county sales records, called by `heatmap_chicago.py` when the county posts new sales.
   - `scripts/heatmap_income.py`, then `scripts/heatmap_income_shape.js`: which US tracts are low-to-moderate income (FFIEC definition). Run by hand when the FFIEC moves to a newer Census survey, expected summer 2027.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
-- `site/building.html` + `assets/building.js`, `assets/building.css`: "What's getting built", Chicago permits that add or remove homes. `scripts/building.py` writes its data, `site/data/building.json`.
+- `site/building.html` + `assets/building.js`, `assets/building.css`: "What's getting built", Chicago permits that add or remove homes. `scripts/building.py` writes its data, `site/data/building.json`, and The Builders (owners, contractors and architects on two or more permits), `site/data/builders.json`.
+- `scripts/permit_people.py` tidies and matches the names on permits, and holds the short list of misspellings matched by hand. Shared by the map and the building page.
 - `scripts/permit_text.py` reads the number of homes from a permit's description, for the quarter or so before the city adds its own count. Shared by the map and the building page; run it alone to check it against the city.
 - `site/neighborhoods/`: a report page for each of the 77 community areas and 17 smaller neighborhoods. **Don't edit these by hand**; every refresh rewrites them.
   - `scripts/neighborhoods.py`: sale prices since 2006 by neighborhood and type of home (Cook County), and the smaller neighborhoods' outlines.
