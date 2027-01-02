@@ -28,7 +28,7 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/rentbuy.py`: prices and rents by bedroom (Zillow) and the mortgage rate, into `site/data/rentbuy.json`. Downloads only when Zillow posts something newer.
   - `scripts/rentbuy_yearly.py`: the size, finish and parking matching, property tax, HOA fees, insurance (Cook County records, Census, American Housing Survey). Run by hand once a year; steps are in the file.
 - `index-site/`: a separate website, not part of surethingblog.com: one chart per neighborhood of the same-home price index (`#logan-square`).
-  - `data/index.json` is written by `scripts/heatmap_resale.py` in the same run as the map's file, so the two always agree. `data/places.json` (names, neighbors, other names people use) is edited by hand, and `data/shapes.json` is the map outlines from `site/data/map/geo/chi-ca.json`.
+  - `data/index.json` is written by `scripts/heatmap_resale.py` in the same run as the map's file, so the two always agree. `data/places.json` (names, neighbors, other names people use) is edited by hand, and `data/cpi.json` (consumer prices, for the inflation switch) comes from `scripts/build.py`, and `data/shapes.json` is the map outlines from `site/data/map/geo/chi-ca.json`.
   - Hosting: its own Cloudflare Worker, `surethingindex`, with root directory `index-site` (`wrangler.jsonc`), at https://surethingindex.com.
   - The name, Sure Thing Chicago Index, appears only in `index-site/index.html`; change it there and the rest follows.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
