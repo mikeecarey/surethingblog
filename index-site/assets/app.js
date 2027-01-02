@@ -1,5 +1,5 @@
 // The whole site: a home page with a map and menu of neighborhoods, and one page per series at #logan-square.
-// Data: data/index.json (written by scripts/heatmap_resale.py in the same run as the map's file) and data/places.json (names, neighbors) and data/shapes.json (map outlines).
+// Data: data/index.json (written by scripts/heatmap_resale.py in the same run as the map's file) and data/places.json (names, neighbors) data/shapes.json (map outlines) and data/cpi.json (consumer prices, from scripts/build.py).
 (() => {
 const $ = (id) => document.getElementById(id), BRAND = $('brand').textContent;
 const RECESSIONS = [['2001-03', '2001-11'], ['2007-12', '2009-06'], ['2020-02', '2020-04']];   // NBER peak to trough
@@ -14,11 +14,17 @@ const UNITS = {
 };
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const link = (p) => { const a = el('a', p.name); a.href = '#' + p.slug; return a; };
-const S = { hood: '22', place: null, unit: 'index', vs: '', city: false, years: '0', all: false };
-let D, P = [], byId = {}, bySlug = {}, END;
+const S = { real: false, hood: '22', place: null, unit: 'index', vs: '', city: false, years: '0', all: false };
+let D, CPI, P = [], byId = {}, bySlug = {}, END;
 
 // A series is {start month, values}. Index numbers begin in `from`; yearly changes and dollars in `later`.
-const series = (p, unit) => p[unit] ? { from: mi(unit === 'index' ? D.from : D.later), v: p[unit] } : null;
+// With S.real they are after inflation: dollars of the latest month, and the index still averages 100 in 2000.
+const cpi = (m) => CPI.cpi[Math.min(m - mi(CPI.from), CPI.cpi.length - 1)];
+const DEFLATE = { index: (v, m) => v * CPI.base / cpi(m), yoy: (v, m) => ((1 + v / 100) * cpi(m - 12) / cpi(m) - 1) * 100, price: (v, m) => Math.round(v * cpi(END) / cpi(m)) };
+const raw = (p, unit) => p[unit] ? { from: mi(unit === 'index' ? D.from : D.later), v: p[unit] } : null;
+const real = (p, unit) => { const s = raw(p, unit); if (!s) return s; const k = '_' + unit; p[k] = p[k] || s.v.map((v, i) => DEFLATE[unit](v, s.from + i)); return { from: s.from, v: p[k] }; };
+const series = (p, unit) => S.real ? real(p, unit) : raw(p, unit), latest = (p, unit) => series(p, unit).v.at(-1);
+const unitName = (unit) => !S.real ? UNITS[unit].name : unit === 'price' ? `Typical home, in ${my(END)} dollars` : unit === 'yoy' ? 'Percent change from a year ago, after inflation' : 'Index after inflation, average of 2000 = 100';
 const at = (s, m) => s.v[m - s.from];
 
 function niceStep(span, n) { const r = span / n, k = 10 ** Math.floor(Math.log10(r)); return [1, 2, 2.5, 5, 10].map((x) => x * k).find((x) => x >= r && x >= 1 && Number.isInteger(x)) || 10 * k; }
@@ -62,54 +68,61 @@ function chart(box, lines, unit, years, label) {
 }
 
 function home() {
-  const c = byId.chicago, last = c.index.at(-1);
-  $('lead').textContent = `The same homes in Chicago sell for ${(last / 100).toFixed(1)} times what they did in 2000`;
-  $('leadsub').textContent = `The index stood at ${last.toFixed(1)} in ${my(END)}, where the average of 2000 is 100, ${c.yoy.at(-1) < 0 ? 'down' : 'up'} ${Math.abs(c.yoy.at(-1)).toFixed(1)}% in a year. It follows ${Math.round(c.pairs / 1000)},000 pairs of sales of the same homes.`;
-  chart($('herochart'), [{ name: 'Chicago', s: series(c, 'index'), color: '--s1' }], 'index', '0', 'Chicago same-home price index since 2000');
+  const c = byId.chicago, last = latest(c, 'index'), yo = latest(c, 'yoy');
+  $('lead').textContent = S.real ? `After inflation, the same homes in Chicago sell for ${Math.abs(last - 100).toFixed(0)}% ${last < 100 ? 'less' : 'more'} than they did in 2000` : `The same homes in Chicago sell for ${(last / 100).toFixed(1)} times what they did in 2000`;
+  $('leadsub').textContent = `The ${S.real ? 'inflation-adjusted ' : ''}index stood at ${last.toFixed(1)} in ${my(END)}, where the average of 2000 is 100, ${yo < 0 ? 'down' : 'up'} ${Math.abs(yo).toFixed(1)}% in a year. It follows ${Math.round(c.pairs / 1000)},000 pairs of sales of the same homes.`;
+  chart($('herochart'), [{ name: 'Chicago', s: series(c, 'index'), color: '--s1' }], 'index', '0', `Chicago: ${unitName('index')}`); paint();
   choose(S.hood);
 }
 
 // The map and its menu: both pick the neighborhood whose chart shows beside them
-const BINS = [[75, 'Under 75%'], [100, '75 to 100%'], [125, '100 to 125%'], [150, '125 to 150%'], [Infinity, '150% or more']], grown = (p) => Math.round(p.index.at(-1) - 100);
-const shade = (p) => p.index ? `var(--m${BINS.findIndex(([top]) => grown(p) < top)})` : 'var(--none)';
+const BINS = [[75, 'Under 75%'], [100, '75 to 100%'], [125, '100 to 125%'], [150, '125 to 150%'], [Infinity, '150% or more']], grown = (p) => Math.round(latest(p, 'index') - 100);
+// after inflation some places are below 2000, so the colors split at zero: orange down, blue up
+const REAL = [[-15, 'Down more than 15%'], [0, 'Down up to 15%'], [15, 'Up under 15%'], [30, 'Up 15 to 30%'], [Infinity, 'Up 30% or more']];
+const shade = (p) => p.index ? `var(--${S.real ? 'r' : 'm'}${(S.real ? REAL : BINS).findIndex(([top]) => grown(p) < top)})` : 'var(--none)';
 const reveal = () => { if (innerWidth <= 760) $('side').scrollIntoView({ block: 'start' }); };      // on a phone the chart sits below the map
 function map(shapes) {
   const svg = $('map').firstElementChild, tip = $('map').lastElementChild;
-  svg.innerHTML = shapes.map((s) => `<path data-id="${s.id}" d="${s.d}" fill="${shade(byId[s.id])}"/>`).join('') + '<path class="on"/>';
+  svg.innerHTML = shapes.map((s) => `<path data-id="${s.id}" d="${s.d}" />`).join('') + '<path class="on"/>';
   $('hood').append(...P.filter((p) => p.id !== 'chicago').map((p) => new Option(p.name, p.id)));
   $('hood').addEventListener('change', (e) => { choose(e.target.value); reveal(); });
   svg.addEventListener('click', (e) => { const id = e.target.dataset.id; if (!id) return; choose(id); tip.hidden = true; reveal(); });
   svg.addEventListener('pointermove', (e) => {
     const p = byId[e.target.dataset.id]; if (!p || e.pointerType !== 'mouse') { tip.hidden = true; return; }
-    tip.replaceChildren(el('b', p.name), el('em', p.index ? `${signed(grown(p), 0)} since 2000` : 'Too few resales')); tip.hidden = false;
+    tip.replaceChildren(el('b', p.name), el('em', p.index ? `${signed(grown(p), 0)} since 2000${S.real ? ', after inflation' : ''}` : 'Too few resales')); tip.hidden = false;
     const r = $('map').getBoundingClientRect(), x = e.clientX - r.left; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, x + 14)) + 'px'; tip.style.top = e.clientY - r.top + 16 + 'px';
   });
   svg.addEventListener('pointerleave', () => { tip.hidden = true; });
-  $('key').replaceChildren(el('span', 'Map colors: price change of the same homes since 2000'), ...[...BINS.map(([, t], k) => [t, `var(--m${k})`]), ['Too few resales', 'var(--none)']].map(([t, c]) => { const e = el('span'), i = el('i'); i.style.background = c; e.append(i, t); return e; }));
+}
+function paint() {
+  for (const e of $('map').querySelectorAll('[data-id]')) e.setAttribute('fill', shade(byId[e.dataset.id]));
+  $('key').replaceChildren(el('span', `Map colors: price change of the same homes since 2000${S.real ? ', after inflation' : ''}`), ...[...(S.real ? REAL : BINS).map(([, t], k) => [t, `var(--${S.real ? 'r' : 'm'}${k})`]), ['Too few resales', 'var(--none)']].map(([t, c]) => { const e = el('span'), i = el('i'); i.style.background = c; e.append(i, t); return e; }));
+  for (const b of document.querySelectorAll('.real input')) b.checked = S.real;
 }
 function choose(id) {
   const p = byId[S.hood = id]; $('hood').value = id;
   $('map').querySelector('.on').setAttribute('d', $('map').querySelector(`[data-id="${id}"]`).getAttribute('d'));
   for (const k of ['hoodstats', 'hoodlegend', 'hoodchart']) $(k).hidden = !p.index;
   $('hoodnote').textContent = p.index ? '' : TOOFEW(p); const a = $('hoodlink'); a.href = '#' + p.slug; a.parentNode.hidden = !p.index; a.textContent = `Open the full ${p.name} chart and data`; if (!p.index) return;
-  $('hoodstats').replaceChildren(stat(p.index.at(-1).toFixed(1), `Index in ${my(END)}`), stat(signed(p.yoy.at(-1)), `In a year, likely within ${p.err.toFixed(1)} points`), stat('$' + p.price.at(-1) + ',000', 'Typical home'));
+  $('hoodstats').replaceChildren(stat(latest(p, 'index').toFixed(1), `Index in ${my(END)}${S.real ? ', after inflation' : ''}`), stat(signed(latest(p, 'yoy')), `In a year${S.real ? ' after inflation' : ''}, likely within ${p.err.toFixed(1)} points`), stat('$' + p.price.at(-1) + ',000', 'Typical home'));
   const lines = [{ name: p.name, s: series(p, 'index'), color: '--s1' }, { name: 'Chicago overall', s: series(byId.chicago, 'index'), color: '--s0' }];
-  legend($('hoodlegend'), lines, 'index'); chart($('hoodchart'), lines, 'index', '0', `${p.name} and Chicago overall: ${UNITS.index.name}`);
+  legend($('hoodlegend'), lines, 'index'); chart($('hoodchart'), lines, 'index', '0', `${p.name} and Chicago overall: ${unitName('index')}`);
 }
 const TOOFEW = (p) => `There have been only ${p.pairs} usable pairs of sales of the same home here since 2000. It takes 200 to draw a line worth trusting, so this neighborhood has no chart.`;
 const stat = (b, t) => { const d = el('div'); d.append(el('b', b), el('small', t)); return d; };
-const legend = (box, lines, unit) => box.replaceChildren(el('span', UNITS[unit].name), ...(lines.length > 1 ? lines.map((l) => { const e = el('span'), i = el('i'); i.style.background = `var(${l.color})`; e.append(i, l.name); return e; }) : []));
+const legend = (box, lines, unit) => box.replaceChildren(el('span', unitName(unit)), ...(lines.length > 1 ? lines.map((l) => { const e = el('span'), i = el('i'); i.style.background = `var(${l.color})`; e.append(i, l.name); return e; }) : []));
 
 function fact(k, v) { const d = el('div'); d.append(el('dt', k), el('dd', v)); return d; }
 function page(p) {
-  const city = p.id === 'chicago', yo = p.yoy && p.yoy.at(-1);
+  const city = p.id === 'chicago', yo = p.yoy && latest(p, 'yoy'), after = S.real ? ', after inflation' : '';
   const whole = el('span', 'same-home'); whole.style.whiteSpace = 'nowrap'; $('name').replaceChildren(p.name + ' ', whole, ' price index');
   $('desc').textContent = !p.index ? TOOFEW(p) : (city ? 'What the same homes across the city have sold for over time' : `What the same homes in ${p.name} have sold for over time`) + `, from ${p.pairs.toLocaleString('en-US')} pairs of sales since 2000.` + (p.also ? ` Includes all or part of ${p.also.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '');
   $('has').hidden = !p.index; $('nearwrap').hidden = !p.near;
   if (p.near) $('near').replaceChildren(...p.near.map((i) => link(byId[i])));
   if (!p.index) return;
-  const last = p.index.at(-1);
-  $('stats').replaceChildren(stat(last.toFixed(1), `Index in ${my(END)}, where the average of 2000 is 100`), stat(signed(yo), 'Change in a year' + (p.err ? `, likely within ${p.err.toFixed(1)} points` : '')),
+  for (const e of document.querySelectorAll('.adj')) e.textContent = after;
+  const last = latest(p, 'index');
+  $('stats').replaceChildren(stat(last.toFixed(1), `Index in ${my(END)}, where the average of 2000 is 100${after}`), stat(signed(yo), 'Change in a year' + after + (p.err ? `, likely within ${p.err.toFixed(1)} points` : '')),
     ...(p.price ? [stat('$' + p.price.at(-1) + ',000', 'About what the typical home here would sell for')] : []));
   // the high before the crash, the low after it, and when the old high came back
   const s = series(p, 'index'); let hi = mi('2004-01'), lo; for (let m = hi; m <= mi('2009-12'); m++) if (at(s, m) > at(s, hi)) hi = m;
@@ -131,21 +144,25 @@ function rows(p) {
 }
 function view() {
   const p = S.place, city = p.id === 'chicago', dollars = S.unit === 'price';
-  $('unit').value = S.unit; $('citywrap').hidden = city || dollars; $('city').checked = S.city;
+  $('unit').value = S.unit; for (const b of document.querySelectorAll('.real input')) b.checked = S.real; $('citywrap').hidden = city || dollars; $('city').checked = S.city;
   const lines = [{ name: p.name, s: series(p, S.unit), color: '--s1' }]; if (S.vs) lines.push({ name: byId[S.vs].name, s: series(byId[S.vs], S.unit), color: '--s2' });
   if (S.city && !city && !dollars) lines.push({ name: 'Chicago overall', s: series(byId.chicago, S.unit), color: '--s0' });
   legend($('legend'), lines, S.unit);
   for (const b of $('range').children) b.setAttribute('aria-pressed', b.value === S.years);
-  $('cnote').textContent = S.unit === 'yoy' ? 'Each month compares the latest three months with the same three a year before.' : dollars ? 'The median home, valued by bringing its last sale to each month’s prices.' : 'Not seasonally adjusted.';
-  chart($('chart'), lines, S.unit, S.years, `${lines.map((l) => l.name).join(' and ')}: ${UNITS[S.unit].name}`);
+  $('cnote').textContent = S.unit === 'yoy' ? 'Each month compares the latest three months with the same three a year before.' : dollars ? 'The median home, valued by bringing its last sale to each month’s prices.' : 'Not seasonally adjusted.'; if (S.real) $('cnote').textContent += ' Adjusted with the national consumer price index (Bureau of Labor Statistics).';
+  chart($('chart'), lines, S.unit, S.years, `${lines.map((l) => l.name).join(' and ')}: ${unitName(S.unit)}`);
 }
 function csv(p) {
-  const a = [['month', 'index_2000_100', 'change_from_year_ago_pct', ...(p.price ? ['typical_home_usd'] : [])].join(',')];
-  for (let m = mi(D.from); m <= END; m++) a.push([iso(m), at(series(p, 'index'), m), at(series(p, 'yoy'), m) ?? '', ...(p.price ? [at(series(p, 'price'), m) == null ? '' : at(series(p, 'price'), m) * 1000] : [])].join(','));
+  const a = [['month', 'index_2000_100', 'change_from_year_ago_pct', ...(p.price ? ['typical_home_usd'] : []), 'real_index_2000_100', 'real_change_from_year_ago_pct', ...(p.price ? [`typical_home_${iso(END).replace('-', '_')}_usd`] : [])].join(',')];
+  const cell = (s, m, f) => { const v = at(s, m); return v == null ? '' : f(v); }, one = (v) => v.toFixed(1), usd = (v) => v * 1000;
+  for (let m = mi(D.from); m <= END; m++) a.push([iso(m), ...[raw, real].flatMap((get) => [cell(get(p, 'index'), m, one), cell(get(p, 'yoy'), m, one), ...(p.price ? [cell(get(p, 'price'), m, usd)] : [])])].join(','));
   return a.join('\n') + '\n';
 }
+// The inflation switch holds as you move around; a neighborhood's address carries it (#logan-square-real) so a copied link does too
+const stamp = (p) => { try { history.replaceState(null, '', '#' + p.slug + (S.real ? '-real' : '')); } catch {} };
+document.addEventListener('change', (e) => { if (!e.target.closest('.real')) return; S.real = e.target.checked; if (S.place) { stamp(S.place); page(S.place); } else home(); });
 function route(e) {
-  const h = location.hash.slice(1), p = bySlug[h]; S.place = p || null; S.all = false; $('home').hidden = !!p; $('series').hidden = !p; $('hits').hidden = true; $('q').value = '';
+  const full = location.hash.slice(1), h = full.replace(/-real$/, ''), p = bySlug[h]; if (p && h !== full) S.real = true; if (p) stamp(p); S.place = p || null; S.all = false; $('home').hidden = !!p; $('series').hidden = !p; $('hits').hidden = true; $('q').value = '';
   document.title = p ? `${p.name} same-home price index | ${BRAND}` : BRAND;
   if (p) { if (p.near) S.hood = p.id; page(p); scrollTo(0, 0); if (e) $('name').focus({ preventScroll: true }); } else { home(); const t = h && $(h); if (t && $('home').contains(t)) t.scrollIntoView(); else scrollTo(0, 0); }
 }
@@ -163,7 +180,7 @@ document.querySelector('.find').addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.find')) $('hits').hidden = true; });
-document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#')) { e.preventDefault(); route(); } });   // the same link again
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash.replace(/-real$/, '') || '#')) { e.preventDefault(); route(); } });   // the same link again
 $('range').append(...RANGES.map(([v, t]) => { const b = el('button', t); b.value = v; b.addEventListener('click', () => { S.years = v; view(); }); return b; }));
 $('unit').addEventListener('change', (e) => { S.unit = e.target.value; view(); });
 $('vs').addEventListener('change', (e) => { S.vs = e.target.value; view(); });
@@ -174,8 +191,8 @@ $('csv').hidden = self !== top;      // a framed preview blocks downloads
 $('csv').addEventListener('click', () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([csv(S.place)], { type: 'text/csv' })); a.download = S.place.slug + '-same-home-price-index.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
 
 const get = (f) => fetch('data/' + f).then((r) => { if (!r.ok) throw Error(f); return r.json(); });
-Promise.all([get('index.json'), get('places.json'), get('shapes.json')]).then(([d, places, shapes]) => {
-  D = d; END = mi(d.through); const nums = Object.fromEntries(d.places.map((p) => [p.id, p]));
+Promise.all([get('index.json'), get('places.json'), get('shapes.json'), get('cpi.json')]).then(([d, places, shapes, prices]) => {
+  D = d; CPI = prices; CPI.base = Array.from({ length: 12 }, (_, k) => cpi(24000 + k)).reduce((a, b) => a + b) / 12; END = mi(d.through); const nums = Object.fromEntries(d.places.map((p) => [p.id, p]));
   P = [{ id: 'chicago', slug: 'chicago', name: 'Chicago' }, ...places].map((p) => ({ ...p, ...nums[p.id] })); for (const p of P) { byId[p.id] = p; bySlug[p.slug] = p; }
   $('through').textContent = my(END); map(shapes); addEventListener('hashchange', route); route();
 }).catch((e) => { console.error(e); $('leadsub').textContent = 'The price data didn’t load. Please refresh the page to try again.'; });

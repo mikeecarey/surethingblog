@@ -1,4 +1,4 @@
-/* Sure Thing: what's getting built in Chicago. Data: data/building.json (scripts/building.py) */
+/* Sure Thing: what's getting built in Chicago. Data: data/building.json, data/builders.json (scripts/building.py) */
 (function () {
   var $ = function (id) { return document.getElementById(id); }, get = function (p) { return fetch('data/' + p + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(p); return r.json(); }); };
   var KIND = ['New buildings', 'Conversions and added apartments', 'Torn down or combined'], group = function (k) { return Math.min(k, 2); }, color = function (k) { return 'var(--k' + group(k) + ')'; };
@@ -86,14 +86,42 @@
     var t = totals(pick()), up = t[0] + t[1], span = SPANS.filter(function (s) { return s[0] === S.span; })[0][2], where = S.hood ? D.areas[S.hood] : 'Chicago';
     $('sum').innerHTML = 'In ' + esc(where) + ' over ' + span + ': ' + [S.kind !== 'down' ? '<b>' + homes(up) + '</b> added' + (up ? ' (' + fmt(t[0]) + ' in new buildings, ' + fmt(t[1]) + ' in existing ones)' : '') : '', S.kind !== 'up' ? '<b>' + homes(t[2]) + '</b> removed' : ''].filter(Boolean).join(' and ') + '.';
   }
-  function seg(id, opts, key) {
-    $(id).innerHTML = opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (S[key] === o[0]) + '">' + o[1] + '</button>'; }).join('');
-    $(id).onclick = function (e) { var v = e.target.dataset.v; if (v) { [].forEach.call(this.children, function (b) { b.setAttribute('aria-pressed', b === e.target); }); set(key, v); } };
+  function seg(id, opts, key, state, then) {
+    state = state || S; then = then || function (v) { set(key, v); };
+    $(id).innerHTML = opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (state[key] === o[0]) + '">' + o[1] + '</button>'; }).join('');
+    $(id).onclick = function (e) { var v = e.target.dataset.v; if (v) { [].forEach.call(this.children, function (b) { b.setAttribute('aria-pressed', b === e.target); }); then(v); } };
   }
   function set(key, v) {
     S[key] = v; S.list = 15; if (key === 'sort') return list();
     if (key === 'hood') { $('hood').value = v; history.replaceState(null, '', v ? '#area=' + v : location.pathname + location.search); }
     $('tip').hidden = true; sum(); map(); rank(); list();
+  }
+
+  // ---------- The Builders
+  var B, T = { who: 'firms', sort: 'n', find: '', list: 12 }, ROLE = ['', 'Owner', 'Contractor', 'Owner and contractor'];
+  function project(p, me) {
+    var t = date(p[0]), by = [['Owner', p[7]], ['Contractor', p[8]], ['Architect', p[9]]].map(function (x) { var n = x[1].filter(function (s) { return s !== me; }); return n.length ? x[0] + ': ' + esc(n.join(', ')) : ''; }).filter(Boolean).join(' · ');
+    return '<tr><td>' + d3.timeFormat('%b %Y')(t) + '</td><td>' + esc(p[4]) + '<small>' + esc(D.areas[p[5]] || '') + '</small></td><td>' + esc(p[1]) + '<small>' + by + '</small></td><td class="n">' + fmt(p[2]) + (p[3] ? '<small>early count</small>' : '') + '</td></tr>';
+  }
+  function open(el, e, all) {
+    var rows = e[2].map(function (i) { return B.permits[i]; }); if (T.sort === 'u') rows.sort(function (a, b) { return b[2] - a[2]; });
+    var n = all ? rows.length : 15, done = e[3] ? '<p class="note">Also finished since January 2024: ' + fmt(e[3]) + (e[3] === 1 ? ' permit, ' : ' permits, ') + homes(e[4]) + '.</p>' : '';
+    el.innerHTML = '<div class="scroll"><table class="permits"><thead><tr><th>Issued</th><th>Address</th><th>What</th><th class="n">Homes</th></tr></thead><tbody>' + rows.slice(0, n).map(function (p) { return project(p, e[0]); }).join('') + '</tbody></table></div>' + (rows.length > n ? '<button type="button" class="showmore">Show all ' + rows.length + '</button>' : '') + done;
+    var b = el.querySelector('.showmore'); if (b) b.onclick = function () { open(el, e, true); };
+  }
+  function builders() {
+    var q = T.find.trim().toUpperCase(), a = B[T.who].filter(function (e) { return !q || e[0].toUpperCase().indexOf(q) >= 0; });
+    if (T.sort === 'u') a.sort(function (p, q) { return q.u - p.u; });
+    $('blist').innerHTML = a.slice(0, T.list).map(function (e, i) { return '<details class="who" data-i="' + i + '"><summary><span>' + esc(e[0]) + (e[1] ? '<small>' + ROLE[e[1]] + '</small>' : '') + '</span><em>' + fmt(e[2].length) + (e[2].length === 1 ? ' permit' : ' permits') + '<small>' + homes(e.u) + '</small></em></summary><div></div></details>'; }).join('') || '<p class="note">No one by that name has two or more permits.</p>';
+    [].forEach.call($('blist').querySelectorAll('details'), function (d) { d.ontoggle = function () { var el = d.lastChild; if (d.open && !el.innerHTML) open(el, a[d.dataset.i]); }; });
+    $('bmore').hidden = a.length <= T.list; $('bmore').textContent = 'Show more (' + fmt(a.length - T.list) + ' left)';
+  }
+  function people(b) {
+    B = b; ['firms', 'architects'].forEach(function (k) { B[k].forEach(function (e) { e.u = d3.sum(e[2], function (i) { return B.permits[i][2]; }); }); });
+    var pickB = function (key) { return function (v) { T[key] = v; T.list = 12; builders(); }; };
+    seg('who', [['firms', 'Owners and contractors'], ['architects', 'Architects']], 'who', T, pickB('who')); seg('bsort', [['n', 'Most permits'], ['u', 'Most homes']], 'sort', T, pickB('sort'));
+    $('bfind').oninput = function () { pickB('find')(this.value); }; $('bmore').onclick = function () { T.list += 50; builders(); };
+    builders(); if (location.hash === '#builders') $('builders').scrollIntoView();
   }
 
   Promise.all([get('building'), get('map/geo/chi-ca')]).then(function (a) {
@@ -111,6 +139,7 @@
     $('rankmore').onclick = function () { S.rank = S.rank > 10 ? 10 : 99; rank(); }; $('listmore').onclick = function () { S.list += 50; list(); };
     var h = (location.hash.match(/area=(\d+)/) || [])[1];
     chart(); set('hood', D.areas[h] ? h : '');
+    get('builders').then(people).catch(function (e) { console.error(e); $('builders').hidden = true; });
     var width = innerWidth, wait; addEventListener('resize', function () { if (innerWidth === width) return; width = innerWidth; clearTimeout(wait); wait = setTimeout(function () { chart(); map(); }, 120); });
   }).catch(function (e) { console.error(e); $('lede').textContent = 'The permit data could not be loaded. Please try again in a minute.'; });
 })();

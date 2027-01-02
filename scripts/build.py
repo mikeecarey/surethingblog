@@ -215,3 +215,21 @@ for metric, rows, col, back, cmp in latest_spec:
     latest.append(dict(metric=metric, date=d, value=v, prior=p,
                        change=rnd(v - p, 3) if p is not None else None, compare=cmp))
 write("latest", [dict(r) for r in latest], ["all of the above, latest observation of each"])
+
+# Consumer prices for the charts website's "after inflation" view (index-site/data/cpi.json): CPIAUCSL by month since December 1999,
+# the same series behind the blog's real house prices. A month the government never published is filled from its neighbors.
+to = os.path.join(HERE, "..", "index-site", "data")
+if os.path.isdir(to):
+    S = load("CPIAUCSL")
+    d, last_month, cpi = "1999-12-01", max(S), []
+    while d <= last_month:
+        a, b = d, d
+        while a not in S: a = shift(a, -1)
+        while b not in S: b = shift(b, 1)
+        span = lambda p, q: (int(q[:4]) - int(p[:4])) * 12 + int(q[5:7]) - int(p[5:7])
+        cpi.append(round(S[a] + (S[b] - S[a]) * (span(a, d) / (span(a, b) or 1)), 3))
+        d = shift(d, 1)
+    with open(os.path.join(to, "cpi.json"), "w") as f:
+        json.dump({"from": "1999-12", "cpi": cpi}, f, separators=(",", ":"))
+        f.write("\n")
+    print("index-site cpi", len(cpi), last_month)
