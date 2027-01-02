@@ -24,9 +24,9 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/neighborhoods.py`: sale prices since 2006 by neighborhood and type of home (Cook County), and the smaller neighborhoods' outlines.
   - `scripts/neighborhood_pages.py`: writes the pages, their list and `site/sitemap.xml`. The wording, names and nearby links are all here. To preview a change: `python3 scripts/neighborhood_pages.py site`.
 - `site/assets/more.js`: the "More" menu at the end of the tabs. A new page gets one line in its `PAGES` list, not a tab of its own.
-- `site/rent-or-buy.html` + `assets/rentbuy.js`, `assets/rentbuy.css`: the monthly cost of renting and buying the same standard condo or house by neighborhood. The page does the math; link to one neighborhood with `#logan-square` or `#logan-square-3br` (add `-house` for houses).
+- `site/rent-or-buy.html` + `assets/rentbuy.js`, `assets/rentbuy.css`: the monthly cost of renting and buying the same standard condo or house by neighborhood. The page does the math; link to one neighborhood with `#logan-square` or `#logan-square-3br`, or `#logan-square-house` for the standard 2,500 sq ft house.
   - `scripts/rentbuy.py`: prices and rents by bedroom (Zillow) and the mortgage rate, into `site/data/rentbuy.json`. Downloads only when Zillow posts something newer.
-  - `scripts/rentbuy_yearly.py`: the size, finish and parking matching, property tax, HOA fees, insurance (Cook County records, Census, American Housing Survey). Run by hand once a year; steps are in the file.
+  - `scripts/rentbuy_yearly.py`: the size, finish and parking matching, property tax, HOA fees, insurance (Cook County records, Census, American Housing Survey, and asking rents for houses in `scripts/house_rents.csv`). Run by hand once a year; steps are in the file.
 - `site/squeezed-twice.html` + `assets/story.js`, `assets/story.css`: a scrolling story about Chicago affordability since 2000, from `site/data/story.json`. It's a dated piece and doesn't refresh.
   - `scripts/story.py`: writes that file by hand with the map's affordability math, and prints every number the text quotes. After rerunning it, check the text against them.
 - `index-site/`: a separate website, not part of surethingblog.com: one chart per neighborhood of the same-home price index (`#logan-square`).

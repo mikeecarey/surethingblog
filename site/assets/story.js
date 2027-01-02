@@ -30,7 +30,7 @@
   }
   function colors() {
     var s = getComputedStyle(document.documentElement), g = function (k) { return s.getPropertyValue('--' + k).trim(); };
-    C = { fg: g('fg'), muted: g('muted'), bg: g('bg'), line: g('line'), land: g('soft'), a: g('a'), b: g('b'), d: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return rgb(g('d' + i)); }) };
+    C = { fg: g('fg'), muted: g('muted'), bg: g('bg'), line: g('line'), band: dark.matches ? '#4a2c26' : '#fbe3da', land: g('soft'), a: g('a'), b: g('b'), d: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return rgb(g('d' + i)); }) };
     $('key').firstElementChild.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<i style="background:var(--d' + i + ')">' + (i < 6 ? '<span>' + CUT[i] + (i === 5 ? '%' : '') + '</span>' : '') + '</i>'; }).join('');
   }
 
@@ -65,6 +65,7 @@
     var X = function (i) { return mix(x0, x1, i / N); }, Y = function (v) { return mix(y1, y0, v / hi); };
     chartBox = s.line > .5 ? { x0: x0, x1: x1, y0: y0, y1: y1, X: X, Y: Y, N: N, s: s } : null;
     faint(s.line, function () {
+      var sq = mi('2023-01') - mi(D.from); if (s.m > sq) faint(1 - s.own, function () { ctx.fillStyle = C.band; ctx.fillRect(X(sq), y0, X(s.m) - X(sq), y1 - y0); });      // the second squeeze, shaded
       (tight ? [0, 30, 60] : [0, 20, 30, 40, 60, 80]).forEach(function (v) { rule(x0, Y(v), x1, Y(v), v === 30 ? C.muted : C.line, 1, v === 30 ? [3, 3] : null); text(v + (v === (tight ? 60 : 80) ? '%' : ''), x0 - 6, Y(v), { align: 'right', base: 'middle', halo: 0, size: 11 }); });
       [2001, 2005, 2010, 2015, 2020, 2025].forEach(function (y) { text(small ? "'" + String(y).slice(2) : y, X(y * 12 - mi(D.from)), y1 + 15, { align: 'center', halo: 0, size: 11 }); });
       var ends = [], draw = function (a, from, upto, col, w, name, alpha, dash) {
