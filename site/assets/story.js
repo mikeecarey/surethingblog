@@ -9,16 +9,16 @@
   var calm = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia('(prefers-color-scheme: dark)');
   var SERIF = 'Georgia, "Iowan Old Style", "Times New Roman", serif', SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   var SLUG = { 'Lake View': 'lakeview', 'South Lawndale': 'little-village', 'Lower West Side': 'pilsen', 'The Loop': 'loop', 'New City': 'back-of-the-yards', "O'Hare": 'ohare' };
-  var D, n, last, C = {}, W = 0, H = 0, dpr = 1, anchors = [], centers = [], t = 0, swarm = null, hits = [], chartBox = null, frame = 0;
+  var D, n, last, TOP = [], C = {}, W = 0, H = 0, dpr = 1, anchors = [], centers = [], t = 0, swarm = null, hits = [], chartBox = null, frame = 0;
 
   var mi = function (m) { return +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1; };
   var label = function (i, short) { var a = mi(D.from) + Math.round(i); return new Date(Math.floor(a / 12), a % 12, 1).toLocaleDateString('en-US', { month: short ? 'short' : 'long', year: 'numeric' }); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, mix = function (a, b, u) { return a + (b - a) * u; }, ease = function (u) { return u * u * (3 - 2 * u); };
   var pct = function (v) { return Math.round(v) + '%'; };
 
-  /* m: month shown. map: map shapes and dots visible. dots: 0 shapes, 1 dots. scat: dots in one row, 1 against 2006. split: share of the
+  /* m: month shown. map: map shapes and dots visible. dots: 0 shapes, 1 dots. top: how much the ten highest stand out. scat: dots in one row, 1 against 2006. split: share of the
      height given to the map or dots, the rest to the line chart. zoom: on Logan Square. typ, rate, price, own, city: how much each line shows. */
-  var BASE = { m: 0, map: 1, dots: 0, scat: 0, split: .72, zoom: 0, line: 1, typ: 1, rate: 0, price: 0, own: 0, city: 0 }, STEPS;
+  var BASE = { m: 0, map: 1, dots: 0, top: 0, scat: 0, split: .72, zoom: 0, line: 1, typ: 1, rate: 0, price: 0, own: 0, city: 0 }, STEPS;
   function step(o) { var s = {}, k; for (k in BASE) s[k] = k in o ? o[k] : BASE[k]; return s; }
 
   function at(a, i) { i = clamp(i, 0, a.length - 1); var lo = Math.floor(i), hi = Math.min(lo + 1, a.length - 1), x = a[lo], y = a[hi]; return x == null ? null : y == null ? x : mix(x, y, i - lo); }
@@ -109,13 +109,13 @@
     faint(s.map, function () {
       S.forEach(function (o, i) {
         var v = at(D.share[i], s.m), path = new Path2D(), d = dotsAt > 0 ? spot(i) : null; o.p.forEach(function (p, j) { var x = px(p[0]), y = py(p[1]); if (d) { x = mix(x, d[0] + o.arc[j][0] * r, dotsAt); y = mix(y, d[1] + o.arc[j][1] * r, dotsAt); } j ? path.lineTo(x, y) : path.moveTo(x, y); }); path.closePath();
-        if (i === OUT && sc > .98) return; ctx.save(); if (i === OUT) ctx.globalAlpha *= 1 - sc; if (z && i !== D.logan) ctx.globalAlpha *= mix(1, .35, z); ctx.fillStyle = shade(v); ctx.fill(path); ctx.strokeStyle = C.bg; ctx.lineWidth = dotsAt ? mix(.8, 1.2, dotsAt) : .8; ctx.stroke(path);
+        if (i === OUT && sc > .98) return; ctx.save(); if (i === OUT) ctx.globalAlpha *= 1 - sc; if (s.top && TOP.indexOf(i) < 0) ctx.globalAlpha *= mix(1, .22, ease(s.top)); if (z && i !== D.logan) ctx.globalAlpha *= mix(1, .35, z); ctx.fillStyle = shade(v); ctx.fill(path); ctx.strokeStyle = C.bg; ctx.lineWidth = dotsAt ? mix(.8, 1.2, dotsAt) : .8; ctx.stroke(path);
         if (sc > .5 && D.share[i][last] > D.share[i][pk]) { ctx.globalAlpha *= sc * 2 - 1; ctx.strokeStyle = C.fg; ctx.lineWidth = 2; ctx.stroke(path); } ctx.restore(); hits.push({ i: i, path: path, v: v });
       });
       if (z > .3) faint(z * 1.4 - .4, function () { ctx.strokeStyle = C.fg; ctx.lineWidth = 2.5; ctx.stroke(hits[D.logan].path); text('Logan Square', px(L.cx), py(L.cy), { align: 'center', base: 'middle', bold: 1, size: 15, color: C.fg }); });
     });
     faint(s.dots * 3 - 2, function () {
-      faint(1 - sc * 2, function () { [['Pullman', -1, 'right'], ['Lincoln Park', -1, 'center'], ['Logan Square', 1, 'center'], ['Oakland', -1, 'right']].forEach(function (a) { var i = D.names.indexOf(a[0]), p = spot(i), col = swarm.y.reduce(function (m, y, j) { var q = X1(D.share[j][last]); return Math.abs(q - p[0]) < 48 + r ? Math.max(m, a[1] * y) : m; }, 0), y = row + a[1] * (col + r + 20); rule(p[0], p[1] + a[1] * r, p[0], y, C.fg); text(a[0], p[0], y + a[1] * 9, { align: a[2], base: 'middle', color: C.fg, size: 13 }); }); });
+      faint(1 - sc * 2, function () { [['Pullman', -1, 'right'], ['Lincoln Park', -1, 'center'], ['Logan Square', 1, 'center'], ['Oakland', -1, 'right']].forEach(function (a) { var i = D.names.indexOf(a[0]), p = spot(i), col = swarm.y.reduce(function (m, y, j) { var q = X1(D.share[j][last]); return Math.abs(q - p[0]) < 48 + r ? Math.max(m, a[1] * y) : m; }, 0), y = row + a[1] * (col + r + 20); faint(TOP.indexOf(i) < 0 ? 1 - s.top : 1, function () { rule(p[0], p[1] + a[1] * r, p[0], y, C.fg); text(a[0], p[0], y + a[1] * 9, { align: a[2], base: 'middle', color: C.fg, size: 13 }); }); }); });
       faint(sc * 2 - 1, function () { [['Lincoln Park', -1, -10], ['Logan Square', 1, 26], ['Near South Side', 1, 18]].concat(small ? [] : [['Morgan Park', -1, -30], ['Austin', -1, -26], ['Washington Park', -1, 18], ['East Garfield Park', -1, -20]]).forEach(function (a) { var p = spot(D.names.indexOf(a[0])), x = p[0] + a[1] * (small ? 14 : 22); rule(p[0] + a[1] * r * .7, p[1] + (a[2] > 0 ? 1 : -1) * r * .7, x, p[1] + a[2], C.fg); text(a[0], x + a[1] * 4, p[1] + a[2], { align: a[1] > 0 ? 'left' : 'right', base: 'middle', color: C.fg, size: 13 }); }); });
     });
   }
@@ -126,10 +126,11 @@
   function put(id, v) { var e = $(id); if (e.textContent !== v) e.textContent = v; }
   function words(s) {      // the readout above the picture
     var m = Math.round(s.m), v = at(D.typical, s.m), what = 'of income, in the typical neighborhood', side = 'Mortgage rate ' + D.rate[m].toFixed(1) + '%. ', over = D.share.filter(function (a) { return a[m] != null; }), N = Math.round(t); side += over.filter(function (a) { return a[m] > 30; }).length + ' of ' + over.length + ' neighborhoods over 30%.';
-    if (N === 7) { v = D.same_rate[D.same_rate.length - 1]; what = 'of income, if rates had stayed at 2.7%'; side = 'Actual: ' + pct(D.typical[last]); }
-    if (N === 8) { v = D.same_price[D.same_price.length - 1]; what = 'of income, if prices had stayed at 2020’s'; side = 'Actual: ' + pct(D.typical[last]); }
-    if (N === 9) { v = D.share[D.logan][last]; what = 'of Logan Square’s median income'; side = 'In July 2006: ' + pct(D.share[D.logan][mi('2006-07') - mi(D.from)]); }
-    if (N === 10) { v = D.logan_city[last]; what = 'of Chicago’s median income'; side = 'For a typical Logan Square home. In July 2006: ' + pct(D.logan_city[mi('2006-07') - mi(D.from)]); }
+    if (N === 6) { put('when', label(m)); put('num', '9 of 10'); put('what', 'are more than 60% renters'); put('side', 'The ten highest, highlighted. Citywide, 54% rent.'); $('key').style.opacity = 1; return; }
+    if (N === 8) { v = D.same_rate[D.same_rate.length - 1]; what = 'of income, if rates had stayed at 2.7%'; side = 'Actual: ' + pct(D.typical[last]); }
+    if (N === 9) { v = D.same_price[D.same_price.length - 1]; what = 'of income, if prices had stayed at 2020’s'; side = 'Actual: ' + pct(D.typical[last]); }
+    if (N === 10) { v = D.share[D.logan][last]; what = 'of Logan Square’s median income'; side = 'In July 2006: ' + pct(D.share[D.logan][mi('2006-07') - mi(D.from)]); }
+    if (N === 11) { v = D.logan_city[last]; what = 'of Chicago’s median income'; side = 'For a typical Logan Square home. In July 2006: ' + pct(D.logan_city[mi('2006-07') - mi(D.from)]); }
     put('when', label(m)); put('num', pct(v)); put('what', what); put('side', side); $('key').style.opacity = s.map > .5 ? 1 : 0;
   }
   function draw() {
@@ -187,8 +188,9 @@
 
   fetch('data/story.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
     D = d; n = d.names.length; last = d.typical.length - 1; var M = function (m) { return mi(m) - mi(d.from); };
-    STEPS = [{}, { m: M('2006-07') }, { m: M('2013-05') }, { m: M('2020-12') }, { m: last }, { m: last, dots: 1, split: 1, line: 0 }, { m: last, dots: 1, scat: 1, split: 1, line: 0 },
+    STEPS = [{}, { m: M('2006-07') }, { m: M('2013-05') }, { m: M('2020-12') }, { m: last }, { m: last, dots: 1, split: 1, line: 0 }, { m: last, dots: 1, top: 1, split: 1, line: 0 }, { m: last, dots: 1, scat: 1, split: 1, line: 0 },
       { m: last, map: 0, dots: 1, scat: 1, split: 0, rate: 1 }, { m: last, map: 0, split: 0, rate: 1, price: 1 }, { m: last, split: .5, zoom: 1, own: 1 }, { m: last, split: .5, zoom: 1, own: 1, city: 1 }].map(step);
+    TOP = d.names.map(function (_, k) { return k; }).sort(function (a, b) { return d.share[b][last] - d.share[a][last]; }).slice(0, 10);
     $('wait').hidden = true; colors(); shapes(); var h = $('hood'); d.names.map(function (v, k) { return [v, k]; }).sort(function (a, b) { return a[0].replace('The ', '') < b[0].replace('The ', '') ? -1 : 1; }).forEach(function (p) { h.add(new Option(p[0], p[1])); }); h.value = d.logan; h.onchange = own;
     table(); own(); measure(); new ResizeObserver(measure).observe(plot); new ResizeObserver(own).observe($('own')); new ResizeObserver(measure).observe($('steps'));
     addEventListener('scroll', scroll, { passive: true }); calm.addEventListener('change', scroll); dark.addEventListener('change', function () { colors(); kick(); own(); });
