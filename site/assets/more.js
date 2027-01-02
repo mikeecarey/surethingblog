@@ -4,6 +4,7 @@
   'use strict';
   var PAGES = [
     ['rent-or-buy.html', 'Rent or buy'],
+    ['https://surethingindex.com', 'Sure Thing Chicago Index'],
   ];
   var css = '.more{position:relative;margin-bottom:-1px}.more summary{list-style:none;cursor:pointer;padding:6px 12px;border-bottom:2px solid transparent;color:var(--muted,var(--color-fg-muted));white-space:nowrap}' +
     '.more summary::-webkit-details-marker{display:none}.more summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}' +
@@ -17,8 +18,8 @@
   if (!tabs || !PAGES.length) return;
   var d = document.createElement('details'), t = document.createElement('summary'), box = document.createElement('div'); d.className = 'more'; t.textContent = 'More'; d.append(t, box);
   PAGES.forEach(function (p) {
-    var a = document.createElement('a'), u = new URL(root + p[0]); a.href = u.href; a.textContent = p[1]; box.appendChild(a);
-    if (location.pathname.replace(/\.html$/, '') === u.pathname.replace(/\.html$/, '')) { a.setAttribute('aria-current', 'page'); d.classList.add('here'); }
+    var a = document.createElement('a'), u = new URL(p[0], root); a.href = u.href; a.textContent = p[1]; box.appendChild(a);
+    if (u.host === location.host && location.pathname.replace(/\.html$/, '') === u.pathname.replace(/\.html$/, '')) { a.setAttribute('aria-current', 'page'); d.classList.add('here'); }
   });
   tabs.appendChild(d);
   document.addEventListener('click', function (e) { if (!d.contains(e.target)) d.open = false; });
