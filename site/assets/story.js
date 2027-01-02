@@ -173,8 +173,10 @@
     var d = a[pk] == null ? 0 : a[last] - a[pk], few = D.sold[k] < 50; put('answer', 'Owning a typical home in ' + name + ' takes ' + pct(a[last]) + ' of its median income' + (a[pk] == null ? '.' : ', ' + (Math.abs(d) < 1.5 ? 'about the same as' : d > 0 ? 'up from' : 'down from') + ' ' + pct(a[pk]) + ' at the July 2006 peak.') + (few ? ' Only ' + D.sold[k] + ' homes sold there in the past year, so treat this as rough.' : ''));
     // The contact box takes on the chosen neighborhood: its dot, its number, and an email that already names it
     var tile = $('tile'), rgbs = shade(a[last]), lum = rgbs.match(/\d+/g); tile.textContent = pct(a[last]); tile.style.background = rgbs; tile.style.color = lum[0] * .299 + lum[1] * .587 + lum[2] * .114 > 140 ? '#1b1d21' : '#fff';
-    put('askh', pct(a[last]) + ' is typical in ' + name + '. What’s your number?'); put('go', 'Get my number for ' + name);
-    $('go').href = 'mailto:mike@dgadvisorsgroup.com?subject=' + encodeURIComponent('My number for ' + name) + '&body=' + encodeURIComponent('Hi Mike,\n\nI read Squeezed twice and would like to know what a home in ' + name + ' would cost me each month.\n\nPrice range:\nDown payment:\nWhen I might buy:\nBest way to reach me:\n');
+    var mail = function (subject, body) { return 'mailto:mike@dgadvisorsgroup.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('Hi Mike,\n\nI read Squeezed twice. ' + body + '\nBest way to reach me:\n'); }, the = name.replace(/^The /, 'the ');
+    put('askh', 'The typical home in ' + the + ' takes ' + pct(a[last]) + ' of income. Yours doesn’t have to be typical.'); put('go', 'Find my home in ' + the); put('sell', 'Selling in ' + the + '? Ask what your home could sell for');
+    $('go').href = mail('Finding a home in ' + the, 'I’m looking for a home in ' + the + '.\n\nPrice range:\nBedrooms and baths:\nMust-haves:\nOther neighborhoods I’d consider:\nTiming:');
+    $('sell').href = mail('Selling in ' + the, 'I’m thinking about selling in ' + the + ' and would like to know what my home could sell for.\n\nAddress:\nTiming:');
     var slug = SLUG[name] || name.toLowerCase().replace(/[^a-z]+/g, '-'), L = $('links'); L.textContent = ''; [['neighborhoods/' + slug + '/', name + ' report'], [$('maplink').getAttribute('href'), 'Explore the map']].forEach(function (p) { var l = document.createElement('a'); l.href = p[0]; l.textContent = p[1]; L.appendChild(l); });
   }
   function table() {
