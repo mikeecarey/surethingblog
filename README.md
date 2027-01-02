@@ -26,9 +26,9 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
 - `site/assets/more.js`: the "More" menu at the end of the tabs. A new page gets one line in its `PAGES` list, not a tab of its own.
 - `site/rent-or-buy.html` + `assets/rentbuy.js`, `assets/rentbuy.css`: the monthly cost of renting and buying the same standard condo or house by neighborhood. The page does the math; link to one neighborhood with `#logan-square` or `#logan-square-3br` (add `-house` for houses).
   - `scripts/rentbuy.py`: prices and rents by bedroom (Zillow) and the mortgage rate, into `site/data/rentbuy.json`. Downloads only when Zillow posts something newer.
+  - `scripts/rentbuy_yearly.py`: the size, finish and parking matching, property tax, HOA fees, insurance (Cook County records, Census, American Housing Survey). Run by hand once a year; steps are in the file.
 - `site/squeezed-twice.html` + `assets/story.js`, `assets/story.css`: a scrolling story about Chicago affordability since 2000, from `site/data/story.json`. It's a dated piece and doesn't refresh.
   - `scripts/story.py`: writes that file by hand with the map's affordability math, and prints every number the text quotes. After rerunning it, check the text against them.
-  - `scripts/rentbuy_yearly.py`: the size, finish and parking matching, property tax, HOA fees, insurance (Cook County records, Census, American Housing Survey). Run by hand once a year; steps are in the file.
 - `index-site/`: a separate website, not part of surethingblog.com: one chart per neighborhood of the same-home price index (`#logan-square`).
   - `data/index.json` is written by `scripts/heatmap_resale.py` in the same run as the map's file, so the two always agree. `data/places.json` (names, neighbors, other names people use) is edited by hand, and `data/cpi.json` (consumer prices, for the inflation switch) comes from `scripts/build.py`, and `data/shapes.json` is the map outlines from `site/data/map/geo/chi-ca.json`.
   - Hosting: its own Cloudflare Worker, `surethingindex`, with root directory `index-site` (`wrangler.jsonc`), at https://surethingindex.com.
