@@ -195,12 +195,7 @@ def chicago_sales(out, H):
     where = load(f"{out}/chicago/areas.json"); T = lambda p: pd.read_csv(p, dtype=str)
     s = pd.concat([T(f) for f in sorted(glob.glob(f"{H}/sales/[12]*.csv"))]); s["price"] = s.sale_price.astype(float); n = pd.to_numeric(s.num_parcels_sale, errors="coerce").fillna(1)
     s = s[(s.price >= 30000) & (s.sale_filter_same_sale_within_365 != "true") & (s.sale_filter_deed_type != "true") & ((n <= 1) | ((n <= 3) & (s["class"] == "299"))) & ~s["class"].isin(["200", "201", "241", "290"])]
-    s["pin"] = s.pin.str.zfill(14); p = T(f"{H}/pins.csv"); p["pin"] = p.pin.str.zfill(14); p = p[~p["class"].isin(["200", "201", "241", "290"])].drop_duplicates("pin"); p["tract"] = p.census_block_geoid.str[:11]
-    s["tract"] = s.pin.map(p.set_index("pin").tract); s["ca"] = s.pin.map(p.set_index("pin").chicago_community_area_num).astype(float).map(lambda v: f"{v:.0f}", na_action="ignore")
-    s = s.assign(new=s.tract.isna()).sort_values("new", kind="stable").drop_duplicates("doc_no")      # of a home and its parking space, keep the one still on the rolls
-    for n in (10, 7):      # a parcel since renumbered (most often a house replaced by condos): use its building's, then its block's
-        common = p.dropna(subset=["tract"]).groupby(p.pin.str[:n]).tract.agg(lambda x: x.value_counts().index[0]); s["tract"] = s.tract.fillna(s.pin.str[:n].map(common))
-    s["ca"] = s.ca.fillna(s.tract.map(where["tract_ca"])); print("sales placed:", round(s.ca.notna().mean() * 100, 1), "%"); s = s[s.ca.notna()]
+    import heatmap_resale; total = s.doc_no.nunique(); s = heatmap_resale.place(s, T(f"{H}/pins.csv"), where["tract_ca"]); print("sales placed:", round(len(s) / total * 100, 1), "%")
     s["kind"] = np.where(s["class"] == "299", "condo", "other"); s["m"] = s.sale_date.str[:4].astype(int) * 12 + s.sale_date.str[5:7].astype(int) - 1
     print("sales a year:", s.groupby(s.m // 12).size().to_dict()); return s
 
