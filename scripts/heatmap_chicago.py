@@ -15,6 +15,7 @@ the tract had fewer than 20 sales in either year.
 """
 import datetime as dt, io, json, math, os, re, subprocess, sys
 import numpy as np, pandas as pd
+from permit_people import COMPANY, name, plain
 from permit_text import READ      # the city's own count of homes runs about a quarter late; this covers the newest permits
 
 MAP = os.path.join(sys.argv[1], "map"); OUT = os.path.join(MAP, "chicago"); os.makedirs(OUT, exist_ok=True)
@@ -178,13 +179,6 @@ write("permits.json", {"since": str(since), "through": newest, "rows": [[int(r.x
 write("meta.json", meta)
 
 # Who is building each one, and the rest of the city's record, in the same order as permits.json. Shown when a dot is clicked
-COMPANY = re.compile(r"\b(LLC|L\.? ?L\.? ?C|LLP|INC|CORP\w*|LP|LTD|TRUST\w*|TR|COMPANY|CO|HOMES?|CITY|CHICAGO|DEVELOP\w*|DEV|GROUP|PROPERT\w*|HOUSING|CONSTRUCT\w*|CONST|BUILD\w*|INVEST\w*|HOLDINGS?|CAPITAL|PARTNERS\w*|VENTURES?|REAL|REALTY|ESTATES?|MANAGEMENT|MGMT|ENTERPRISES?|SERVICES?|CHURCH|UNIVERSITY|FOUNDATION|ASSOC\w*|BANK|FUND|SERIES|LAND|DESIGN\w*|ARCHITECT\w*|STUDIO|CONTRACT\w*|CENTER|PARK|AUTHORITY|COUNTY|DEPARTMENT|DEPT|HABITAT)\b|\d|&", re.I)
-KEEP = {"LLC", "LLP", "LP", "II", "III", "IV", "JR", "SR", "N", "S", "E", "W", "NW", "SW", "NE", "SE", "USA", "US", "DBA"}
-def name(s):
-    s = re.sub(r"\s+", " ", str(s)).strip(" ,"); m = re.fullmatch(r"([^,]+), ([^,]+)", s)
-    if m and not COMPANY.search(s): s = f"{m[2]} {m[1]}"      # KURDZIEL, ZENON
-    return " ".join(w if w.strip(".,") in KEEP or "." in w[:-1] or not re.search("[AEIOUY]", w) else re.sub(r"[A-Z]+", lambda x: x[0] if len(x[0]) == 1 else x[0].capitalize(), w).replace("'S", "'s") for w in s.upper().split())
-plain = lambda s: re.sub(r"\W", "", s).upper()      # the same company can be listed twice with different commas
 def people():
     c = table(f"{CITY}resource/{PERMITS}.csv", where=f"issue_date>='{since}' and permit_type='PERMIT - NEW CONSTRUCTION'",
               select="id,permit_,permit_status,permit_milestone,application_start_date,reported_cost,pin_list,ward,work_description," + ",".join(f"contact_{i}_{k}" for i in range(1, 16) for k in ("type", "name"))).fillna("").drop_duplicates("id").set_index("id")

@@ -17,15 +17,16 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_resale.py`: the Chicago neighborhoods' same-home price index (Case-Shiller style) from county sales records, called by `heatmap_chicago.py` when the county posts new sales.
   - `scripts/heatmap_income.py`, then `scripts/heatmap_income_shape.js`: which US tracts are low-to-moderate income (FFIEC definition). Run by hand when the FFIEC moves to a newer Census survey, expected summer 2027.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
-- `site/building.html` + `assets/building.js`, `assets/building.css`: "What's getting built", Chicago permits that add or remove homes. `scripts/building.py` writes its data, `site/data/building.json`.
+- `site/building.html` + `assets/building.js`, `assets/building.css`: "What's getting built", Chicago permits that add or remove homes. `scripts/building.py` writes its data, `site/data/building.json`, and The Builders (owners, contractors and architects on two or more permits), `site/data/builders.json`.
+- `scripts/permit_people.py` tidies and matches the names on permits, and holds the short list of misspellings matched by hand. Shared by the map and the building page.
 - `scripts/permit_text.py` reads the number of homes from a permit's description, for the quarter or so before the city adds its own count. Shared by the map and the building page; run it alone to check it against the city.
 - `site/neighborhoods/`: a report page for each of the 77 community areas and 17 smaller neighborhoods. **Don't edit these by hand**; every refresh rewrites them.
   - `scripts/neighborhoods.py`: sale prices since 2006 by neighborhood and type of home (Cook County), and the smaller neighborhoods' outlines.
   - `scripts/neighborhood_pages.py`: writes the pages, their list and `site/sitemap.xml`. The wording, names and nearby links are all here. To preview a change: `python3 scripts/neighborhood_pages.py site`.
 - `site/assets/more.js`: the "More" menu at the end of the tabs. A new page gets one line in its `PAGES` list, not a tab of its own.
-- `site/rent-or-buy.html` + `assets/rentbuy.js`, `assets/rentbuy.css`: the monthly cost of renting and buying by neighborhood. The page does the math; link to one neighborhood with `#logan-square` or `#logan-square-3br`.
+- `site/rent-or-buy.html` + `assets/rentbuy.js`, `assets/rentbuy.css`: the monthly cost of renting and buying the same standard condo or house by neighborhood. The page does the math; link to one neighborhood with `#logan-square` or `#logan-square-3br` (add `-house` for houses).
   - `scripts/rentbuy.py`: prices and rents by bedroom (Zillow) and the mortgage rate, into `site/data/rentbuy.json`. Downloads only when Zillow posts something newer.
-  - `scripts/rentbuy_yearly.py`: property tax, HOA fees, insurance (Cook County, Census). Run by hand once a year; steps are in the file.
+  - `scripts/rentbuy_yearly.py`: the size, finish and parking matching, property tax, HOA fees, insurance (Cook County records, Census, American Housing Survey). Run by hand once a year; steps are in the file.
 - `site/affordability.html` + `assets/swings.js`, `assets/swings.css`: what home prices did after affordable and unaffordable months since 1975, US and Chicago. The page does the sorting and averages; link to one view with `#chi-10`.
   - `scripts/swings.py`: monthly payment share, prices and inflation-adjusted prices (FRED), into `site/data/swings.json`. Methods are at the top of the file.
 - `index-site/`: a separate website, not part of surethingblog.com: one chart per neighborhood of the same-home price index (`#logan-square`).

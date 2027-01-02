@@ -23,4 +23,11 @@ table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabula
 .showmore { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 14px; font-size: 14px; margin-top: 12px; } .showmore:hover { background: var(--soft); }
 .lhead { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 6px; } .lhead h2 { margin: 0; }
 .permits { width: 100%; } .permits td:first-child { white-space: nowrap; } .permits small { color: var(--muted); font-size: 13px; display: block; } .permits td i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; } .permits .n { padding-right: 0; font-weight: 600; } .permits td.n small { font-weight: 400; }
+.hood input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; width: 170px; }
+.who { border-bottom: 1px solid var(--line); } #blist { margin-top: 12px; border-top: 1px solid var(--line); }
+.who summary { display: grid; grid-template-columns: 14px 1fr auto; gap: 0 10px; align-items: start; padding: 10px 0; margin: 0; list-style: none; } .who summary::-webkit-details-marker { display: none; } .who summary:hover { background: var(--soft); }
+.who summary::before { content: ""; width: 7px; height: 7px; margin: 7px 0 0 2px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; } .who[open] summary::before { transform: rotate(45deg); }
+.who em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .who summary small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); } .who > div { padding: 0 0 16px 24px; }
+@media (prefers-reduced-motion: reduce) { .who summary::before { transition: none; } }
+@media (max-width: 560px) { .who > div { padding-left: 0; } .hood input { flex: 1; width: auto; font-size: 16px; } #who, #bsort { flex: 1 1 100%; } #who button, #bsort button { flex: 1; } }
 @media (max-width: 560px) { .mapbox.tall { height: 440px; } .permits th, .permits td { padding-right: 10px; } .hood { flex: 1 1 100%; } .hood select { flex: 1; max-width: none; font-size: 16px; } #span, #kind { flex: 1 1 100%; } #span button, #kind button { flex: 1; } }
