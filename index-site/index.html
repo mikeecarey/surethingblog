@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sure Thing Chicago Index</title>
-<meta name="claude:search" content="Price index charts for Chicago neighborhoods, one chart per neighborhood in the style of FRED. Each line follows what the same homes sold for over time, from 2000 to now. Pick a neighborhood, switch between index, dollars and yearly change, compare it with the city, and copy the data. Navy and white, with small line charts for every neighborhood.">
+<meta name="claude:search" content="Price index charts for Chicago neighborhoods, one chart per neighborhood in the style of FRED. Each line follows what the same homes sold for over time, from 2000 to now. Pick a neighborhood, switch between index, dollars and yearly change, compare it with the city, and copy the data. Navy and white, with a clickable map of the neighborhoods and a drop-down menu.">
 <meta name="description" content="What the same Chicago homes sell for, again and again: a price index and chart for every Chicago neighborhood since 2000, from public sales records.">
 <meta property="og:title" content="Sure Thing Chicago Index">
 <meta property="og:description" content="What the same Chicago homes sell for, again and again.">
@@ -35,9 +35,19 @@
   </section>
   <section class="wrap" id="neighborhoods">
     <h2>Every neighborhood has its own chart</h2>
-    <p class="note">In alphabetical order, all drawn to the same scale. The large number is the latest index, where the average of 2000 is 100.</p>
-    <div class="grid" id="grid"></div>
-    <p class="note" id="few"></p>
+    <p class="note">Choose one from the menu or click it on the map.</p>
+    <div class="pick">
+      <select id="hood" aria-label="Neighborhood"></select>
+      <div class="map" id="map"><svg viewBox="-3 -3 506 827" aria-hidden="true"></svg><div class="tip" hidden></div></div>
+      <div class="key" id="key"></div>
+      <div class="side" id="side">
+        <div class="stats" id="hoodstats"></div>
+        <div class="legend" id="hoodlegend"></div>
+        <div class="chart" id="hoodchart"></div>
+        <p class="note" id="hoodnote"></p>
+        <p><a id="hoodlink"></a></p>
+      </div>
+    </div>
   </section>
   <section class="about" id="about">
     <div class="wrap">

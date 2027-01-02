@@ -1,6 +1,6 @@
-:root { color-scheme: light; --bg: #fff; --ink: #1b1d21; --soft: #5d636e; --rule: #dfe2e7; --grid: #e6e9ed; --s1: #1f5fa8; --s2: #d1495b; --s0: #878e99; --rec: #e3e8ef; --navy: #1f3a5f; --pop: #fff; --tint: #f1f4f8; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --bg: #15171a; --ink: #e8eaed; --soft: #a3a9b3; --rule: #30353c; --grid: #262a30; --s1: #4a8fdc; --s2: #dd5f74; --s0: #858d98; --rec: #232a33; --navy: #172c49; --pop: #23272c; --tint: #1c1f23; } }
-:root[data-theme=dark] { color-scheme: dark; --bg: #15171a; --ink: #e8eaed; --soft: #a3a9b3; --rule: #30353c; --grid: #262a30; --s1: #4a8fdc; --s2: #dd5f74; --s0: #858d98; --rec: #232a33; --navy: #172c49; --pop: #23272c; --tint: #1c1f23; }
+:root { color-scheme: light; --m0: #cfe0f2; --m1: #9fc1e4; --m2: #6a9dd0; --m3: #356fb0; --m4: #16427a; --none: #e4e6ea; --bg: #fff; --ink: #1b1d21; --soft: #5d636e; --rule: #dfe2e7; --grid: #e6e9ed; --s1: #1f5fa8; --s2: #d1495b; --s0: #878e99; --rec: #e3e8ef; --navy: #1f3a5f; --pop: #fff; --tint: #f1f4f8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --m0: #1f3d61; --m1: #2c5a8f; --m2: #417cbd; --m3: #73a6dd; --m4: #b5d3f2; --none: #33383f; --bg: #15171a; --ink: #e8eaed; --soft: #a3a9b3; --rule: #30353c; --grid: #262a30; --s1: #4a8fdc; --s2: #dd5f74; --s0: #858d98; --rec: #232a33; --navy: #172c49; --pop: #23272c; --tint: #1c1f23; } }
+:root[data-theme=dark] { color-scheme: dark; --m0: #1f3d61; --m1: #2c5a8f; --m2: #417cbd; --m3: #73a6dd; --m4: #b5d3f2; --none: #33383f; --bg: #15171a; --ink: #e8eaed; --soft: #a3a9b3; --rule: #30353c; --grid: #262a30; --s1: #4a8fdc; --s2: #dd5f74; --s0: #858d98; --rec: #232a33; --navy: #172c49; --pop: #23272c; --tint: #1c1f23; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: 16px; }
@@ -38,13 +38,18 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .hero .src { margin: 6px 0 0; font-size: 14px; }
 .hero a { color: #fff; }
 #neighborhoods { padding-block: 40px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 0 24px; }
-.grid a { display: block; color: var(--ink); text-decoration: none; border-top: 1px solid var(--rule); padding: 12px 0 14px; }
-.grid a:hover b { text-decoration: underline; }
-.grid b { font-weight: 600; display: block; }
-.grid svg { display: block; width: 100%; height: 52px; margin: 4px 0; }
-.grid span { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--soft); }
-.grid strong { font-size: 20px; font-weight: 600; color: var(--ink); }
+.pick { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 20fr); grid-template-areas: "map menu" "map side" "map key"; gap: 0 56px; grid-template-rows: auto auto 1fr; margin-top: 20px; }
+.map { grid-area: map; position: relative; } .key { grid-area: key; } .side { grid-area: side; }
+.map svg { display: block; width: 100%; }
+.map path { stroke: var(--bg); stroke-width: 1.2; cursor: pointer; }
+.map path:hover { opacity: .8; }
+.map .on { fill: none; stroke: var(--s2); stroke-width: 3.5; stroke-linejoin: round; pointer-events: none; }
+.map .tip { z-index: 2; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; align-content: end; font-size: 13px; color: var(--soft); }
+.key span:first-child { width: 100%; }
+.key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+#hood { grid-area: menu; width: 100%; font-size: 18px; height: 48px; }
+.side .stats { margin: 18px 0 8px; gap: 12px 24px; } .side .stats div { flex: 1 1 110px; } .side .stats b { font-size: 26px; }
 .about { background: var(--tint); }
 .about .wrap { padding-block: 40px; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 32px; margin-top: 16px; }
@@ -97,7 +102,7 @@ footer p { max-width: 62em; }
   .find { flex: 1 1 100%; order: 3; }
   .two { grid-template-columns: minmax(0, 1fr); }
   .seg { margin: 0; width: 100%; } .seg button { flex: 1; padding: 0 4px; }
-  .grid { grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .pick { grid-template-columns: minmax(0, 1fr); grid-template-areas: "menu" "map" "key" "side"; grid-template-rows: none; gap: 14px; } .map { max-width: 400px; }
   .controls label:not(.check) { width: 100%; justify-content: space-between; } .controls select { flex: 0 1 230px; }
   .stats { gap: 14px 28px; } .stats div { flex: 1 1 130px; } .stats b { font-size: 27px; }
 }
