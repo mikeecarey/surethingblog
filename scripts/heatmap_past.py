@@ -4,7 +4,7 @@ Two parts, both in <outdir>/map/past/:
   Prices, by month. <level>/<year>.json holds 12 months in the order of afford/<level>.json's ids, in thousands of dollars,
     so the map loads one small file per year. series/<level>-<key>.json holds each place's prices by quarter, for the
     chart. chi-ca.json and chi-tract.json hold Chicago's recorded sales: the median of the 12 months ending each month,
-    and each year's condo share. The daily job rewrites only this year and last (update() and chicago(), called by
+    its change from a year before, and each year's condo share. The daily job rewrites only this year and last (update() and chicago(), called by
     heatmap_market.py and heatmap_chicago.py); older months stay as they were at the last --build.
   factors.json: how income, tax rate and insurance in past years compare with the figures in afford/. Made by --build.
 
@@ -37,7 +37,9 @@ def save(p, o):
     s = json.dumps(o, separators=(",", ":"))
     if os.path.exists(p) and open(p).read() == s: return
     os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w").write(s)
-k = lambda v: None if not np.isfinite(v) else (int(round(v / 1000)) if v >= 1e5 else round(float(v) / 1000, 1))      # thousands
+def k(v):      # thousands, to the nearest $100 under $1 million so that a one-year change comes out right
+    if not np.isfinite(v): return None
+    v = round(float(v) / 1000, 1 if v < 1e6 else 0); return int(v) if v == int(v) else v
 def key(level, i): return "" if level in ("state", "metro") else "-" + i[:2]
 
 def update(out, tables, everything=False):
@@ -62,18 +64,28 @@ def update(out, tables, everything=False):
         a = int(old["from"][:4]) * 12 + int(old["from"][5:]) - 1; start = a if everything else max(a, (max(t.index) // 12 - 1) * 12)
         save(f"{P}/us.json", {"from": old["from"], "price": old["price"][:start - a] + [k(t[m]) for m in range(start, max(t.index) + 1)]})
 
+def change(now, before, keys):
+    """Median price change with the mix of condos, flats and houses held still."""
+    a, b = (x.groupby(keys + ["kind"]).price.agg(["median", "size"]) for x in (now, before))
+    j = a.join(b, rsuffix="_b", how="inner"); j = j[(j["size"] >= 5) & (j["size_b"] >= 5)]
+    j["l"] = np.log(j["median"] / j.median_b) * j["size"]
+    g = j.groupby(level=0); n = g["size"].sum(); least = np.minimum(n, g["size_b"].sum())
+    return ((np.exp(g.l.sum() / n) - 1) * 100).where(least >= 20)     # fewer than 20 sales in either year is mostly noise
+
 def chicago(out, s, end, start=None):
-    """Chicago's medians: s has m (month number), price, kind, ca, tract. Rewrites from start (the last 24 months by default)."""
+    """Chicago's medians and one-year changes: s has m (month number), price, kind, ca, tract. Rewrites from start (the last 24 months by default)."""
     for lv in ("ca", "tract"):
         p = f"{out}/past/chi-{lv}.json"; ids = load(f"{out}/afford/{lv}.json")["ids"]; whole = start is not None
         if not whole and not os.path.exists(p): continue
-        old = {"from": name(start), "years": [], "price": [[] for _ in ids], "condo": [[] for _ in ids]} if whole else load(p)
-        a = int(old["from"][:4]) * 12 + int(old["from"][5:]) - 1; begin = start if whole else max(a, end - 23); cols, share = [], {}
+        old = {"from": name(start), "years": [], "price": [[] for _ in ids], "condo": [[] for _ in ids], "yoy": [[] for _ in ids]} if whole else load(p)
+        a = int(old["from"][:4]) * 12 + int(old["from"][5:]) - 1; begin = start if whole else max(a, end - 23, s.m.min() + 11); cols, share, yoy = [], {}, []
         for m in range(begin, end + 1):
             w = s[s.m.between(m - 11, m)]; g = w.groupby(lv); n = g.size().reindex(ids).fillna(0); cols.append(g.price.median().reindex(ids).where(n >= 10).values)
+            yoy.append(change(w, s[s.m.between(m - 23, m - 12)], [lv]).reindex(ids).values if m - 23 >= s.m.min() else np.full(len(ids), np.nan))
             if m % 12 == 11 or m == end: share[m // 12] = (w[w.kind == "condo"].groupby(lv).size().reindex(ids).fillna(0) / n * 100).where(n >= 10).values
         C = np.array(cols).T; ys = [y for y in old["years"] if y not in share]; keep = len(ys); ys += sorted(share)
         save(p, {"from": old["from"], "years": ys, "price": [o[:begin - a] + [k(v) for v in r] for o, r in zip(old["price"], C)],
+                 "yoy": [o[:begin - a] + [None if not np.isfinite(v) else round(float(v), 1) for v in r] for o, r in zip(old["yoy"], np.array(yoy).T)],
                  "condo": [o[:keep] + [None if not np.isfinite(share[y][j]) else int(round(share[y][j])) for y in sorted(share)] for j, o in enumerate(old["condo"])]})
 
 # ---------- --build: everything below runs by hand once a year
@@ -196,7 +208,7 @@ def chicago_sales(out, H):
     s = pd.concat([T(f) for f in sorted(glob.glob(f"{H}/sales/[12]*.csv"))]); s["price"] = s.sale_price.astype(float); n = pd.to_numeric(s.num_parcels_sale, errors="coerce").fillna(1)
     s = s[(s.price >= 30000) & (s.sale_filter_same_sale_within_365 != "true") & (s.sale_filter_deed_type != "true") & ((n <= 1) | ((n <= 3) & (s["class"] == "299"))) & ~s["class"].isin(["200", "201", "241", "290"])]
     import heatmap_resale; total = s.doc_no.nunique(); s = heatmap_resale.place(s, T(f"{H}/pins.csv"), where["tract_ca"]); print("sales placed:", round(len(s) / total * 100, 1), "%")
-    s["kind"] = np.where(s["class"] == "299", "condo", "other"); s["m"] = s.sale_date.str[:4].astype(int) * 12 + s.sale_date.str[5:7].astype(int) - 1
+    s["kind"] = np.where(s["class"] == "299", "condo", np.where(s["class"].isin(["211", "212"]), "flats", "house")); s["m"] = s.sale_date.str[:4].astype(int) * 12 + s.sale_date.str[5:7].astype(int) - 1
     print("sales a year:", s.groupby(s.m // 12).size().to_dict()); return s
 
 if __name__ == "__main__": build(sys.argv[1], sys.argv[sys.argv.index("--build") + 1])

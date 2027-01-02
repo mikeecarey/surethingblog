@@ -1,7 +1,7 @@
 """Sure Thing heat map, Chicago neighborhoods: home prices measured by resales of the same homes, in the manner of Case-Shiller.
 
 Writes <outdir>/map/past/chi-resale.json: for each community area, in the order of afford/ca.json's ids, the typical home's price
-each month since 2000-12 in thousands of dollars, how many resales stand behind it, and the change since 2000.
+each month since 2000-12 in thousands of dollars, how many resales stand behind it, and the change since 2000 and over each past year.
 heatmap_chicago.py calls update() when the county posts new sales. By hand: python3 heatmap_resale.py <outdir>     (needs pandas)
 
 Source: Cook County Assessor parcel sales since 2000 (arm's-length, one home, $30,000 or more, as heatmap_chicago.py counts them).
@@ -89,20 +89,21 @@ def area(z, C, sd, N):
     a, b = z.a.values, z.b.values; y = z.y.values - (C[b] - C[a]); D = np.diff(np.eye(N), axis=0); x = np.zeros(N)
     for _ in range(25):
         A, v = normal(a, b, huber(np.abs(y - (x[b] - x[a])) / sd) / sd ** 2, y, N); x = np.linalg.solve(A + SMOOTH * D.T @ D, v)
-    return C + x - (C + x)[0]
+    return C + x - (C + x)[0], np.linalg.inv(A + SMOOTH * D.T @ D)
 
 def update(MAP, end, data=None):
     load = lambda f: json.load(open(os.path.join(MAP, f))); ids = load("afford/ca.json")["ids"]; s, pins = data or download()
     s, p, N = pairs(prepare(s, pins, load("chicago/areas.json")["tract_ca"]), end)
     if len(p) < 150000: raise SystemExit(f"resale index: only {len(p)} pairs")
     C, sd = city(p, N); p = p.assign(sd=sd); years = list(range(2000, end // 12 + 1)); mid = end - 1 - 3 * np.arange(N)[::-1]; months = np.arange(FIRST, end + 1)
-    homes = s[~s.lender].drop_duplicates("pin", keep="last"); out = {"from": f"{FIRST // 12}-{FIRST % 12 + 1:02d}", "years": years, "price": [], "condo": [], "pairs": [], "since": []}
+    homes = s[~s.lender].drop_duplicates("pin", keep="last"); out = {"from": f"{FIRST // 12}-{FIRST % 12 + 1:02d}", "years": years, "price": [], "condo": [], "pairs": [], "since": [], "yoy": [], "err": []}
     for i in ids:
         z = p[p.ca == i]; h = homes[homes.ca == i]; out["pairs"].append(len(z))
-        if len(z) < LEAST: out["price"].append([None] * len(months)); out["condo"].append([None] * len(years)); out["since"].append(None); continue
-        x = area(z, C, z.sd.values, N); now = (h.price * np.exp(x[-1] - x[h.t.values])).median()
+        if len(z) < LEAST: out["price"].append([None] * len(months)); out["condo"].append([None] * len(years)); out["since"].append(None); out["yoy"].append([None] * len(months)); out["err"].append(None); continue
+        x, V = area(z, C, z.sd.values, N); now = (h.price * np.exp(x[-1] - x[h.t.values])).median()
         out["price"].append([int(round(v / 1000)) for v in now * np.exp(np.interp(months, mid, x) - x[-1])]); out["condo"].append([int(round((h["class"] == "299").mean() * 100))] * len(years))
-        out["since"].append(int(round((np.exp(x[-1] - x[:4].mean()) - 1) * 100)))
+        out["since"].append(int(round((np.exp(x[-1] - x[:4].mean()) - 1) * 100))); out["yoy"].append([round(float(v), 1) for v in (np.exp(np.interp(months, mid[4:], x[4:] - x[:-4])) - 1) * 100])      # three months against the same three a year before
+        out["err"].append(round(float(1.645 * np.sqrt(V[-1, -1] + V[-5, -5] - 2 * V[-1, -5]) * 100), 1))      # 90% margin on the latest change, in points
     t = json.dumps(out, separators=(",", ":")); f = os.path.join(MAP, "past", "chi-resale.json"); open(f, "w").write(t)
     print(f"resale index: {len(p)} pairs, {sum(v is not None for v in out['since'])} neighborhoods, city {np.exp(C[-1] - C[:4].mean()):.2f} times 2000"); return out, p, C, N
 
