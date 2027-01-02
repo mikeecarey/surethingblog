@@ -93,7 +93,7 @@ a { color: var(--series-1); }
 .st-foot li { margin: 4px 0; }
 .st-foot a { color: inherit; }
 
-.st-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-md) 0 var(--cds-gap-lg); }
+.st-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-md) 0 var(--cds-gap-lg); }
 .st-tabs button { font: inherit; font-size: var(--cds-font-size-body); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--color-fg-muted); padding: var(--cds-pad-sm) var(--cds-pad-md); cursor: pointer; margin-bottom: -1px; }
 .st-tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
 .st-tablink { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); text-decoration: none; padding: var(--cds-pad-sm) var(--cds-pad-md); }
@@ -172,9 +172,9 @@ a { color: var(--series-1); }
     <button type="button" role="tab" id="tab-posts" aria-controls="posts" aria-selected="true">Posts</button>
     <button type="button" role="tab" id="tab-dashboard" aria-controls="dashboard" aria-selected="false">Dashboard</button>
     <a class="st-tablink" href="map.html">Map</a>
-    <a class="st-tablink" href="pencil.html">Does it pencil?</a>
-    <a class="st-tablink" href="rent-or-buy.html">Rent or buy</a>
+    <a class="st-tablink" href="neighborhoods/">Neighborhoods</a>
   </div>
+  <script src="assets/more.js"></script>
 </header>
 
 <section class="st-view" id="posts" role="tabpanel" aria-labelledby="tab-posts">
@@ -307,6 +307,7 @@ a { color: var(--series-1); }
       <div class="st-legend"><span><i data-i="0"></i>Selected neighborhood</span><span><i data-i="1"></i>Chicago metro</span></div>
       <div class="st-chart dash-skeleton" data-draw="hoodline" data-source="hoods inventory" data-col="list_price" data-fmt="usd" data-metro="chi_list_price" data-period="month" role="img" aria-label="Line chart of median list price for the selected neighborhood and the Chicago metro"></div></figure>
     <p class="st-cta">Buying or selling in one of these neighborhoods? <a href="#contact">Mike Carey</a> is a broker with Fulton Grace Realty and the DG Advisors Group, and has recent deals in each of them.</p>
+    <p>For the rest of the city, see the <a href="neighborhoods/">report for each Chicago neighborhood</a>.</p>
     <p class="st-pfoot">Source: Realtor.com Residential Data, by ZIP code · <a href="#p-hoods">Permalink</a></p>
   </article>
   <article class="st-post" id="p-mtg" data-key="mtg30">
