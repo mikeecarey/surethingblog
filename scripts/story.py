@@ -85,5 +85,6 @@ for m in (first, top, bottom, LOW, mi("2021-12"), mi("2022-12"), last):
     print(f"{im(m)}: typical {typical(m):.1f}%, price {typical(m, 'price'):,.0f}, income {typical(m, 'inc'):,.0f}, rate {rate(m):.2f}, over 30%: {sum(x > 30 for x in v)} of {len(v)} | Logan Square {L['share']:.1f}%, of city income {L['cost'] * 1200 / city(m):.1f}%, price {L['price']:,.0f}, cost {L['cost']:,.0f}, incomes {L['inc']:,.0f} and {city(m):,.0f}")
 print(f"Latest at {im(LOW)}'s rate: {typical(last, at=LOW):.1f}%; at its prices: {typical(last, price=LOW):.1f}%")
 a, b = top - first, N - 1; print("Above their", im(top), "share now:", [(ca["names"][k], share[k][a], share[k][b], ca["sold"][k]) for k in R if share[k][a] and share[k][b] > share[k][a]])
+OAK = ca["names"].index("Oakland"); o = place(OAK, last); print(f"Oakland: price {o['price']:,.0f}, {o['cost'] * 1200 / city(last):.1f}% of city income, {ca['sold'][OAK]} sales. (Households that rent, quoted in the text: Census table B25118 by tract, not in this repo.)")
 print("Lowest since January 2023:", round(min(typical(m) for m in range(mi("2023-01"), last + 1)), 1))
 print("Range now:", sorted((share[k][b], ca["names"][k], ca["sold"][k]) for k in R)[:4], sorted((share[k][b], ca["names"][k], ca["sold"][k]) for k in R)[-4:])

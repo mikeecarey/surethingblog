@@ -98,7 +98,7 @@
     var spot = function (i) { var v = at(D.share[i], last), w = D.share[i][pk]; return [mix(X1(v), X(w), sc), mix(row + swarm.y[i], Y(v), sc)]; };
 
     faint(s.dots * 2 - 1, function () {
-      faint(1 - sc * 2, function () { [0, 30, 60, 90, 120].forEach(function (v) { rule(X1(v), 24, X1(v), h - 40, v === 30 ? C.muted : C.line, 1, v === 30 ? [3, 3] : null); text(v + '%', X1(v), h - 24, { align: 'center', halo: 0 }); }); text('Share of local income to own a typical home, ' + label(last), ax1, h - 6, { align: 'right', halo: 0 }); });
+      faint(1 - sc * 2, function () { [0, 30, 60, 90, 120].forEach(function (v) { rule(X1(v), 24, X1(v), h - 40, v === 30 ? C.muted : C.line, 1, v === 30 ? [3, 3] : null); text(v + '%', X1(v), h - 24, { align: v === 120 ? 'right' : 'center', halo: 0 }); }); text('Share of local income to own a typical home, ' + label(last), ax1, h - 6, { align: 'right', halo: 0 }); });
       faint(sc * 2 - 1, function () {
         [30, 45, 60, 75, 90].forEach(function (v) { rule(X(v), yb, X(v), ya, C.line); rule(ax0, Y(v), ax1, Y(v), C.line); text(v + '%', X(v), ya + 16, { align: 'center', halo: 0 }); text(v + (v === 90 && !small ? '%' : ''), ax0 - 6, Y(v), { align: 'right', base: 'middle', halo: 0 }); });
         rule(X(lo), Y(lo), X(hy), Y(hy), C.muted, 1.5); text('July 2006', ax1, h - 6, { align: 'right', halo: 0 }); text('Today', ax0 + 6, yb + 4, { halo: 1, base: 'middle' });
