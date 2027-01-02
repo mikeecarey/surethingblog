@@ -4,6 +4,7 @@
   'use strict';
   var PAGES = [
     ['rent-or-buy.html', 'Rent or buy'],
+    ['pencil.html', 'Does it pencil?'],
     ['building.html', "What's getting built"],
     ['https://surethingindex.com', 'Sure Thing Chicago Index'],
   ];

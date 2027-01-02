@@ -39,6 +39,7 @@ jobs:
           python3 scripts/heatmap_market.py site/data || fail=1
           python3 scripts/heatmap_permits.py site/data || fail=1
           python3 scripts/heatmap_chicago.py site/data || fail=1
+          python3 scripts/pencil.py site/data || fail=1     # the "Does it pencil?" starting prices
           python3 scripts/building.py site/data || fail=1
           exit $fail
       - name: Refresh the neighborhood reports

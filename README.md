@@ -31,6 +31,7 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `data/index.json` is written by `scripts/heatmap_resale.py` in the same run as the map's file, so the two always agree. `data/places.json` (names, neighbors, other names people use) is edited by hand, and `data/shapes.json` is the map outlines from `site/data/map/geo/chi-ca.json`.
   - Hosting: its own Cloudflare Worker, `surethingindex`, with root directory `index-site` (`wrangler.jsonc`), at https://surethingindex.com.
   - The name, Sure Thing Chicago Index, appears only in `index-site/index.html`; change it there and the rest follows.
+- `site/pencil.html` + `assets/pencil.js`, `assets/pencil.css`: the "Does it pencil?" project calculator. The default costs are at the top of the page part of `pencil.js` (`TYPES`, `COMMON`); if you change one, change the table in `pencil.html` too. `scripts/pencil.py` builds its neighborhood prices and prime rate, `site/data/pencil.json`.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 

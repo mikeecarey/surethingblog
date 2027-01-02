@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does it pencil? Chicago development calculator | Sure Thing</title>
+<meta name="description" content="Enter a land price, a build cost and a sale price to see if a small Chicago building project makes money. Starts from what lots and new homes have sold for in each neighborhood.">
+<meta property="og:title" content="Does it pencil?">
+<meta property="og:description" content="See if a small Chicago building project makes money, starting from real neighborhood prices.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3a5f'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/map.css">
+<link rel="stylesheet" href="assets/pencil.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="brand"><a href="index.html">Sure Thing</a></p>
+  <nav class="tabs" aria-label="Site">
+    <a href="index.html#posts">Posts</a>
+    <a href="index.html#dashboard">Dashboard</a>
+    <a href="map.html">Map</a>
+    <a href="neighborhoods/">Neighborhoods</a>
+  </nav>
+  <script src="assets/more.js"></script>
+  <h1>Does it pencil?</h1>
+  <p class="lede">Buy a lot, build on it, sell what you built: does it make money? Pick a neighborhood to start from recent sales there, then put in your own numbers.</p>
+</header>
+
+<div class="calc">
+  <form id="form">
+    <div class="top">
+      <div><span id="types-l">What you're building</span><div class="seg" id="types" role="group" aria-labelledby="types-l"></div></div>
+      <div><label for="hood">Neighborhood</label><select id="hood"></select></div>
+    </div>
+    <div class="fields main" data-group="main"></div>
+    <details><summary>Size</summary><div class="fields" data-group="size"></div></details>
+    <details><summary>Other costs</summary><div class="fields" data-group="cost"></div></details>
+    <details><summary>Construction loan</summary><div class="fields" data-group="loan"></div></details>
+    <details><summary>Schedule</summary><div class="fields" data-group="time"></div></details>
+    <details><summary>Selling costs and profit</summary><div class="fields" data-group="sale"></div></details>
+    <div class="acts"><button type="button" id="share">Copy a link to these numbers</button><button type="button" id="reset">Start over</button><span id="shared" role="status"></span></div>
+  </form>
+
+  <div class="out">
+    <div id="verdict" class="verdictbox" aria-live="polite"><h2>Loading</h2></div>
+    <div id="rest" hidden>
+      <h3 id="levers-h"></h3>
+      <table class="plain" id="levers"></table>
+      <h3>Where the sales money goes</h3>
+      <table id="split"></table>
+      <h3>If prices or costs move</h3>
+      <table id="whatif"></table>
+      <p class="note" id="whatif-n"></p>
+      <h3>Your cash and the loan</h3>
+      <table class="plain" id="cash"></table>
+    </div>
+  </div>
+</div>
+
+<section class="method">
+  <h2>What this leaves out</h2>
+  <p>This is a first look, not a bid, an appraisal or a loan offer. It doesn't pay you for your time or your office, count income tax, or check what the zoning allows. Rentals are a different calculation, and it doesn't do those. Get real bids, and a zoning check, before you buy.</p>
+  <h3>Check the zoning first</h3>
+  <p>On a standard 25 by 125 foot lot, the city's basic limits work out to one home in RS-3, two in RT-3.5, three in RT-4 and seven in RM-5. The most floor area is about 2,800, 3,300, 3,750 and 6,250 square feet. There are <a href="https://codelibrary.amlegal.com/codes/chicago/latest/chicagozoning_il/0-0-0-48935">exceptions in the code</a>, and most basement space doesn't count.</p>
+  <details><summary>Where the starting numbers come from</summary>
+    <table class="sources">
+      <tr><th>Item</th><th>Starts at</th><th>Why</th></tr>
+      <tr><td>Land and sale prices</td><td>By neighborhood</td><td><span id="from-sales"></span></td></tr>
+      <tr><td>Build cost</td><td>$225 a sq ft</td><td>Our estimate. A Chicago contractor puts new construction at <a href="https://www.biggerpockets.com/forums/921/topics/1229056-chicago-new-construction-costs-small-multi-family">about $200 to $275</a>. It applies to all the space, basement included. High-end finishes cost more.</td></tr>
+      <tr><td>Design, permits and legal</td><td>10% of build</td><td>Our estimate.</td></tr>
+      <tr><td>Cushion for surprises</td><td>5% of build</td><td>Our estimate.</td></tr>
+      <tr><td>Clearing the site and hookups</td><td>$30,000</td><td>Our estimate. Tearing down a large building costs more.</td></tr>
+      <tr><td>Sizes and months</td><td>By project</td><td>Our estimates, apart from house sizes, which come from county records.</td></tr>
+      <tr><td>Property tax and insurance</td><td>$1,500 a month</td><td>Our estimate. Check the lot's own tax bill.</td></tr>
+      <tr><td>Loan rate</td><td>By prime rate</td><td><span id="from-rate"></span> <a href="https://eyeonhousing.org/2026/11/no-relief-credit-conditions-for-builders-still-tightening/">Home builders' survey</a>.</td></tr>
+      <tr><td>Loan size and fee</td><td>75% of cost, 1%</td><td>Our estimates. Lenders differ on both.</td></tr>
+      <tr><td>Commissions, title and closing</td><td>5% and 0.5%</td><td>Our estimates. Commissions are negotiable.</td></tr>
+      <tr><td>Profit you need</td><td>15% of sales</td><td>Our estimate. Nationally, builders averaged <a href="https://eyeonhousing.org/2025/01/cost-of-constructing-a-home-in-2024/">11% profit plus 5.7% for overhead</a> in 2024.</td></tr>
+      <tr><td>Transfer taxes</td><td>0.75% and 0.45%</td><td><a href="https://chicago.gov/city/en/depts/fin/supp_info/revenue/tax_list/real_property_transfertax.html">City</a>, <a href="https://www.illinoisrealtors.org/wp-content/uploads/2024/01/TransferTax_OneSheet_JAN2024.pdf">county and state</a> rates. You pay the first when you buy the land, and the second when you sell.</td></tr>
+      <tr><td>Teardown charge</td><td>$20,000 a home</td><td><a href="https://www.chicago.gov/NWSPreservation">City rule</a> near the 606 trail and in Pilsen, at least $60,000 a building, through 2029.</td></tr>
+    </table>
+  </details>
+  <details><summary>How the math works</summary>
+    <p>It runs month by month. Your cash goes in first, then the loan. The land is paid for on day one, design and permits are spread over the permit months, and building costs are spread evenly over the building months. Interest is added to the loan. Homes close evenly over the selling months, and each closing pays the loan down. Profit is what's left after every cost, before income tax.</p>
+  </details>
+  <p class="src">Sources: Cook County Assessor parcel sales and property characteristics; Federal Reserve prime rate, from FRED; City of Chicago; National Association of Home Builders.</p>
+  <p class="src">By <a href="index.html#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty.</p>
+</section>
+</div>
+<div id="dock" class="off" aria-hidden="true"></div>
+<script src="assets/pencil.js"></script>
+</body>
+</html>
