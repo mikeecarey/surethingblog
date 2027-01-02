@@ -17,6 +17,8 @@ Source: Cook County Assessor parcel sales since 2000 (arm's-length, one home, $3
 4. An index has no dollar level. Every home's latest sale since 2000 is brought to today with its neighborhood's index; the median is
    the typical home's price, and the index carries it back. So the mix of homes never changes.
 
+Also writes index-site/data/index.json, the same index for the charts website; see charts().
+
 Checked 2027-01 (average of 2000 = 100): the city's condos stand at 185 against 200 for Case-Shiller's metro Chicago condo index, which
 followed the same path through the 2006 peak and 2012 low.
 """
@@ -91,20 +93,33 @@ def area(z, C, sd, N):
         A, v = normal(a, b, huber(np.abs(y - (x[b] - x[a])) / sd) / sd ** 2, y, N); x = np.linalg.solve(A + SMOOTH * D.T @ D, v)
     return C + x - (C + x)[0], np.linalg.inv(A + SMOOTH * D.T @ D)
 
+def charts(MAP, ids, out, C, paths, mid, end):
+    """The charts website's copy (index-site/data/index.json): the same paths as index numbers, average of 2000 = 100, one line a place.
+    Written in the same run as chi-resale.json, and worked out the same way between periods, so the map and the charts always agree."""
+    to = os.path.join(MAP, "..", "..", "..", "index-site", "data")
+    if not os.path.isdir(to): return
+    months = np.arange(mid[0], end + 1); skip = FIRST - mid[0]
+    level = lambda x: [round(float(v), 1) for v in np.exp(np.interp(months, mid, x) - x[:4].mean()) * 100]
+    change = lambda x: [round(float(v), 1) for v in (np.exp(np.interp(months[skip:], mid[4:], x[4:] - x[:-4])) - 1) * 100]
+    rows = [{"id": "chicago", "index": level(C), "yoy": change(C), "pairs": sum(out["pairs"])}]
+    for k, i in enumerate(ids): rows.append({"id": i, "pairs": out["pairs"][k], **({"index": level(paths[i]), "yoy": out["yoy"][k], "price": out["price"][k], "err": out["err"][k]} if i in paths else {})})
+    ym = lambda m: f"{m // 12}-{m % 12 + 1:02d}"; line = lambda v: json.dumps(v, separators=(",", ":"))
+    open(os.path.join(to, "index.json"), "w").write('{"from":"%s","later":"%s","through":"%s","places":[\n%s\n]}\n' % (ym(mid[0]), ym(FIRST), ym(end), ",\n".join(map(line, rows))))
+
 def update(MAP, end, data=None):
     load = lambda f: json.load(open(os.path.join(MAP, f))); ids = load("afford/ca.json")["ids"]; s, pins = data or download()
     s, p, N = pairs(prepare(s, pins, load("chicago/areas.json")["tract_ca"]), end)
     if len(p) < 150000: raise SystemExit(f"resale index: only {len(p)} pairs")
     C, sd = city(p, N); p = p.assign(sd=sd); years = list(range(2000, end // 12 + 1)); mid = end - 1 - 3 * np.arange(N)[::-1]; months = np.arange(FIRST, end + 1)
-    homes = s[~s.lender].drop_duplicates("pin", keep="last"); out = {"from": f"{FIRST // 12}-{FIRST % 12 + 1:02d}", "years": years, "price": [], "condo": [], "pairs": [], "since": [], "yoy": [], "err": []}
+    homes = s[~s.lender].drop_duplicates("pin", keep="last"); out = {"from": f"{FIRST // 12}-{FIRST % 12 + 1:02d}", "years": years, "price": [], "condo": [], "pairs": [], "since": [], "yoy": [], "err": []}; paths = {}
     for i in ids:
         z = p[p.ca == i]; h = homes[homes.ca == i]; out["pairs"].append(len(z))
         if len(z) < LEAST: out["price"].append([None] * len(months)); out["condo"].append([None] * len(years)); out["since"].append(None); out["yoy"].append([None] * len(months)); out["err"].append(None); continue
-        x, V = area(z, C, z.sd.values, N); now = (h.price * np.exp(x[-1] - x[h.t.values])).median()
+        x, V = area(z, C, z.sd.values, N); paths[i] = x; now = (h.price * np.exp(x[-1] - x[h.t.values])).median()
         out["price"].append([int(round(v / 1000)) for v in now * np.exp(np.interp(months, mid, x) - x[-1])]); out["condo"].append([int(round((h["class"] == "299").mean() * 100))] * len(years))
         out["since"].append(int(round((np.exp(x[-1] - x[:4].mean()) - 1) * 100))); out["yoy"].append([round(float(v), 1) for v in (np.exp(np.interp(months, mid[4:], x[4:] - x[:-4])) - 1) * 100])      # three months against the same three a year before
         out["err"].append(round(float(1.645 * np.sqrt(V[-1, -1] + V[-5, -5] - 2 * V[-1, -5]) * 100), 1))      # 90% margin on the latest change, in points
-    t = json.dumps(out, separators=(",", ":")); f = os.path.join(MAP, "past", "chi-resale.json"); open(f, "w").write(t)
+    t = json.dumps(out, separators=(",", ":")); f = os.path.join(MAP, "past", "chi-resale.json"); open(f, "w").write(t); charts(MAP, ids, out, C, paths, mid, end)
     print(f"resale index: {len(p)} pairs, {sum(v is not None for v in out['since'])} neighborhoods, city {np.exp(C[-1] - C[:4].mean()):.2f} times 2000"); return out, p, C, N
 
 if __name__ == "__main__":
