@@ -93,29 +93,30 @@
     var pad = 130, Z = [L.box[0] - pad * 2.2, L.box[1] - pad, L.box[2] + pad * 2.2, L.box[3] + pad], z = ease(s.zoom), full = Math.min((W - 8) / B[2], (h - 8) / B[3]), near = Math.min((W - 8) / (Z[2] - Z[0]), (h - 8) / (Z[3] - Z[1]));
     var k = full * Math.pow(near / full, z), fx = z ? (1 / full - 1 / k) / (1 / full - 1 / near) : 0, mx = mix(B[2] / 2, (Z[0] + Z[2]) / 2, fx), my = mix(B[3] / 2, (Z[1] + Z[3]) / 2, fx), px = function (x) { return W / 2 + (x - mx) * k; }, py = function (y) { return h / 2 + (y - my) * k; };
     // Where the dots go: one row, then today against July 2006
-    var big = small ? clamp(W / 62, 5, 7) : clamp(W / 62, 6, 14), r = mix(big, Math.min(big, small ? 5 : 8), ease(s.scat)), ax0 = small ? 26 : 44, ax1 = W - 14, max = 150, X = function (v) { return mix(ax0, ax1, v / max); }, pk = mi('2006-07') - mi(D.from), dotsAt = ease(clamp(s.dots, 0, 1)), sc = ease(s.scat);
-    var X1 = function (v) { return mix(ax0, ax1, v / 120); }, ya = h - 42, yb = 14, Y = function (v) { return mix(ya, yb, v / max); }, row = h * .5; if (!swarm || swarm.W !== W || swarm.r !== big) swarm = { W: W, r: big, y: bees(D.share.map(function (a) { return a[last]; }), X1, big) };
+    var big = small ? clamp(W / 62, 5, 7) : clamp(W / 62, 6, 14), r = mix(big, Math.min(big, small ? 6 : 10), ease(s.scat)), ax0 = small ? 26 : 44, ax1 = W - 14, lo = 15, hx = 105, hy = 90, OUT = D.names.indexOf('Oakland'), X = function (v) { return mix(ax0, ax1, (v - lo) / (hx - lo)); }, pk = mi('2006-07') - mi(D.from), dotsAt = ease(clamp(s.dots, 0, 1)), sc = ease(s.scat);
+    var X1 = function (v) { return mix(ax0, ax1, v / 120); }, ya = h - 42, yb = 14, Y = function (v) { return mix(ya, yb, (v - lo) / (hy - lo)); }, row = h * .5; if (!swarm || swarm.W !== W || swarm.r !== big) swarm = { W: W, r: big, y: bees(D.share.map(function (a) { return a[last]; }), X1, big) };
     var spot = function (i) { var v = at(D.share[i], last), w = D.share[i][pk]; return [mix(X1(v), X(w), sc), mix(row + swarm.y[i], Y(v), sc)]; };
 
     faint(s.dots * 2 - 1, function () {
       faint(1 - sc * 2, function () { [0, 30, 60, 90, 120].forEach(function (v) { rule(X1(v), 24, X1(v), h - 40, v === 30 ? C.muted : C.line, 1, v === 30 ? [3, 3] : null); text(v + '%', X1(v), h - 24, { align: 'center', halo: 0 }); }); text('Share of local income to own a typical home, ' + label(last), ax1, h - 6, { align: 'right', halo: 0 }); });
       faint(sc * 2 - 1, function () {
-        [0, 30, 60, 90, 120, 150].forEach(function (v) { rule(X(v), yb, X(v), ya, C.line); rule(ax0, Y(v), ax1, Y(v), C.line); text(v + '%', X(v), ya + 16, { align: v === 150 ? 'right' : 'center', halo: 0 }); if (v) text(v, ax0 - 6, Y(v), { align: 'right', base: 'middle', halo: 0 }); });
-        rule(X(0), Y(0), X(max), Y(max), C.muted, 1.5); text('July 2006', ax1, h - 6, { align: 'right', halo: 0 }); text('Today', ax0 + 6, yb + 4, { halo: 1, base: 'middle' });
-        text('Harder than in 2006', X(small ? 22 : 40), Y(112), { color: C.fg, size: 13 }); text('Easier than in 2006', X(88), Y(22), { color: C.fg, size: 13 });
+        [30, 45, 60, 75, 90].forEach(function (v) { rule(X(v), yb, X(v), ya, C.line); rule(ax0, Y(v), ax1, Y(v), C.line); text(v + '%', X(v), ya + 16, { align: 'center', halo: 0 }); text(v + (v === 90 && !small ? '%' : ''), ax0 - 6, Y(v), { align: 'right', base: 'middle', halo: 0 }); });
+        rule(X(lo), Y(lo), X(hy), Y(hy), C.muted, 1.5); text('July 2006', ax1, h - 6, { align: 'right', halo: 0 }); text('Today', ax0 + 6, yb + 4, { halo: 1, base: 'middle' });
+        text('Harder than in 2006', X(small ? 24 : 35), Y(78), { color: C.fg, size: 13 }); text('Easier than in 2006', X(small ? 66 : 75), Y(24), { color: C.fg, size: 13 });
+        text('Not shown: Oakland, ' + pct(D.share[OUT][pk]) + ' then and ' + pct(D.share[OUT][last]) + ' now', ax0, h - 6, { size: small ? 11 : 12, halo: 0 });
       });
     });
     faint(s.map, function () {
       S.forEach(function (o, i) {
         var v = at(D.share[i], s.m), path = new Path2D(), d = dotsAt > 0 ? spot(i) : null; o.p.forEach(function (p, j) { var x = px(p[0]), y = py(p[1]); if (d) { x = mix(x, d[0] + o.arc[j][0] * r, dotsAt); y = mix(y, d[1] + o.arc[j][1] * r, dotsAt); } j ? path.lineTo(x, y) : path.moveTo(x, y); }); path.closePath();
-        ctx.save(); if (z && i !== D.logan) ctx.globalAlpha *= mix(1, .35, z); ctx.fillStyle = shade(v); ctx.fill(path); ctx.strokeStyle = C.bg; ctx.lineWidth = dotsAt ? mix(.8, 1.2, dotsAt) : .8; ctx.stroke(path);
+        if (i === OUT && sc > .98) return; ctx.save(); if (i === OUT) ctx.globalAlpha *= 1 - sc; if (z && i !== D.logan) ctx.globalAlpha *= mix(1, .35, z); ctx.fillStyle = shade(v); ctx.fill(path); ctx.strokeStyle = C.bg; ctx.lineWidth = dotsAt ? mix(.8, 1.2, dotsAt) : .8; ctx.stroke(path);
         if (sc > .5 && D.share[i][last] > D.share[i][pk]) { ctx.globalAlpha *= sc * 2 - 1; ctx.strokeStyle = C.fg; ctx.lineWidth = 2; ctx.stroke(path); } ctx.restore(); hits.push({ i: i, path: path, v: v });
       });
       if (z > .3) faint(z * 1.4 - .4, function () { ctx.strokeStyle = C.fg; ctx.lineWidth = 2.5; ctx.stroke(hits[D.logan].path); text('Logan Square', px(L.cx), py(L.cy), { align: 'center', base: 'middle', bold: 1, size: 15, color: C.fg }); });
     });
     faint(s.dots * 3 - 2, function () {
       faint(1 - sc * 2, function () { [['Pullman', -1, 'right'], ['Lincoln Park', -1, 'center'], ['Logan Square', 1, 'center'], ['Oakland', -1, 'right']].forEach(function (a) { var i = D.names.indexOf(a[0]), p = spot(i), col = swarm.y.reduce(function (m, y, j) { var q = X1(D.share[j][last]); return Math.abs(q - p[0]) < 48 + r ? Math.max(m, a[1] * y) : m; }, 0), y = row + a[1] * (col + r + 20); rule(p[0], p[1] + a[1] * r, p[0], y, C.fg); text(a[0], p[0], y + a[1] * 9, { align: a[2], base: 'middle', color: C.fg, size: 13 }); }); });
-      faint(sc * 2 - 1, function () { [['Lincoln Park', -1, small ? -44 : -16], ['Logan Square', 1, 16]].forEach(function (a) { var p = spot(D.names.indexOf(a[0])), x = p[0] + a[1] * (small && a[1] < 0 ? 4 : 22); rule(p[0] + a[1] * r * .7, p[1] + (a[2] > 0 ? 1 : -1) * r * .7, x, p[1] + a[2], C.fg); text(a[0], x + a[1] * 4, p[1] + a[2], { align: a[1] > 0 ? 'left' : 'right', base: 'middle', color: C.fg, size: 13 }); }); });
+      faint(sc * 2 - 1, function () { [['Lincoln Park', -1, -10], ['Logan Square', 1, 26], ['Near South Side', 1, 18]].concat(small ? [] : [['Morgan Park', -1, -30], ['Austin', -1, -26], ['Washington Park', -1, 18], ['East Garfield Park', -1, -20]]).forEach(function (a) { var p = spot(D.names.indexOf(a[0])), x = p[0] + a[1] * (small ? 14 : 22); rule(p[0] + a[1] * r * .7, p[1] + (a[2] > 0 ? 1 : -1) * r * .7, x, p[1] + a[2], C.fg); text(a[0], x + a[1] * 4, p[1] + a[2], { align: a[1] > 0 ? 'left' : 'right', base: 'middle', color: C.fg, size: 13 }); }); });
     });
   }
 
