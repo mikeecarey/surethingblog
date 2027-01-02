@@ -93,7 +93,7 @@ footer { border-top: 1px solid var(--rule); font-size: 14px; color: var(--soft);
 footer a { color: inherit; }
 footer p { max-width: 62em; }
 @media (max-width: 760px) {
-  .top nav { margin: 0; order: 2; gap: 18px; }
+  .top nav { margin: 0; order: 2; gap: 0 16px; flex-wrap: wrap; font-size: 15px; } .top nav span { display: none; } .top nav a:last-child { display: inline-block; } .top nav a:last-child::first-letter { text-transform: uppercase; }
   .find { flex: 1 1 100%; order: 3; }
   .two { grid-template-columns: minmax(0, 1fr); }
   .seg { margin: 0; width: 100%; } .seg button { flex: 1; padding: 0 4px; }
