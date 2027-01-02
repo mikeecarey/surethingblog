@@ -123,6 +123,10 @@ for d in sorted(m30):
                      spread=rnd(m30[d] - t) if t is not None else None))
 rates = write("rates", rows, ids)
 
+# ---------- what insurers charge for home insurance (monthly producer price index): brings the map's premiums up to date ----------
+ids = ["PCU9241269241262"]
+write("insurance", [dict(date=d, index=v) for d, v in sorted(load(ids[0]).items())], ids, start="2018-01-01")
+
 # ---------- quarterly housing finance & tenure ----------
 ids = ["DRSFRMACBS", "RHORUSQ156N", "RRVRUSQ156N", "PRFI", "GDP", "HHMSDODNS", "TNWBSHNO", "A191RL1Q225SBEA"]
 S = {i: load(i) for i in ids}

@@ -47,13 +47,7 @@ KIND = lambda c: "condo" if c == "299" else ("flats" if c in ("211", "212") else
 def county_stamp():
     return {i: json.loads(subprocess.run(["curl", "-sS", "-m", "60", "--retry", "3", "--fail", f"{COUNTY}api/views/{i}.json"], capture_output=True, check=True).stdout)["rowsUpdatedAt"] for i in (SALES, PINS)}
 
-def change(now, before, keys):
-    """Median price change with the mix of condos, flats and houses held still."""
-    a, b = (x.groupby(keys + ["kind"]).price.agg(["median", "size"]) for x in (now, before))
-    j = a.join(b, rsuffix="_b", how="inner"); j = j[(j["size"] >= 5) & (j["size_b"] >= 5)]
-    j["l"] = np.log(j["median"] / j.median_b) * j["size"]
-    g = j.groupby(level=0); n = g["size"].sum(); least = np.minimum(n, g["size_b"].sum())
-    return ((np.exp(g.l.sum() / n) - 1) * 100).where(least >= 20)     # fewer than 20 sales in either year is mostly noise
+from heatmap_past import change
 
 def sales():
     pins = table(f"{COUNTY}resource/{PINS}.csv", select="pin,class,census_block_geoid,chicago_community_area_num",
@@ -61,7 +55,7 @@ def sales():
     pins["pin"] = pins.pin.str.zfill(14); pins["bg"] = pins.census_block_geoid.str[:12]; pins["tract"] = pins.bg.str[:11]
     pins["ca"] = pins.chicago_community_area_num.astype(float).astype(int).astype(str)
     pins = pins[~pins["class"].isin(["200", "201", "241", "290"])].drop_duplicates("pin")   # not homes
-    first = f"{dt.date.today().year - 3}-01-01"
+    first = f"{dt.date.today().year - 5}-01-01"      # two years of months, each against the 12 before it and a year earlier
     s = table(f"{COUNTY}resource/{SALES}.csv", select="pin,class,sale_date,sale_price,doc_no,num_parcels_sale,sale_filter_same_sale_within_365,sale_filter_deed_type",
               where=f"sale_date>='{first}' and starts_with(township_code,'7') and starts_with(class,'2') and sale_price>=30000")
     s["price"] = s.sale_price.astype(float); s["n"] = pd.to_numeric(s.num_parcels_sale, errors="coerce").fillna(1)
@@ -80,19 +74,24 @@ def sales():
         g = pd.DataFrame({"homes": pins.groupby(lv).size()})
         g["sold"] = now.groupby(lv).size(); g["sold"] = g.sold.fillna(0)
         g["price"] = now.groupby(lv).price.median().where(g.sold >= 5)
+        g["condo"] = (now[now.kind == "condo"].groupby(lv).size().reindex(g.index).fillna(0) / g.sold * 100).where(g.sold >= 5)      # for HOA fees in the affordability measure
         if lv != "bg": g["yoy"] = change(now, was, [lv])
         else: g["yoy"] = out["tract_yoy"].reindex(g.index.str[:11]).values     # a block group is too small; use its tract's
         if lv == "tract": out["tract_yoy"] = g.yoy
         g["pace"] = (g.sold / g.homes * 100).where(g.homes >= 50)
-        out[lv] = {"ids": g.index.tolist(), "homes": lst(g.homes, 0), "sold": lst(g.sold, 0), "price": lst(g.price, 0), "yoy": lst(g.yoy, 1), "pace": lst(g.pace, 1)}
+        out[lv] = {"ids": g.index.tolist(), "homes": lst(g.homes, 0), "sold": lst(g.sold, 0), "price": lst(g.price, 0), "yoy": lst(g.yoy, 1), "pace": lst(g.pace, 1), "condo": lst(g.condo, 0)}
     del out["tract_yoy"]
+    import heatmap_past; heatmap_past.chicago(MAP, s, end)      # the Affordability tab's past prices
     print("chicago: sales through", out["through"], out["city"])
     return out
 
-path = os.path.join(OUT, "sales.json"); stamp = county_stamp()
+LATE = None; path = os.path.join(OUT, "sales.json"); stamp = county_stamp()
 old = json.load(open(path)) if os.path.exists(path) else {}
-if old.get("stamp") != stamp or "--force" in sys.argv:
-    S = {"stamp": stamp, **sales()}; write("sales.json", S)
+if old.get("stamp") != stamp or "condo" not in old["ca"] or "--force" in sys.argv:
+    S = {"stamp": stamp, **sales()}
+    try: import heatmap_resale; t = S["through"]; heatmap_resale.update(MAP, int(t[:4]) * 12 + int(t[5:]) - 1)      # the same-home price index
+    except (Exception, SystemExit) as e: S["stamp"] = None; LATE = f"resale index not updated, will retry next run: {e!r}"      # the rest of the layer goes ahead
+    write("sales.json", S)
 else: S = old; print("chicago: county sales unchanged")
 
 WORDS = {w: i + 1 for i, w in enumerate("ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE".split())}
@@ -186,7 +185,7 @@ for lv in ("ca", "tract", "bg"):
     d["local"] = pd.Series(q, d.index[ok]).reindex(d.index)
     d["score"] = np.where(d.local.notna(), .6 * d.zipscore + .4 * d.local, d.zipscore)
     d.loc[d.units < 50, "score"] = np.nan      # parks, airports, rail yards
-    cols = {"score": 0, "zipscore": 0, "local": 0, "price": 0, "yoy": 1, "mos": 1, "dom": 0, "cut": 1, "sold": 0, "pace": 1, "vac": 1, "rent": 0, "rent_yoy": 1, "added": 0, "removed": 0, "build": 1, "units": 0}
+    cols = {"score": 0, "zipscore": 0, "local": 0, "price": 0, "yoy": 1, "mos": 1, "dom": 0, "cut": 1, "sold": 0, "pace": 1, "condo": 0, "vac": 1, "rent": 0, "rent_yoy": 1, "added": 0, "removed": 0, "build": 1, "units": 0}
     o = {"ids": ids, "ca": [i if lv == "ca" else (where["bg_ca"] if lv == "bg" else where["tract_ca"]).get(i) for i in ids]}
     if lv == "ca": o["names"] = [names[i] for i in ids]
     for c, nd in cols.items(): o[c] = lst(d[c], nd)
@@ -195,3 +194,30 @@ pt = p[(p.permit_type == "PERMIT - NEW CONSTRUCTION") & (p.u > 0)]
 case = lambda s: " ".join(w if re.match(r"\d", w) else w.capitalize() for w in str(s).split())
 write("permits.json", {"since": str(since), "through": newest, "rows": [[int(r.x), int(r.y), r.u, r.day, int(r.est), f"{r.street_number} {r.street_direction} {case(r.street_name)}".replace("nan ", "")] for r in pt.itertuples()]})
 write("meta.json", meta)
+
+# Who is building each one, and the rest of the city's record, in the same order as permits.json. Shown when a dot is clicked
+COMPANY = re.compile(r"\b(LLC|L\.? ?L\.? ?C|LLP|INC|CORP\w*|LP|LTD|TRUST\w*|TR|COMPANY|CO|HOMES?|CITY|CHICAGO|DEVELOP\w*|DEV|GROUP|PROPERT\w*|HOUSING|CONSTRUCT\w*|CONST|BUILD\w*|INVEST\w*|HOLDINGS?|CAPITAL|PARTNERS\w*|VENTURES?|REAL|REALTY|ESTATES?|MANAGEMENT|MGMT|ENTERPRISES?|SERVICES?|CHURCH|UNIVERSITY|FOUNDATION|ASSOC\w*|BANK|FUND|SERIES|LAND|DESIGN\w*|ARCHITECT\w*|STUDIO|CONTRACT\w*|CENTER|PARK|AUTHORITY|COUNTY|DEPARTMENT|DEPT|HABITAT)\b|\d|&", re.I)
+KEEP = {"LLC", "LLP", "LP", "II", "III", "IV", "JR", "SR", "N", "S", "E", "W", "NW", "SW", "NE", "SE", "USA", "US", "DBA"}
+def name(s):
+    s = re.sub(r"\s+", " ", str(s)).strip(" ,"); m = re.fullmatch(r"([^,]+), ([^,]+)", s)
+    if m and not COMPANY.search(s): s = f"{m[2]} {m[1]}"      # KURDZIEL, ZENON
+    return " ".join(w if w.strip(".,") in KEEP or "." in w[:-1] or not re.search("[AEIOUY]", w) else re.sub(r"[A-Z]+", lambda x: x[0] if len(x[0]) == 1 else x[0].capitalize(), w).replace("'S", "'s") for w in s.upper().split())
+plain = lambda s: re.sub(r"\W", "", s).upper()      # the same company can be listed twice with different commas
+def people():
+    c = table(f"{CITY}resource/{PERMITS}.csv", where=f"issue_date>='{since}' and permit_type='PERMIT - NEW CONSTRUCTION'",
+              select="id,permit_,permit_status,permit_milestone,application_start_date,reported_cost,pin_list,ward,work_description," + ",".join(f"contact_{i}_{k}" for i in range(1, 16) for k in ("type", "name"))).fillna("").drop_duplicates("id").set_index("id")
+    for i in pt.id:
+        if i not in c.index: yield None; continue
+        r = c.loc[i]; who = {"o": [], "b": [], "a": []}
+        for k in range(1, 16):
+            t, n = r[f"contact_{k}_type"], r[f"contact_{k}_name"]
+            if not n: continue
+            # People building a home to live in aren't named
+            shown = "Owner-occupant (a private person)" if t == "OWNER OCCUPIED" and not COMPANY.search(n) else name(n)
+            for key, ok in (("o", t.startswith("OWNER")), ("b", "GENERAL CONTRACTOR" in t), ("a", "ARCHITECT" in t)):
+                if ok and plain(shown) not in map(plain, who[key]): who[key].append(shown)
+        cost = float(r.reported_cost or 0)
+        yield [r.permit_, who["o"], who["b"], who["a"], int(cost) if cost >= 1000 else None, r.application_start_date[:10], (r.permit_milestone or r.permit_status).capitalize(), r.ward,
+               [re.sub(r"\D", "", q) for q in re.split(r"[|,; ]+", r.pin_list) if len(re.sub(r"\D", "", q)) in (10, 14)][:3], re.sub(r"\s+", " ", r.work_description).strip()]
+write("permit_info.json", {"rows": list(people())})
+if LATE: raise SystemExit(LATE)

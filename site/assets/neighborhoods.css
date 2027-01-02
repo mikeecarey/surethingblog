@@ -1,0 +1,53 @@
+/* Neighborhood reports. Loads after map.css, which holds the colors and base styles. */
+:root { --k-condo: #1f5fa8; --k-flats: #d1495b; --k-house: #2a9d8f; }
+@media (prefers-color-scheme: dark) { :root { --k-condo: #4a8fdc; --k-flats: #dd5f74; --k-house: #35a597; } }
+/* the map's ten score colors */
+.b0 { --c: var(--d0); } .b1 { --c: color-mix(in lab, var(--d1) 66.7%, var(--d0)); } .b2 { --c: color-mix(in lab, var(--d2) 33.3%, var(--d1)); } .b3 { --c: var(--d2); } .b4 { --c: color-mix(in lab, var(--d3) 66.7%, var(--d2)); }
+.b5 { --c: color-mix(in lab, var(--d4) 33.3%, var(--d3)); } .b6 { --c: var(--d4); } .b7 { --c: color-mix(in lab, var(--d5) 66.7%, var(--d4)); } .b8 { --c: color-mix(in lab, var(--d6) 33.3%, var(--d5)); } .b9 { --c: var(--d6); } .bx { --c: var(--land); }
+.hood { max-width: 1120px; }
+.hood .crumb { margin: 0 0 4px; font-size: 14px; }
+.hood header .where { color: var(--muted); font-size: 14px; margin: 0 0 20px; max-width: 60em; }
+.report { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px 48px; align-items: start; }
+.hood .scorerow { margin-top: 0; }
+.hood .scale { margin-bottom: 4px; } .hood .scale i { background: var(--c); }
+.ends { display: flex; justify-content: space-between; margin: 0 0 20px; font-size: 13px; color: var(--muted); }
+.read { font-size: 17px; line-height: 1.6; max-width: 40em; } .read p { margin: 0 0 14px; }
+.read b { font-variant-numeric: tabular-nums; }
+.hood main h2 { font: 400 23px/1.25 Georgia, "Iowan Old Style", "Times New Roman", serif; margin: 28px 0 8px; }
+.hood main h3 { font-size: 15px; margin: 20px 0 4px; }
+.hood figure { margin: 24px 0; } .hood figcaption, .fine { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.plot { position: relative; } .plot svg { display: block; width: 100%; height: auto; } .plot .slim { display: none; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; font-size: 13px; color: var(--muted); } .keys i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--k); }
+.condo { --k: var(--k-condo); } .flats { --k: var(--k-flats); } .house { --k: var(--k-house); }
+.chart text { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; } .chart .end { fill: var(--fg); font-weight: 600; }
+.grid { stroke: var(--line); } .ln { fill: none; stroke: var(--k); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .pt { fill: var(--k); stroke: var(--bg); stroke-width: 2; }
+.cross { stroke: var(--muted); }
+.chart details { margin-top: 8px; font-size: 14px; } .chart summary { cursor: pointer; color: var(--accent); }
+.area svg { border: 1px solid var(--line); border-radius: 6px; background: var(--land); }
+.area path { fill: var(--c); stroke: var(--edge); stroke-width: .6; }
+.area .out { fill: var(--bg); stroke: none; opacity: .66; }
+.area .st { fill: none; stroke: var(--fg); stroke-width: .8; opacity: .3; } .area .hw { stroke-width: 2; opacity: .45; }
+.area .edge { fill: none; stroke: var(--pick); stroke-width: 2.2; stroke-linejoin: round; }
+.labels text { font-size: 12px; fill: var(--fg); paint-order: stroke; stroke: var(--halo); stroke-width: 3px; }
+.dots circle { fill: var(--dot); fill-opacity: .78; stroke: var(--bg); stroke-width: 1.5; }
+.nums { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.nums th { text-align: left; font-weight: 400; } .nums td, .nums thead th:not(:first-child) { text-align: right; white-space: nowrap; padding-left: 12px; }
+.nums thead th { color: var(--muted); font-size: 13px; } .nums th, .nums td { padding-top: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.nums small, .all small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.side td:nth-child(2) { font-weight: 600; } .side td:nth-child(3) { color: var(--muted); }
+.side .grp th { padding-top: 16px; font-weight: 600; }
+.card { margin: 24px 0; padding: 14px 16px; background: var(--soft); border-radius: 6px; } .card p { margin: 6px 0 0; }
+.near { list-style: none; margin: 8px 0 0; padding: 0; } .near li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); } .near span { font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; background: var(--c); }
+.hood .find { margin: 0 0 14px; max-width: 340px; } .hood .find input { font-size: 16px; }
+.scroll { overflow-x: auto; }
+.all { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.all th, .all td { padding: 8px 0 8px 14px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; vertical-align: top; }
+.all th:first-child { text-align: left; padding-left: 0; white-space: normal; font-weight: 600; } .all small { font-weight: 400; }
+.all button { border: 0; background: none; padding: 4px 0; color: var(--muted); font-size: 13px; font-weight: 400; } .all button:hover { color: var(--fg); }
+.all [aria-sort] button { color: var(--fg); font-weight: 600; } .all [aria-sort="ascending"] button::after { content: " ↑"; } .all [aria-sort="descending"] button::after { content: " ↓"; }
+@media (max-width: 900px) { .report { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .plot .wide { display: none; } .plot .slim { display: block; } .chart text { font-size: 12px; } .labels text { font-size: 17px; }
+  .all th:nth-child(5), .all td:nth-child(5), .all th:nth-child(6), .all td:nth-child(6) { display: none; } .all { font-size: 14px; } .all th, .all td { padding-left: 10px; }
+}

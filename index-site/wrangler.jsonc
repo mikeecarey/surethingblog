@@ -1,0 +1,6 @@
+// Cloudflare hosting for surethingindex.com. The Worker in the dashboard must have this same name, with "index-site" as its root directory.
+{
+  "name": "surethingindex",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
