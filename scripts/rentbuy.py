@@ -21,7 +21,7 @@ import io, json, os, re, subprocess, sys
 import pandas as pd
 OUT = sys.argv[1]; PATH = os.path.join(OUT, "rentbuy.json")
 Z = "https://files.zillowstatic.com/research/public_csvs/"
-FILES = {str(n): f"zhvi/Zip_zhvi_bdrmcnt_{n}_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv" for n in (1, 2, 3)}
+FILES = {str(n): f"zhvi/Zip_zhvi_bdrmcnt_{n}_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv" for n in (1, 2, 3, 4)}
 FILES["rent"] = "zori/Zip_zori_uc_sfrcondomfr_sm_month.csv"
 ENOUGH = .5     # share of a neighborhood's homes that must be in ZIP codes Zillow covers
 load = lambda p: json.load(open(os.path.join(OUT, p)))
@@ -54,15 +54,17 @@ def neighborhoods():
         for n in "123":
             fee, share, ins, ratio, sample = e[n]; zillow = area(ca, got[n][0]); census = area(ca, Q[n] * lift)
             two = [v for v in (asking and asking * ratio, census) if v]; rent = sum(two) / len(two) if two else None
-            for kind in ("condo", "house"):
-                m = e.get(kind, {}).get(n)
-                if not m or not zillow or not rent: continue
-                x = {"price": int(round(zillow * m[0], -3)), "rent": int(round(rent * m[1], -1)), "typical": int(round(rent, -1)), "ins": m[2] if kind == "house" else ins}
-                if kind == "condo": x["fee"] = fee
+            m = e.get("condo", {}).get(n)
+            if m and zillow and rent:
+                x = {"price": int(round(zillow * m[0], -3)), "rent": int(round(rent * m[1], -1)), "typical": int(round(rent, -1)), "ins": ins, "fee": fee}
                 if sample < 60: x["thin"] = 1      # too few rentals this size surveyed nearby to be sure of the rent
-                r.setdefault(kind, {})[n] = x
+                r.setdefault("condo", {})[n] = x
+        if rent: r["typical3"] = int(round(rent, -1))
+        m = e.get("house", {}).get("4"); zillow = area(ca, got["4"][0])       # the standard house, against Zillow's 4-bedroom value and the typical 3-bedroom rent
+        if m and zillow and rent:
+            r["house"] = {"4": {"price": int(round(zillow * m[0], -3)), "rent": int(round(rent * m[1], -1)), "ins": m[2], **({"thin": 1} if m[3] else {})}}
         rows.append(r)
-    return {"values": got["2"][1], "rents": got["rent"][1], "tax": {k: c[k] for k in ("tax_year", "tax_rate", "equalizer", "exemption")}, "census": c["census"], "spec": c["spec"], "garage": c["garage"], "areas": rows}
+    return {"values": got["2"][1], "rents": got["rent"][1], "tax": {k: c[k] for k in ("tax_year", "tax_rate", "equalizer", "exemption")}, "census": c["census"], "spec": c["spec"], "garage": c["garage"], "asks": c.get("asks"), "areas": rows}
 
 def main():
     old = load("rentbuy.json") if os.path.exists(PATH) else {}
