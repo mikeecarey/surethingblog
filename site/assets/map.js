@@ -116,7 +116,7 @@
         r.loan = r.price * loan; r.tax = r.price * tax / 1200; r.ins = ins * up / 12; r.pays = pay; r.fee = fee; r.hoa = pay * fee / 100; r.all = r.loan + r.tax + r.ins + r.hoa; r.afford = r.all * 1200 / inc; return r;
       }
       own.ids.forEach(function (id, k) { var r = t[id]; if (!r) return; var c = own.tax ? k : at[chicago ? '17031' : own.county[k]], from = own.tax ? own : a[1]; cost(r, own.inc[k], c == null ? null : from.tax[c], c == null ? null : from.ins[c], chicago ? r.condo : own.pay[k], own.fee[k]); if (own.near) { r.near = own.near[k]; r.miles = own.miles[k]; r.metro = own.metros[own.metro[k]]; r.city = own.cities && own.cities[own.city[k]]; } });
-      if (a[6]) { info.resale = true; own.ids.forEach(function (id, k) { var r = t[id], p = a[6].price[k]; if (!r) return; r.pairs = a[6].pairs[k]; r.since = a[6].since[k]; var q = a[6].yoy && a[6].yoy[k]; r.again = q ? q[q.length - 1] : null; r.err = a[6].err && a[6].err[k]; p = p[p.length - 1]; r.resale = p == null ? {} : cost({ price: p * 1000 }, r.raw[0] == null ? null : own.inc[k], r.raw[0], r.raw[1], a[6].condo[k][a[6].years.length - 1], own.fee[k]); }); }
+      if (a[6]) { info.resale = true; own.ids.forEach(function (id, k) { var r = t[id]; if (!r) return; r.pairs = a[6].pairs[k]; r.since = a[6].since[k]; var q = a[6].yoy && a[6].yoy[k]; r.again = q ? q[q.length - 1] : null; r.err = a[6].err && a[6].err[k]; }); }
       info.usAfford = cost({ price: a[4].hv[0] }, a[3].us.inc, a[3].us.tax, a[3].us.ins, a[3].us.pay, a[3].us.fee).afford;
       return t;
     }).catch(function (e) { console.error(e); return t; });
@@ -162,8 +162,7 @@
   }
   function timed() { return S.m === 'afford' || S.m === 'yoy'; }      // measures with a month menu and a history chart
   function keyOf(r) { return S.view === 'chicago' && S.level === 'bg' ? r.id.slice(0, 11) : r.id; }      // a block group's price change is its tract's
-  function rsOn() { return S.rs && !!info.resale && timed() && S.view === 'chicago' && S.level === 'ca'; }
-  function nowOf(r) { return rsOn() ? r.resale || {} : r; }      // today's costs by the chosen way of pricing a home
+  function rsOn() { return S.rs && !!info.resale && S.m === 'yoy' && S.view === 'chicago' && S.level === 'ca'; }
   function yoyNow(r) { return rsOn() ? (r.again == null ? null : r.again) : r.yoy; }
   function pastReady() { return timed() && S.at != null && past && past.key === pastKey(); }
   function pastKey() { return [S.view, S.level, S.m, S.at, rsOn()].join(); }
@@ -179,7 +178,7 @@
         past = { key: key, rows: rows, us: { yoy: usYoy(a[3], S.at) } }; $('busy').hidden = true; asof(); panel(); kick();
       }).catch(fail); return;
     }
-    Promise.all([pastOf(lv), get(rsOn() ? 'past/chi-resale' : ch ? 'past/chi-' + lv : 'past/' + lv + '/' + y)]).then(function (a) {
+    Promise.all([pastOf(lv), get(ch ? 'past/chi-' + lv : 'past/' + lv + '/' + y)]).then(function (a) {
       if (mine !== pastRun || key !== pastKey()) return; var fn = a[0], d = a[1], rows = {}, col = ch ? null : d.price[S.at % 12], yi = ch ? d.years.indexOf(y) : 0;
       fn.ids.forEach(function (id, k) { rows[id] = fn(k, S.at, ch ? d.price[k][S.at - mi(d.from)] : col && col[k], ch ? d.condo[k][yi] : null); if (rows[id]) rows[id].around = function () { return fn.incomes(k, S.at); }; });
       past = { key: key, rows: rows, us: fn.o.usAt(S.at), rate: fn.o.rate(S.at) }; $('busy').hidden = true; asof(); panel(); kick();
@@ -187,7 +186,7 @@
   }
   function when() {
     var cut = S.at != null ? [-15, -8, -2, 2, 8, 15] : [-5, -3, -1, 1, 3, 5]; if (M.yoy.cut[0] !== cut[0]) { M.yoy.cut = cut; if (S.m === 'yoy') { S.only = null; legend(); } }      // past booms and busts need a wider scale, the same for every month
-    var on = timed(), w = $('whenwrap'), hw = $('howwrap'); if (hw) { hw.hidden = !(on && info.resale && S.view === 'chicago' && S.level === 'ca'); $('how').value = S.rs ? 'resale' : ''; } if (!w) { S.at = null; return; } if (!on) { w.hidden = true; return; }
+    var on = timed(), w = $('whenwrap'), hw = $('howwrap'); if (hw) { hw.hidden = !(S.m === 'yoy' && info.resale && S.view === 'chicago' && S.level === 'ca'); $('how').value = S.rs ? 'resale' : ''; } if (!w) { S.at = null; return; } if (!on) { w.hidden = true; return; }
     var mm = S.m; (mm === 'yoy' ? get('past/us') : factors()).then(function () {
       if (S.m !== mm) return; var R = range(), at = S.at == null ? R[1] : S.at, y = Math.floor(at / 12), h = '', i; w.hidden = false;
       for (i = Math.floor(R[1] / 12); i >= Math.floor(R[0] / 12); i--) h += '<option' + (i === y ? ' selected' : '') + '>' + i + '</option>'; $('wyear').innerHTML = h;
@@ -200,7 +199,7 @@
   function trend(r) {
     var el = $('trend'); if (!el) return; var yo = S.m === 'yoy', mm = S.m, lv = S.level === 'bg' ? 'tract' : S.level, full = S.level, ch = S.view === 'chicago' && lv !== 'zip', rs = rsOn(), id = r && keyOf(r), file = !r ? null : rs ? 'past/chi-resale' : ch ? 'past/chi-' + lv : 'past/series/' + lv + (lv === 'zip' || lv === 'county' ? '-' + id.slice(0, 2) : '');
     Promise.all([yo ? get('past/us') : factors(), !r ? null : yo ? get('afford/' + lv) : pastOf(lv), file ? get(file) : null]).then(function (a) {
-      el = $('trend'); if (!el || (r ? shown !== r : shown) || full !== S.level || mm !== S.m || rs !== rsOn()) return; var o = a[0], R = range(), us = [], me = [], n, k, d = a[2], now = !r ? null : yo ? yoyNow(r) : nowOf(r).afford, f = yo ? spct : int0;
+      el = $('trend'); if (!el || (r ? shown !== r : shown) || full !== S.level || mm !== S.m || rs !== rsOn()) return; var o = a[0], R = range(), us = [], me = [], n, k, d = a[2], now = !r ? null : yo ? yoyNow(r) : r.afford, f = yo ? spct : int0;
       for (n = yo ? 24014 : 24002; n <= R[1]; n += 1) { var u = yo ? usYoy(o, n) : (o.usAt(n) || {}).afford; if (u != null) us.push([n, u]); }
       if (r) {
         k = a[1].ids.indexOf(id); var f0 = mi(d.from), step = ch ? 1 : 3, p = (ch ? d.price[k] : d.price[id]) || [];
@@ -300,7 +299,6 @@
     if (S.back != null && S.m === 'score' && hist) { var h = hist.score[S.level === 'state' && S.view === 'us' ? FIPS[r.id] : r.id]; return h ? h[S.back] : null; }
     if (timed() && S.at != null) { var c = pastReady() && past.rows[keyOf(r)]; return c ? c[S.m] : null; }
     if (S.m === 'yoy') return yoyNow(r);
-    if (rsOn()) return r.resale ? r.resale.afford : null;
     return r[S.m];
   }
   function fit(b, pad) {
@@ -551,8 +549,8 @@
     else if (S.m === 'build') when = '12 months through ' + month(info.permits || info.listings);
     else when = 'three months through ' + month(info.listings);
     if (S.m === 'yoy' || S.m === 'price' || S.m === 'rent' || S.m === 'rent_yoy') when = when.replace('three months through ', '');
-    if (S.m === 'afford') when = '20% down, a ' + (info.rate ? info.rate.mtg30.toFixed(2) + '% 30-year mortgage (Freddie Mac, ' + day(info.rate.date) + ')' : '30-year mortgage') + ', plus the county’s typical property tax and home insurance, and average HOA fees. Home prices are ' + (rsOn() ? 'what the neighborhood’s typical home would sell for, from resales of the same homes through ' + month(d.sales_through) : ch ? 'recorded sales through ' + month(d.sales_through) : 'Zillow values for ' + month(info.listings)) + '; incomes, taxes and HOA fees are Census figures brought up to ' + info.moved + ', and insurance to ' + month(info.ins);
-    if (S.m === 'afford' && S.at != null) when = month(im(S.at)) + '. 20% down, at the month’s average 30-year rate' + (past && past.rate ? ' of ' + past.rate.toFixed(2) + '%' : '') + '. Home prices are ' + (rsOn() ? 'what the neighborhood’s typical home would have sold for, from resales of the same homes' : ch ? 'the median of recorded sales in the 12 months ending then' : 'Zillow values for the month') + '. Incomes, taxes, insurance and HOA fees are estimates for the time';
+    if (S.m === 'afford') when = '20% down, a ' + (info.rate ? info.rate.mtg30.toFixed(2) + '% 30-year mortgage (Freddie Mac, ' + day(info.rate.date) + ')' : '30-year mortgage') + ', plus the county’s typical property tax and home insurance, and average HOA fees. Home prices are ' + (ch ? 'recorded sales through ' + month(d.sales_through) : 'Zillow values for ' + month(info.listings)) + '; incomes, taxes and HOA fees are Census figures brought up to ' + info.moved + ', and insurance to ' + month(info.ins);
+    if (S.m === 'afford' && S.at != null) when = month(im(S.at)) + '. 20% down, at the month’s average 30-year rate' + (past && past.rate ? ' of ' + past.rate.toFixed(2) + '%' : '') + '. Home prices are ' + (ch ? 'the median of recorded sales in the 12 months ending then' : 'Zillow values for the month') + '. Incomes, taxes, insurance and HOA fees are estimates for the time';
     if (S.m === 'yoy' && rsOn()) { t = 'Price of the same homes, change from a year ago'; when = 'resales in the three months ending ' + month(S.at == null ? d.sales_through : im(S.at)) + ' against the same months a year before'; }
     else if (S.m === 'yoy' && S.at != null) when = ch ? 'sales in the 12 months ending ' + month(im(S.at)) + ' against the 12 before' : 'Zillow values for ' + month(im(S.at));
     if (S.back != null && hist) when = 'three months through ' + month(hist.months[S.back]);
@@ -604,7 +602,7 @@
   // One past month's costs for a place
   function costsThen(r) {
     var c = pastReady() && past.rows[r.id], d = function (v) { return '$' + int(v); }, m = month(im(S.at)); if (!c) return '<p class="note">' + (pastReady() ? 'Not enough data here to work out the all-in cost in ' + m + '.' : 'Loading ' + m + '.') + '</p>';
-    return '<h3>All-in cost of a typical home, ' + m + '</h3>' + facts([['Typical home price', d(Math.round(c.price / 1000) * 1000)], ['Mortgage payment at ' + past.rate.toFixed(2) + '%, 20% down', d(c.loan)], ['Property tax', d(c.tax)], ['Home insurance', d(c.ins)], ['HOA and condo fees, average', d(c.hoa)], ['<b>All-in monthly cost</b>', '<b>' + d(c.all) + '</b>'], ['Median household income', d(Math.round(c.inc / 100) * 100)], ['<b>Share of income then</b>', '<b>' + int0(c.afford) + '</b>'], ['Share of income now', nowOf(r).afford == null ? null : int0(nowOf(r).afford)], ['US share of income then', past.us ? int0(past.us.afford) : null]]) + '<p class="note">In dollars of the time. Income, tax, insurance and fees are estimates.</p>' + shares(r, c);
+    return '<h3>All-in cost of a typical home, ' + m + '</h3>' + facts([['Typical home price', d(Math.round(c.price / 1000) * 1000)], ['Mortgage payment at ' + past.rate.toFixed(2) + '%, 20% down', d(c.loan)], ['Property tax', d(c.tax)], ['Home insurance', d(c.ins)], ['HOA and condo fees, average', d(c.hoa)], ['<b>All-in monthly cost</b>', '<b>' + d(c.all) + '</b>'], ['Median household income', d(Math.round(c.inc / 100) * 100)], ['<b>Share of income then</b>', '<b>' + int0(c.afford) + '</b>'], ['Share of income now', r.afford == null ? null : int0(r.afford)], ['US share of income then', past.us ? int0(past.us.afford) : null]]) + '<p class="note">In dollars of the time. Income, tax, insurance and fees are estimates.</p>' + shares(r, c);
   }
   function changeThen(r) {
     var c = pastReady() && past.rows[keyOf(r)], m = month(im(S.at)), now = yoyNow(r); if (!c) return '<p class="note">' + (pastReady() ? 'Not enough data here for ' : 'Loading ') + m + '.</p>';
@@ -612,22 +610,16 @@
   }
   function twoChanges(r) {
     if (S.m !== 'yoy' || S.view !== 'chicago' || S.level !== 'ca' || !info.resale) return '';
-    return '<h3>Two ways to measure the latest year</h3>' + facts([['Median sale', r.yoy == null ? null : spct(r.yoy)], ['Resales of the same homes', r.again == null ? null : spct(r.again)]]) + '<p class="note">' + (r.again == null ? 'Too few homes here have sold twice to follow their prices.' : 'The resale figure could be off by about ' + Math.max(1, Math.round(r.err)) + ' points either way.') + ' The median can move just because different homes sold.</p>';
-  }
-  // Both ways of pricing a typical home, side by side
-  function ways(r) {
-    if (!r.resale || S.m !== 'afford' || S.level !== 'ca') return ''; var two = function (x) { return x.afford == null ? null : int0(x.afford) + ' at $' + int(Math.round(x.price / 1000)) + 'K'; };
-    return '<h3>Two ways to price a typical home</h3>' + facts([['Share of income now, median sale', two(r)], ['Share of income now, resales of the same homes', two(r.resale)], ['Price of the same homes since 2000', r.since == null ? null : spct0(r.since)]]) + '<p class="note">' + (r.since == null ? 'Too few homes here have sold twice to follow their prices.' : 'The second follows ' + int(r.pairs) + ' resales of the same homes since 2000, so a change in which homes sell doesn’t move it.') + '</p>';
+    return '<h3>Two ways to measure the latest year</h3>' + facts([['Median sale', r.yoy == null ? null : spct(r.yoy)], ['Resales of the same homes', r.again == null ? null : spct(r.again)], ['Price of the same homes since 2000', r.since == null ? null : spct0(r.since)]]) + '<p class="note">' + (r.again == null ? 'Too few homes here have sold twice to follow their prices.' : 'The second follows ' + int(r.pairs) + ' resales since 2000, and its latest year could be off by about ' + Math.max(1, Math.round(r.err)) + ' points either way.') + ' The median can move just because different homes sold.</p>';
   }
   function costs(r) {
-    if (rsOn()) r = Object.assign({}, r, { all: null, afford: null }, r.resale);
     if (r.all == null) return S.m === 'afford' ? '<p class="note">Not enough data here to work out the all-in cost.</p>' : ''; var d = function (v) { return '$' + int(v); };
-    return '<h3>All-in cost of a typical home</h3>' + facts([['Typical home price', d(Math.round(r.price / 1000) * 1000)], ['Mortgage payment, 20% down', d(r.loan)], ['Property tax', d(r.tax)], ['Home insurance', d(r.ins)], ['HOA and condo fees, average', d(r.hoa)], ['<b>All-in monthly cost</b>', '<b>' + d(r.all) + '</b>'], ['Income needed to keep it to 30%', d(Math.round(r.all * 40 / 100) * 100)]]) + '<p class="note">' + (r.pays < .5 ? (S.view === 'chicago' && S.level !== 'zip' ? 'Almost none of the homes sold here are condos, so no fee is counted.' : 'Almost no homes here pay an HOA or condo fee.') : (S.view === 'chicago' && S.level !== 'zip' ? 'About ' + int0(r.pays) + (rsOn() ? ' of the homes followed here are condos' : ' of homes sold here are condos') + ', where the typical fee is ' : 'About ' + int0(r.pays) + ' of homes here pay an HOA or condo fee, typically ') + d(r.fee) + ' a month.' + (r.pays < 99.5 ? ' The cost above averages that over all homes, so one with a fee costs more and one without costs less.' : '')) + '</p>' + shares(r);
+    return '<h3>All-in cost of a typical home</h3>' + facts([['Typical home price', d(Math.round(r.price / 1000) * 1000)], ['Mortgage payment, 20% down', d(r.loan)], ['Property tax', d(r.tax)], ['Home insurance', d(r.ins)], ['HOA and condo fees, average', d(r.hoa)], ['<b>All-in monthly cost</b>', '<b>' + d(r.all) + '</b>'], ['Income needed to keep it to 30%', d(Math.round(r.all * 40 / 100) * 100)]]) + '<p class="note">' + (r.pays < .5 ? (S.view === 'chicago' && S.level !== 'zip' ? 'Almost none of the homes sold here are condos, so no fee is counted.' : 'Almost no homes here pay an HOA or condo fee.') : (S.view === 'chicago' && S.level !== 'zip' ? 'About ' + int0(r.pays) + ' of homes sold here are condos' + ', where the typical fee is ' : 'About ' + int0(r.pays) + ' of homes here pay an HOA or condo fee, typically ') + d(r.fee) + ' a month.' + (r.pays < 99.5 ? ' The cost above averages that over all homes, so one with a fee costs more and one without costs less.' : '')) + '</p>' + shares(r);
   }
   function place(r) {
     var P = $('panel'), small = r.loc !== undefined && r.base !== undefined, c = S.view === 'chicago' && S.level !== 'zip', h = '<div class="phead"><div><h2>' + esc(r.name) + '</h2>' + (r.sub ? '<p class="where">' + esc(r.sub) + '</p>' : '') + '</div><button type="button" class="close" id="x">Close</button></div>', yo = S.m === 'yoy' && !small, then = timed() && !small && S.at != null, today = scoreHead(r.score) + say(r); h += then ? (yo ? changeThen(r) : costsThen(r)) + '<div id="trend"></div><h3>Supply and demand today</h3>' + today : today;
     if (yo) h += (then ? '' : '<div id="trend"></div>') + twoChanges(r);
-    var cost = costs(r), first = S.m === 'afford'; if (then && first) cost = ''; if (first) h += cost + (then ? '' : '<div id="trend"></div>') + ways(r);
+    var cost = costs(r), first = S.m === 'afford'; if (then && first) cost = ''; if (first) h += cost + (then ? '' : '<div id="trend"></div>');
     var key = '<p class="keyline">fewer buyers · fewer homes</p>';
     if (small) {
       h += '<h3>What makes up the score</h3>' + facts([[r.from + ' score (70%)', r.base == null ? null : int(r.base), r.base], ['This tract’s Census signal (30%)', r.loc == null ? null : int(r.loc), r.loc]]) + '<h3>In this tract</h3>' + facts([['Vacant, for sale or rent', fv('vac', r)], ['Median home value', fv('price', r)], ['Value change over five years', r.value5 == null ? null : spct0(r.value5)], ['Median rent', fv('rent', r)], ['Rent change over five years', r.rent5 == null ? null : spct0(r.rent5)], ['Homes', r.units == null ? null : int(r.units)], ['Homes added in five years', fv('grow', r)]]) + '<p class="note">Census figures cover ' + info.census + '. Small-area estimates can be off by a wide margin.</p>';
