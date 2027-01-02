@@ -29,6 +29,10 @@ jobs:
         # A post that can't be written fails the run at the end, after everything else is published
         continue-on-error: true
         run: python3 scripts/daily.py site/data
+      - name: Score the predictions
+        id: predictions
+        continue-on-error: true
+        run: python3 scripts/score.py site/data
       # The map's steps never hold up the posts: a failure is reported at the end and retried next run
       - name: Refresh the housing map and the building permits page
         id: map
@@ -69,6 +73,9 @@ jobs:
       - name: Report a post that could not be written
         if: steps.posts.outcome == 'failure'
         run: echo "A post could not be written; see the 'Write today's posts' step." && exit 1
+      - name: Report a prediction that could not be scored
+        if: always() && steps.predictions.outcome == 'failure'
+        run: echo "A prediction could not be scored; see the 'Score the predictions' step." && exit 1
       - name: Report a map layer that could not be refreshed
         if: always() && steps.map.outcome == 'failure'
         run: echo "Part of the housing map could not be refreshed; see the 'Refresh the housing map and the building permits page' step." && exit 1
