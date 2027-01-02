@@ -17,8 +17,8 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `scripts/heatmap_resale.py`: the Chicago neighborhoods' same-home price index (Case-Shiller style) from county sales records, called by `heatmap_chicago.py` when the county posts new sales.
   - `scripts/heatmap_income.py`, then `scripts/heatmap_income_shape.js`: which US tracts are low-to-moderate income (FFIEC definition). Run by hand when the FFIEC moves to a newer Census survey, expected summer 2027.
   - `site/data/map/geo/` holds simplified Census and City of Chicago boundaries. They only change when boundaries do.
-- `site/pencil.html` + `assets/pencil.js`, `assets/pencil.css`: the "Does it pencil?" project calculator. The default costs are at the top of the page part of `pencil.js` (`TYPES`, `COMMON`); if you change one, change the table in `pencil.html` too. `scripts/pencil.py` builds its neighborhood prices and prime rate, `site/data/pencil.json`.
-- `site/building.html` + `assets/building.js`, `assets/building.css`: "What's getting built", Chicago permits that add or remove homes. `scripts/building.py` writes its data, `site/data/building.json`.
+- `site/building.html` + `assets/building.js`, `assets/building.css`: "What's getting built", Chicago permits that add or remove homes. `scripts/building.py` writes its data, `site/data/building.json`, and The Builders (owners, contractors and architects on two or more permits), `site/data/builders.json`.
+- `scripts/permit_people.py` tidies and matches the names on permits, and holds the short list of misspellings matched by hand. Shared by the map and the building page.
 - `scripts/permit_text.py` reads the number of homes from a permit's description, for the quarter or so before the city adds its own count. Shared by the map and the building page; run it alone to check it against the city.
 - `site/neighborhoods/`: a report page for each of the 77 community areas and 17 smaller neighborhoods. **Don't edit these by hand**; every refresh rewrites them.
   - `scripts/neighborhoods.py`: sale prices since 2006 by neighborhood and type of home (Cook County), and the smaller neighborhoods' outlines.
@@ -31,6 +31,7 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - `data/index.json` is written by `scripts/heatmap_resale.py` in the same run as the map's file, so the two always agree. `data/places.json` (names, neighbors, other names people use) is edited by hand, and `data/shapes.json` is the map outlines from `site/data/map/geo/chi-ca.json`.
   - Hosting: its own Cloudflare Worker, `surethingindex`, with root directory `index-site` (`wrangler.jsonc`), at https://surethingindex.com.
   - The name, Sure Thing Chicago Index, appears only in `index-site/index.html`; change it there and the rest follows.
+- `site/pencil.html` + `assets/pencil.js`, `assets/pencil.css`: the "Does it pencil?" project calculator. The default costs are at the top of the page part of `pencil.js` (`TYPES`, `COMMON`); if you change one, change the table in `pencil.html` too. `scripts/pencil.py` builds its neighborhood prices and prime rate, `site/data/pencil.json`.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 

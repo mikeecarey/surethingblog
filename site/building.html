@@ -59,6 +59,18 @@
   <button type="button" class="showmore" id="listmore"></button>
 </section>
 
+<section id="builders" aria-labelledby="h-builders">
+  <h2 id="h-builders">The Builders</h2>
+  <p class="sum" id="bsum">The companies and architects behind more than one of these projects. Open a name to see what they have in development.</p>
+  <div class="bar">
+    <div class="seg" id="who" role="group" aria-label="Who to list"></div>
+    <div class="seg" id="bsort" role="group" aria-label="Order"></div>
+    <label class="hood">Find <input type="search" id="bfind" placeholder="Name" autocomplete="off"></label>
+  </div>
+  <div id="blist"></div>
+  <button type="button" class="showmore" id="bmore" hidden></button>
+</section>
+
 <section class="method">
   <h2>How to read it</h2>
   <ul>
@@ -66,6 +78,7 @@
     <li><b>What counts.</b> Only permits that change the number of homes: new buildings, conversions and added apartments, demolitions, and buildings combined into fewer homes, such as a two-flat made into a single-family house. Kitchens, roofs, garages and stores are left out, and so are permits the city has suspended, cancelled or revoked.</li>
     <li><b>Recent months will be revised.</b> <span id="lag"></span></li>
     <li><b>Comparing years.</b> Some new permits are suspended or cancelled later and then drop out. That has already happened to roughly 5% of the homes permitted in 2025, so the latest year can look slightly stronger than it will in the end.</li>
+    <li><b>The Builders</b> lists owners, general contractors and architects named on two or more permits that add homes since January 2024. "In development" means permitted and not yet signed off by the city as finished, so some may not have broken ground. Each permit counts once per name, and a project with several buildings can have several permits. Names are matched only when they are the same apart from punctuation and endings like LLC or Inc., plus a few obvious misspellings. One developer can appear under several names, because many projects get their own LLC or joint venture. Owners who are private people aren't listed.</li>
     <li><b>Neighborhoods</b> are the city's 77 official community areas, so Wicker Park and Bucktown fall mostly under West Town and Logan Square.</li>
   </ul>
   <p class="src">Source: <a href="https://data.cityofchicago.org/Buildings/Building-Permits/ydr8-5enu">City of Chicago building permits</a>, checked twice a day. To look up any permit, search its number on the city's site.</p>
