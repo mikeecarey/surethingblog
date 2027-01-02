@@ -91,10 +91,13 @@ def sales():
     print("chicago: sales through", out["through"], out["city"])
     return out
 
-path = os.path.join(OUT, "sales.json"); stamp = county_stamp()
+LATE = None; path = os.path.join(OUT, "sales.json"); stamp = county_stamp()
 old = json.load(open(path)) if os.path.exists(path) else {}
 if old.get("stamp") != stamp or "condo" not in old["ca"] or "--force" in sys.argv:
-    S = {"stamp": stamp, **sales()}; write("sales.json", S)
+    S = {"stamp": stamp, **sales()}
+    try: import heatmap_resale; t = S["through"]; heatmap_resale.update(MAP, int(t[:4]) * 12 + int(t[5:]) - 1)      # the same-home price index
+    except (Exception, SystemExit) as e: S["stamp"] = None; LATE = f"resale index not updated, will retry next run: {e!r}"      # the rest of the layer goes ahead
+    write("sales.json", S)
 else: S = old; print("chicago: county sales unchanged")
 
 WORDS = {w: i + 1 for i, w in enumerate("ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE".split())}
@@ -223,3 +226,4 @@ def people():
         yield [r.permit_, who["o"], who["b"], who["a"], int(cost) if cost >= 1000 else None, r.application_start_date[:10], (r.permit_milestone or r.permit_status).capitalize(), r.ward,
                [re.sub(r"\D", "", q) for q in re.split(r"[|,; ]+", r.pin_list) if len(re.sub(r"\D", "", q)) in (10, 14)][:3], re.sub(r"\s+", " ", r.work_description).strip()]
 write("permit_info.json", {"rows": list(people())})
+if LATE: raise SystemExit(LATE)
