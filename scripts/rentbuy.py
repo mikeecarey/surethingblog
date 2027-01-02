@@ -1,4 +1,4 @@
-"""Sure Thing rent or buy: typical home value and rent by bedrooms for each Chicago neighborhood, and today's mortgage rate.
+"""Sure Thing rent or buy: what the same home sells for and rents for in each Chicago neighborhood, and today's mortgage rate.
 
 Usage: python3 rentbuy.py <outdir> [--force]     (writes <outdir>/rentbuy.json; needs pandas; run after build.py)
 
@@ -13,6 +13,9 @@ Rent for each number of bedrooms is the average of two estimates, because each h
   2. The Census median for that size in the ZIP code, raised by how far Zillow's rents stand above the Census ones
      across the city. Runs low where many apartments are subsidized.
 Where one is missing, the other is used alone.
+
+Price and rent are then moved to the same standard home, a condo of a set size, with the ratios in
+costs.json. rentbuy_yearly.py explains how those are worked out.
 """
 import io, json, os, re, subprocess, sys
 import pandas as pd
@@ -47,14 +50,17 @@ def neighborhoods():
     rows = []
     for ca in sorted(a["ca_names"], key=int):
         e = c["areas"][ca]; asking = area(ca, got["rent"][0])
-        r = {"id": ca, "name": a["ca_names"][ca], "level": e["level"], "zips": w[(w.ca == ca) & (w.n >= .1)].sort_values("n", ascending=False).zip.tolist()}
+        r = {"id": ca, "name": a["ca_names"][ca], "level": e["level"], "space": e["space"], "space_rent": e["space_rent"]}
         for n in "123":
-            fee, share, ins, ratio, sample = e[n]; price = area(ca, got[n][0]); census = area(ca, Q[n] * lift)
+            fee, share, ins, ratio, sample = e[n]; zillow = area(ca, got[n][0]); census = area(ca, Q[n] * lift)
             two = [v for v in (asking and asking * ratio, census) if v]; rent = sum(two) / len(two) if two else None
-            r[n] = {"price": price and int(round(price, -3)), "rent": rent and int(round(rent, -1)), "fee": fee, "share": share, "ins": ins}
-            if sample < 60: r[n]["thin"] = 1      # too few rentals this size surveyed nearby to be sure of the rent
+            m = e.get("condo", {}).get(n)
+            if m and zillow and rent:
+                x = {"price": int(round(zillow * m[0], -3)), "rent": int(round(rent * m[1], -1)), "typical": int(round(rent, -1)), "ins": ins, "fee": fee}
+                if sample < 60: x["thin"] = 1      # too few rentals this size surveyed nearby to be sure of the rent
+                r.setdefault("condo", {})[n] = x
         rows.append(r)
-    return {"values": got["2"][1], "rents": got["rent"][1], "tax": {k: c[k] for k in ("tax_year", "tax_rate", "equalizer", "exemption")}, "census": c["census"], "areas": rows}
+    return {"values": got["2"][1], "rents": got["rent"][1], "tax": {k: c[k] for k in ("tax_year", "tax_rate", "equalizer", "exemption")}, "census": c["census"], "spec": c["spec"], "areas": rows}
 
 def main():
     old = load("rentbuy.json") if os.path.exists(PATH) else {}

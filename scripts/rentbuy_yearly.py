@@ -1,12 +1,26 @@
-"""Sure Thing rent or buy, yearly layer: what owning costs besides the mortgage, and how rent changes with bedrooms.
+"""Sure Thing rent or buy, yearly layer: what the same home sells for and rents for, and what owning costs besides the mortgage.
 
 Usage: python3 rentbuy_yearly.py <outdir> <downloads dir>     (writes <outdir>/rentbuy/costs.json; needs pandas)
 
 Run by hand once a year, after the Cook County tax bills come out (usually July or August) or when the Census posts
-a new 5-year sample. Update the constants below, put these files in the downloads dir, run, and commit.
+a new 5-year sample. Update the constants below, put these files in the downloads dir, run, and commit. Cook County
+records download themselves and are kept there; delete county_*.csv to fetch them again.
   www2.census.gov/programs-surveys/acs/data/pums/<ACS5>/5-Year/csv_hil.zip      (unzip it: psam_h17.csv)
   www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt
   www2.census.gov/programs-surveys/acs/summary_file/<ACS5>/table-based-SF/data/5YRData/acsdt5y<ACS5>-b25031.dat
+  www2.census.gov/programs-surveys/ahs/<2019, 2021, 2023>/AHS <year> National PUF CSV.zip   (unzip household.csv into ahs19, ahs21, ahs23)
+
+The same home on both sides
+  Condos for sale are bigger and better finished than most apartments for rent, so matching on bedrooms alone makes
+  buying look too expensive. Each side is moved to one standard home (SPEC): a set size and number of baths, no
+  parking, with the finishes the average owner has.
+  Price: a regression on recorded sales takes out size, baths, parking and building age, leaves out the top and bottom
+  tenth of sales in each neighborhood, and gives the price of the standard home. It is stored as a ratio to Zillow's
+  value for that many bedrooms, so Zillow's monthly updates move it.
+  Rent: the sizes in SPEC for condos are what renters around Chicago have now, so size needs no change. Finishes do: a regression
+  on American Housing Survey rents gives the premium for a dishwasher, a washer, a second bath and a building from
+  2000 on. The survey doesn't say where in the metro a home is, so those premiums partly measure location; HOLD cuts
+  them by what Census records show is left of the newer-building premium once location is held still.
 
 Property tax = (price x assessment level x equalizer - homeowner exemption) x tax rate. The assessment level is what
 the county actually put on homes that sold in each neighborhood in the last year, as a share of what they sold for.
@@ -23,6 +37,12 @@ EQUALIZER = 3.0300       # tax.illinois.gov, final 2025 Cook County multiplier
 RATE = .06853152         # Cook County Clerk, 2025 general composite rate for the City of Chicago
 EXEMPTION = 10000        # homeowner exemption, in equalized value
 FEE_NOW = 439            # median monthly condo/HOA fee, Chicago owners with a mortgage: 2025 ACS 1-year, table B25143
+# The standard home: county square feet, full baths
+SPEC = {"condo": {1: (750, 1), 2: (1100, 2), 3: (1500, 2)}}
+SOLD = {1: 800, 2: 1250, 3: 1800}      # typical size of the condos behind the Census fees; fees follow size
+# Monthly rent of a private parking space, by community area; 150 elsewhere. Middle of the ranges at
+# tourwithagent.com/real-estate/parking-costs-by-neighborhood-chicago (January 2026)
+SPACE_RENT = {"32": 300, "8": 300, "33": 300, "28": 250, "7": 215, "6": 215, "24": 190, "22": 165, "3": 165, "77": 165}
 COUNTY = "https://datacatalog.cookcountyil.gov/resource/"
 where = json.load(open(f"{OUT}/map/chicago/areas.json"))
 units = json.load(open(f"{OUT}/map/census/bg17031.json")); units = pd.Series(units["units"], units["ids"]).fillna(0)
@@ -63,7 +83,7 @@ puma = pd.Series(t.PUMA5CE.values, t.STATEFP + t.COUNTYFP + t.TRACTCE)
 bg = pd.DataFrame({"ca": pd.Series(where["bg_ca"])}); bg["puma"] = puma.reindex(bg.index.str[:11]).values; bg["w"] = units.reindex(bg.index).fillna(0) + .01
 mix = bg.groupby(["ca", "puma"]).w.sum(); mix = mix / mix.groupby(level=0).transform("sum")
 big = bg.groupby("puma").w.sum(); keep = big[big > 5000].index
-h = pd.read_csv(f"{SRC}/psam_h17.csv", dtype={"PUMA": str}, usecols=["PUMA", "ADJHSG", "WGTP", "BDSP", "CONP", "INSP", "RNTP", "TEN", "MV"])
+h = pd.read_csv(f"{SRC}/psam_h17.csv", dtype={"PUMA": str}, usecols=["PUMA", "ADJHSG", "WGTP", "BDSP", "CONP", "INSP", "RNTP", "TEN", "MV", "YRBLT", "BLD"])
 h["PUMA"] = h.PUMA.str.zfill(5); h = h[h.PUMA.isin(keep)]
 for c in ("CONP", "INSP", "RNTP"): h[c] = h[c] * h.ADJHSG / 1e6
 own, rent = h[h.TEN.isin([1, 2])], h[(h.TEN == 3) & h.MV.isin([1, 2, 3]) & (h.RNTP > 0)]     # renters who moved in within five years
@@ -87,8 +107,124 @@ for ca in sorted(where["ca_names"], key=int):
     e = {"level": round(float(level.get(ca, city)), 4), "level_sales": int(g["size"].get(ca, 0))}
     for b in (1, 2, 3):
         v = P.loc[b].reindex(m.index).mul(m, axis=0).sum()
-        e[str(b)] = [round(v.fee), round(v.share, 2), round(v.ins), round(v.rent, 3), round(v.n)]      # fee, share of homes that pay one, insurance, rent against all rentals, rentals sampled
+        e[str(b)] = [round(v.fee * (SPEC["condo"][b][0] / SOLD[b])), round(v.share, 2), round(v.ins), round(v.rent, 3), round(v.n)]      # fee, share of homes that pay one, insurance, rent against all rentals, rentals sampled
     out["areas"][ca] = e
+# ---------- price of the standard home, as a ratio to Zillow's value
+def cached(name, make):
+    f = f"{SRC}/county_{name}.csv"
+    if not os.path.exists(f): make().to_csv(f, index=False)
+    return pd.read_csv(f, dtype={"pin": str, "class": str}, low_memory=False)
+def towns(i, **q):
+    with ThreadPoolExecutor(4) as ex: return pd.concat(ex.map(lambda t: table(i, limit=300000, select=q["select"], where=q["where"] + f" and township_code='{t}'"), range(70, 78)))
+end = pd.Period(json.load(open(f"{OUT}/map/chicago/meta.json"))["sales_through"], "M"); first = (end - 23).start_time.date()
+sold = cached("sales", lambda: table("wvhk-k5uv", limit=500000, select="pin,class,sale_date,sale_price,doc_no,num_parcels_sale,sale_filter_same_sale_within_365,sale_filter_deed_type",
+              where=f"sale_date>='{first}' and starts_with(township_code,'7') and starts_with(class,'2') and sale_price>=3000"))
+unit = cached("condos", lambda: towns("3r7i-mrz4", where=f"year={TAXYEAR + 1}", select="pin,char_yrblt,char_unit_sf,char_bedrooms,char_full_baths,char_half_baths,is_parking_space"))
+pins = cached("pins", lambda: table("pabr-t5kh", limit=3000000, select="pin,chicago_community_area_num", where="chicago_community_area_num is not null and starts_with(class,'2')"))
+for d in (sold, unit, pins): d["pin"] = d.pin.str.zfill(14)
+ca_of = pins.drop_duplicates("pin").set_index("pin").chicago_community_area_num.astype(float).astype(int).astype(str)
+yes = lambda c: c.astype(str).str.lower().eq("true")
+sold = sold[~yes(sold.sale_filter_same_sale_within_365) & ~yes(sold.sale_filter_deed_type) & (sold.num_parcels_sale <= 4)].copy()
+sold["ca"] = sold.pin.map(ca_of); sold["t"] = (pd.to_datetime(sold.sale_date) - end.end_time).dt.days / 365
+c = sold[sold["class"] == "299"].merge(unit.drop_duplicates("pin"), on="pin"); c["space"] = yes(c.is_parking_space)
+n = c.groupby("doc_no").space.agg(lambda v: (~v).sum()); k = c.groupby("doc_no").space.sum()
+spaces = c[c.space & (c.num_parcels_sale == 1) & c.sale_price.between(3000, 80000)]      # a parking space sold on its own
+c = c[~c.space & c.doc_no.map(n).eq(1) & (c.sale_price >= 30000)].drop_duplicates("doc_no")
+condo_sales = c.groupby("ca").size()
+c = pd.DataFrame({"ca": c.ca, "p": c.sale_price, "t": c.t, "yr": c.char_yrblt, "sf": c.char_unit_sf, "bed": c.char_bedrooms, "bath": c.char_full_baths, "half": c.char_half_baths > 0, "park": c.doc_no.map(k) > 0})
+
+def value(d, label):
+    """log price of a standard home in each neighborhood, after size, baths, age, parking and date"""
+    d = d[d.ca.notna() & d.sf.between(350, 5000) & d.bed.between(1, 4) & d.bath.between(1, 4)].copy(); d["lp"] = np.log(d.p)
+    F = lambda d: pd.DataFrame({"size": np.log(d.sf), "b1": d.bed == 1, "b3": d.bed == 3, "b4": d.bed == 4, "bath2": d.bath >= 2, "half": d.half, "park": d.park,
+                                "pre40": d.yr < 1940, "mid": d.yr.between(1940, 1979), "new": d.yr.between(2000, 2014), "newest": d.yr >= 2015, "t": d.t}).astype(float)
+    for _ in range(2):      # the second pass is without the top and bottom tenth of each neighborhood
+        X, A = F(d), pd.get_dummies(d.ca, dtype=float)
+        b = pd.Series(np.linalg.lstsq(np.hstack([A, X]), d.lp, rcond=None)[0], list(A) + list(X)); r = d.lp - np.hstack([A, X]) @ b.values
+        full, rank = d, r.groupby(d.ca).rank(pct=True); d = d[rank.between(.1, .9)]
+    d = full; X = F(d); beta = b[list(X)]
+    print(label, "sales", len(d), beta.round(3).to_dict())
+    base = d.lp - X[["size", "b1", "b3", "b4", "bath2", "half", "park", "t"]] @ beta[["size", "b1", "b3", "b4", "bath2", "half", "park", "t"]]      # age stays what it is there
+    g = base.groupby(d.ca).agg(["median", "size"]); out = {}
+    own = (base - base.groupby(d.ca).transform("median")).groupby([d.ca, d.bed]).agg(["median", "size"]); own = own["median"] * own["size"] / (own["size"] + 15)     # homes with that many bedrooms there
+    for b_, (sf, bath) in SPEC[label].items():
+        out[b_] = np.exp(g["median"] + beta["size"] * np.log(sf) + (beta["b1"] if b_ == 1 else beta["b3"] if b_ == 3 else 0) + (beta["bath2"] if bath == 2 else 0)
+                         + own.xs(float(b_), level=1).reindex(g.index).fillna(0))
+    return pd.DataFrame(out), g["size"], beta, (d.yr >= 2000).groupby([d.ca, d.bed]).agg(["sum", "size"])
+C, Cn, Cb, Cnew = value(c, "condo")
+
+# Zillow's value for the month sales run to
+def zillow(b):
+    z = pd.read_csv(f"{SRC}/Zip_zhvi_bdrmcnt_{b}_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", dtype={"RegionName": str}); z.index = z.RegionName.str.zfill(5)
+    return z[str(end.end_time.date())]
+w = pd.DataFrame({"ca": pd.Series(where["bg_ca"]), "zip": pd.Series(where["bg_zip"])}).dropna(); w["n"] = units.reindex(w.index).fillna(0) + .01
+w = w.groupby(["ca", "zip"]).n.sum().reset_index()
+def by_area(z):
+    x = w.assign(v=w.zip.map(z)); x = x[x.v.notna()]; return (x.v * x.n).groupby(x.ca).sum() / x.n.groupby(x.ca).sum()
+Zv = {b: by_area(zillow(b)) for b in (1, 2, 3)}
+def ratios(P, n, beta, label, anchor):
+    """Where few sales have their size on record, lean on Zillow's value for the anchor size times the citywide step to the
+    other sizes. Zillow's own downtown 3-bedrooms are mostly penthouses."""
+    R = pd.DataFrame({b: P[b] / Zv[b] for b in P}); R = R.reindex(Zv[anchor].index); m = n.reindex(R.index).fillna(0); ok = R[anchor].notna()
+    city = np.exp(np.average(np.log(R[anchor][ok]), weights=m[ok])); (sa, ba), step = SPEC[label][anchor], {1: beta["b1"], 2: 0, 3: beta["b3"]}
+    T = pd.DataFrame({b: city * Zv[anchor] * np.exp(beta["size"] * np.log(sf / sa) + step[b] - step[anchor] + beta["bath2"] * ((bath == 2) - (ba == 2))) / Zv[b] for b, (sf, bath) in SPEC[label].items()})
+    print(label, "ratio to Zillow at", anchor, "bedrooms, city", round(city, 2))
+    return pd.DataFrame({b: np.exp((np.log(R[b].fillna(T[b])) * m + np.log(T[b]) * 15) / (m + 15)) for b in R})
+known = (Cn / condo_sales).fillna(0); n_c = Cn.where(known >= .08, 0)        # mostly towers with no size on record: lean on Zillow
+RC = ratios(C, n_c, Cb, "condo", 2)
+sp = spaces.groupby("ca").sale_price.agg(["median", "size"]); sp_city = spaces.sale_price.median()
+space = lambda ca: float((sp["median"].get(ca, sp_city) * sp["size"].get(ca, 0) + sp_city * 15) / (sp["size"].get(ca, 0) + 15))
+
+# ---------- rent of the standard home, against the typical rental with as many bedrooms
+q = []
+for y in (19, 21, 23):
+    d = pd.read_csv(f"{SRC}/ahs{y}/household.csv", usecols=["OMB13CBSA", "CONTROL", "WEIGHT", "TENURE", "CONDO", "UNITSIZE", "BEDROOMS", "BATHROOMS", "YRBUILT", "BLD", "RENT", "DISHWASH", "WASHER", "HUDSUB", "RENTSUB", "HHMOVE"])
+    d = d[d.OMB13CBSA.astype(str).str.strip("'") == "16980"].map(lambda x: str(x).strip("'")).apply(pd.to_numeric, errors="coerce"); q.append(d.assign(y=y))
+q = pd.concat(q); q = q[q.BEDROOMS.between(1, 3) & (q.BLD >= 2)]
+f = pd.DataFrame({"dish": q.DISHWASH == 1, "bath2": q.BATHROOMS >= 3, "washer": q.WASHER == 1, "new": q.YRBUILT >= 2000}).astype(float)
+renters = (q.TENURE == 2) & (q.RENT > 400) & (q.HUDSUB == 3) & ~q.RENTSUB.between(1, 6) & (q.UNITSIZE > 0)        # no housing subsidy
+size = q.UNITSIZE.map({1: 400, 2: 625, 3: 875, 4: 1250, 5: 1750, 6: 2250, 7: 2750, 8: 3500, 9: 4500})
+X = f.assign(one=1, size=np.log(size.fillna(1000)), b1=q.BEDROOMS == 1, b3=q.BEDROOMS == 3, recent=q.HHMOVE >= 2000 + q.y - 3, pre40=q.YRBUILT < 1940, late=q.YRBUILT.between(1980, 1999),
+             house=q.BLD <= 3, big=q.BLD == 9, mid=q.BLD == 8, y21=q.y == 21, y23=q.y == 23).astype(float)
+def premium(m):
+    sw = np.sqrt(q.WEIGHT[m]); return pd.Series(np.linalg.lstsq(X[m].mul(sw, axis=0), np.log(q.RENT[m]) * sw, rcond=None)[0], X.columns)
+prem = premium(renters)
+# How much of the newer-building premium is left once the Census district is held still
+h["new"] = h.YRBLT >= 2000
+def newer(fixed):
+    d = h[(h.TEN == 3) & (h.RNTP > 400) & h.MV.isin([1, 2, 3]) & h.BDSP.between(1, 3)]
+    Y = pd.DataFrame({"new": d.new, "b1": d.BDSP == 1, "b3": d.BDSP == 3, "pre40": d.YRBLT < 1940, "late": d.YRBLT.between(1980, 1999), "house": d.BLD.isin([2, 3]), "mid": d.BLD == 8, "big": d.BLD == 9}).astype(float)
+    Y = pd.concat([Y, pd.get_dummies(d.PUMA, dtype=float)], axis=1) if fixed else Y.assign(one=1.)
+    sw = np.sqrt(d.WGTP); return np.linalg.lstsq(Y.mul(sw, axis=0), np.log(d.RNTP) * sw, rcond=None)[0][0]
+HOLD = newer(True) / newer(False)
+avg = lambda m: f[m].mul(q.WEIGHT[m], axis=0).sum() / q.WEIGHT[m].sum()
+def lift_of(kind, b, pr):
+    mine = (q.TENURE == 1) & ((q.CONDO == 1) & (q.BLD >= 4)) & (q.BEDROOMS == b)
+    gap = avg(mine) - avg(renters & (q.BEDROOMS == b)); gap["bath2"] = (SPEC[kind][b][1] == 2) - avg(renters & (q.BEDROOMS == b))["bath2"]
+    return float((gap * pr.reindex(gap.index))[["dish", "bath2", "washer"]].sum() * HOLD)
+print("rent premiums", prem[["dish", "bath2", "washer", "new", "size"]].round(3).to_dict(), "kept after location", round(HOLD, 2))
+FIN = {("condo", b): lift_of("condo", b, prem) for b in SPEC["condo"]}
+rng, homes = np.random.default_rng(1), q.CONTROL.unique(); spread = []
+groups = {i: g for i, g in pd.Series(np.arange(len(q)), q.CONTROL.values).groupby(level=0)}
+q0, f0, X0, r0 = q, f, X, renters
+for _ in range(60):
+    ix = np.concatenate([groups[i].values for i in rng.choice(homes, len(homes))])
+    q, f, X, renters = (z.iloc[ix].reset_index(drop=True) for z in (q0, f0, X0, r0)); p_ = premium(renters); spread.append([lift_of(k, b, p_) for k, b in FIN])
+q, f, X, renters = q0, f0, X0, r0
+print("finish premium", {k: (round(v, 3), "+/-", round(s, 3)) for (k, v), s in zip(FIN.items(), np.std(spread, axis=0))})
+rn = h[(h.TEN == 3) & h.MV.isin([1, 2, 3]) & (h.RNTP > 0)]
+def age_gap(ca, b, S, m):
+    """share built since 2000: homes sold there against homes rented there"""
+    s_, n_ = S.groupby(level=1).sum().loc[float(b)] if (ca, float(b)) not in S.index else S.loc[(ca, float(b))]
+    cs, cn = S.groupby(level=1).sum().loc[float(b)]; mine = (s_ + 15 * cs / cn) / (n_ + 15)
+    r_ = sum(share * np.average(rn.new[(rn.PUMA == p_) & (rn.BDSP == b)], weights=rn.WGTP[(rn.PUMA == p_) & (rn.BDSP == b)]) for p_, share in m.items())
+    return mine - r_
+for ca, e in out["areas"].items():
+    m = mix[ca]; m = m[m.index.isin(keep)]; m = m / m.sum(); e["space"] = round(space(ca), -2); e["space_rent"] = SPACE_RENT.get(ca, 150)
+    for kind, R, n, S in (("condo", RC, condo_sales, Cnew),):
+        if n.get(ca, 0) < 40: continue        # too few sold in two years to call it a market
+        e[kind] = {str(b): [round(float(R[b][ca]), 3), round(float(np.exp(FIN[kind, b] + prem["new"] * HOLD * age_gap(ca, b, S, m))), 3)] for b in SPEC[kind] if np.isfinite(R[b][ca])}
+out["spec"] = {k: {str(b): x for b, x in v.items()} for k, v in SPEC.items()}
 # Census median rent by ZIP code: all rentals, then 1, 2 and 3 bedrooms. 3,501 means "3,500 or more", so it is left out
 z = pd.read_csv(f"{SRC}/acsdt5y{ACS5}-b25031.dat", sep="|", dtype={"GEO_ID": str}, usecols=["GEO_ID"] + [f"B25031_E00{i}" for i in (1, 3, 4, 5)]).set_index("GEO_ID")
 for i in sorted(set(where["bg_zip"].values())):

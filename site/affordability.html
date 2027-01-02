@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What home prices did after affordable and unaffordable times | Sure Thing</title>
+<meta name="description" content="Every month since 1975, sorted by how affordable homes were, and what home prices did next. For the US and the Chicago area, before and after inflation. Updated monthly.">
+<meta property="og:title" content="What do home prices do after affordability swings?">
+<meta property="og:description" content="Every month since 1975, sorted by how affordable homes were, and what prices did next.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3a5f'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/map.css">
+<link rel="stylesheet" href="assets/swings.css">
+</head>
+<body>
+<div class="wrap sw">
+<header>
+  <p class="brand"><a href="index.html">Sure Thing</a></p>
+  <nav class="tabs" aria-label="Site">
+    <a href="index.html#posts">Posts</a>
+    <a href="index.html#dashboard">Dashboard</a>
+    <a href="map.html">Map</a>
+    <a href="neighborhoods/">Neighborhoods</a>
+  </nav>
+  <script src="assets/more.js"></script>
+  <h1>What do home prices do after affordability swings?</h1>
+  <p class="lede" id="lede">Every month since 1975, sorted by how affordable homes were, and what prices did next.</p>
+  <p class="lede" id="now"></p>
+</header>
+
+<div class="controls">
+  <div class="ctl"><span id="lp">Place</span><div class="seg" id="place" role="group" aria-labelledby="lp"></div></div>
+  <div class="ctl"><span id="ly">Look ahead</span><div class="seg" id="years" role="group" aria-labelledby="ly"></div></div>
+</div>
+
+<section aria-labelledby="h-sum">
+  <h2 id="h-sum"></h2>
+  <p class="sub">Average change per year, by how affordable homes were at the start</p>
+  <div class="scroll"><table class="sum" id="sum"></table></div>
+</section>
+
+<section aria-labelledby="h-line">
+  <h2 id="h-line">The swings, and what followed</h2>
+  <p class="key"><span><i class="l"></i>Most affordable third of months</span><span><i class="h"></i>Least affordable third</span></p>
+  <figure><figcaption id="c1"></figcaption><div class="chart" id="top"></div></figure>
+  <figure><figcaption id="c2"></figcaption><div class="chart" id="bottom"></div></figure>
+  <p class="note" id="read"></p>
+</section>
+
+<section aria-labelledby="h-runs">
+  <h2 id="h-runs">Stretch by stretch</h2>
+  <p class="sub" id="runsub"></p>
+  <div class="scroll"><table class="runs" id="runs"></table></div>
+</section>
+
+<section class="method">
+  <h2>How much this can prove</h2>
+  <p>Not much. It’s a record of what happened, not a forecast.</p>
+  <ul>
+    <li><b>There are only a few swings.</b> <span id="few"></span></li>
+    <li><b>The unaffordable stretches ended in different ways.</b> Prices trailed inflation after the late 1970s. People who bought when rates peaked in 1981 did better, helped by rates that fell for decades. After 2005 to 2007, prices fell outright.</li>
+    <li><b>The affordable stretches had help.</b> Most of those months came after the 2008 crash, when prices were already low and rates mostly kept falling.</li>
+    <li><b>The thirds are set with hindsight.</b> Each month is compared with the whole record, including years that hadn’t happened yet, and the cutoffs shift a little as months are added.</li>
+  </ul>
+  <h2>How it’s figured</h2>
+  <p>Affordability here is the monthly mortgage payment on a typical home, with 20% down and that month’s average 30-year rate, as a share of median household income. A lower share means homes were more affordable.</p>
+  <p><b>It’s simpler than the <a href="map.html#us/county/afford">map’s affordability measure</a>.</b> The map adds property tax, insurance and HOA fees, which don’t go back far enough for this page. So the percentages here run lower than the map’s and the two shouldn’t be compared.</p>
+  <details><summary>Where each number comes from</summary>
+    <ul>
+      <li><b>Home prices</b> follow the S&amp;P Case-Shiller indexes, which track repeat sales of the same houses, from 1987. Earlier years use the FHFA index, which also counts refinance appraisals and is rougher, above all for Chicago in the 1970s. The newest month is set to Zillow’s typical home value, so older prices are for a home like today’s, not the smaller one that was typical then.</li>
+      <li><b>Income</b> is the Census Bureau’s yearly median household income (<span id="incyear">latest</span> is the newest), carried forward with income per person. Before 1984 it follows median family income. Chicago’s moves with Illinois’ because no local figure goes back that far, so early Chicago shares could be off by a point or two.</li>
+      <li><b>Mortgage rates</b> are monthly averages of Freddie Mac’s weekly survey.</li>
+      <li><b>After inflation</b> means the price change after taking out the change in the US consumer price index. Price changes don’t count rent saved, upkeep, taxes or selling costs, so they aren’t an owner’s full return.</li>
+      <li><b>Stretches</b> join months in the same third that are no more than a year apart, and leave out any that lasted under a year.</li>
+    </ul>
+  </details>
+  <p class="src" id="fresh"></p>
+  <p class="src">Sources: S&amp;P Cotality Case-Shiller home price indexes; Federal Housing Finance Agency; Freddie Mac; US Census Bureau; Bureau of Economic Analysis; Bureau of Labor Statistics, all via FRED. Typical home value from Zillow Research. None of these sources is affiliated with this page. The idea of following prices through affordability cycles owes a debt to Bill McBride’s <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a>, which is also independent of this page.</p>
+  <p class="src">By <a href="index.html#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty. This page is general information, not financial or lending advice.</p>
+</section>
+</div>
+<script src="assets/swings.js"></script>
+</body>
+</html>

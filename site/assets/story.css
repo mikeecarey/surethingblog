@@ -1,0 +1,40 @@
+/* Scrolling story page. Shares map.css for the page frame, colors and notes. */
+:root { --a: #1f5fa8; --b: #b8570f; --stage: 60svh; }
+@media (prefers-color-scheme: dark) { :root { --a: #338ced; --b: #e76624; } }
+.story .top { padding-bottom: 0; } .story .tabs { margin-bottom: 0; }
+.scrolly { max-width: 1320px; margin: 0 auto; padding: 0 20px; display: grid; grid-template: auto auto / minmax(300px, 380px) minmax(0, 1fr); column-gap: 48px; }
+.intro { grid-area: 1 / 1; padding: 13vh 0 0; } .view { grid-area: 1 / 2 / 3 / 3; } .steps { grid-area: 2 / 1; }
+.intro h1 { font-size: clamp(40px, 5vw, 60px); line-height: 1.02; margin: 0 0 16px; } .intro p { font-size: 19px; line-height: 1.45; margin: 0; }
+.steps section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; } .steps section.long { min-height: 150vh; } .steps section:first-child { min-height: 80vh; }
+.steps h2, .after h2 { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-weight: 400; font-size: 28px; line-height: 1.15; margin: 0 0 12px; text-wrap: balance; }
+.steps p { font-size: 17px; margin: 0 0 12px; max-width: 34em; }
+.view { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; padding: 20px 0 16px; background: var(--bg); }
+.read { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 24px; font-variant-numeric: tabular-nums; } .read p { margin: 0; }
+.when { font-size: 15px; color: var(--muted); grid-column: 1 / -1; } .num { line-height: 1.2; min-height: 54px; } .num b { font: 400 44px/1.1 Georgia, "Iowan Old Style", "Times New Roman", serif; margin-right: 6px; } .num span { font-size: 15px; }
+.side { font-size: 14px; color: var(--muted); grid-column: 1; min-height: 21px; }
+.key { width: 270px; grid-area: 2 / 2 / 4 / 3; transition: opacity .2s; } .key p { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.sw { display: flex; gap: 2px; margin-bottom: 18px; } .sw i { flex: 1; height: 12px; position: relative; } .sw i:first-child { border-radius: 4px 0 0 4px; } .sw i:last-child { border-radius: 0 4px 4px 0; }
+.sw i span { position: absolute; top: 13px; right: -1px; transform: translateX(50%); font: 12px/1.3 system-ui, sans-serif; color: var(--muted); }
+.plot { position: relative; flex: 1; min-height: 0; margin-top: 8px; } .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .wait { position: absolute; top: 40%; width: 100%; text-align: center; }
+.after { max-width: 860px; } .after section { margin: 0 0 56px; } .after label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+.after select { font: inherit; font-weight: 600; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; width: 100%; max-width: 380px; min-height: 44px; }
+.answer { font-size: 19px; line-height: 1.45; margin: 18px 0 10px; } .own { height: 280px; position: relative; } .own svg { display: block; width: 100%; height: 100%; } .own text { font-size: 12px; fill: var(--muted); } .own text.l { fill: var(--fg); font-size: 13px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 24px; } .links a { padding: 8px 0; }
+.ask { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 28px; align-items: center; background: var(--soft); border-radius: 10px; padding: 28px; } .ask p { margin: 0 0 14px; max-width: 36em; }
+.ask .tile { margin: 0; width: 148px; height: 148px; border-radius: 50%; display: grid; place-content: center; text-align: center; font: 400 46px/1 Georgia, "Iowan Old Style", "Times New Roman", serif; }      /* one of the story's dots, in the neighborhood's color */
+.ask .do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; } .ask .do a { padding: 11px 0; } .ask .do .go { background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 600; padding: 11px 20px; border-radius: 6px; } .ask .do .go:hover { opacity: .88; } .ask .who { font-size: 14px; color: var(--muted); margin: 0; }
+.after .method li { margin-bottom: 8px; } .after ul { padding-left: 20px; } .scroll { overflow-x: auto; } .after summary { cursor: pointer; padding: 10px 0; }
+#table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; } #table th, #table td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; } #table thead th { color: var(--muted); font-size: 13px; } #table th:first-child { text-align: left; }
+@media (max-width: 900px) {
+  /* The picture stays at the top and the text passes underneath it */
+  .scrolly { display: block; } .intro { padding: 22px 0 10px; } .intro h1 { font-size: 40px; margin-bottom: 10px; } .intro p { font-size: 17px; }
+  .view { height: var(--stage); z-index: 2; margin: 0 -20px; padding: 10px 20px 6px; border-bottom: 1px solid var(--line); }
+  .steps section { min-height: 78svh; } .steps section.long { min-height: 120svh; } .steps section:first-child { min-height: 0; padding: 22px 0 40svh; justify-content: flex-start; }
+  .steps section:last-child { min-height: 52svh; }
+  .steps h2 { font-size: 23px; margin-bottom: 8px; } .steps p { font-size: 16px; margin-bottom: 8px; line-height: 1.42; }
+  .read { column-gap: 12px; } .when { font-size: 14px; grid-column: 1; } .num { min-height: 36px; grid-column: 1 / -1; } .num b { font-size: 32px; } .num span { font-size: 14px; } .side { font-size: 13px; grid-column: 1 / -1; }
+  .key { width: 148px; grid-area: 1 / 2; } .key p { display: none; } .sw { margin-bottom: 14px; } .sw i { height: 8px; } .sw i span { top: 8px; font-size: 10px; } .plot { margin-top: 4px; }
+  .after { padding-top: 40px; }
+  .ask { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 22px 20px; } .ask .tile { width: 104px; height: 104px; font-size: 34px; }
+}
+@media (max-width: 900px) and (max-height: 620px) { :root { --stage: 54svh; } .side { display: none; } }
