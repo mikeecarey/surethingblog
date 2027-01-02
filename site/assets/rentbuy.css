@@ -28,3 +28,8 @@
 .rbtip { position: fixed; z-index: 9; }
 @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); gap: 36px; } .card { position: static; } .axis, #rows button { grid-template-columns: 128px minmax(0, 1fr) 84px; gap: 8px; } #rows button { min-height: 40px; } .track { height: 40px; } }
 @media (max-width: 560px) { .controls { gap: 12px 20px; margin-bottom: 20px; } .axis, #rows button { font-size: 13px; grid-template-columns: 104px minmax(0, 1fr) 78px; } .axis { font-size: 11px; } .answer { font-size: 23px; } }
+.seg button:disabled { color: var(--muted); opacity: .45; cursor: default; }
+.answer + .same { margin: -6px 0 16px; font-size: 14px; color: var(--muted); }
+.swap, #clear { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 12px; font-size: 14px; } #clear { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: 13px; }
+.own { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 14px; } .own summary { margin-bottom: 8px; }
+.ownrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .ownrow label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); } .ownrow input { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); padding: 7px 10px; font-size: 16px; }
