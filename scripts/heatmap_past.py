@@ -98,24 +98,24 @@ def zhvi(level, path, out):
 FIPS = dict(zip("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(),
                 "01 02 04 05 06 08 09 10 11 12 13 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 44 45 46 47 48 49 50 51 53 54 55 56".split()))
 
-def sf3(folder, st, segs):
+def sf3(folder, st, segs, levels=("040", "050", "860", "140")):
     """Census 2000 Summary File 3. segs: {segment: {name: column}} -> table with level, id and names."""
     z = zipfile.ZipFile(f"{folder}/{st}geo.zip"); rows = []
     for b in z.open(z.namelist()[0]):
         if b[11:13] != b"00": continue      # the whole place, not its urban or rural part
         lv = b[8:11].decode()
-        if lv in ("040", "050", "860", "140"): rows.append((b[18:25].decode(), lv, b[29:31].decode(), b[31:34].decode(), b[55:61].decode(), b[160:165].decode()))
-    g = pd.DataFrame(rows, columns="rec lv st co tract zcta".split()).set_index("rec")
+        if lv in levels: rows.append((b[18:25].decode(), lv, b[29:31].decode(), b[31:34].decode(), b[55:61].decode(), b[160:165].decode(), b[45:50].decode()))
+    g = pd.DataFrame(rows, columns="rec lv st co tract zcta place".split()).set_index("rec")
     for seg, cols in segs.items():
         z = zipfile.ZipFile(f"{folder}/{st}{seg}.zip"); use = {c + 5: n for n, c in cols.items()}
         d = pd.read_csv(z.open(z.namelist()[0]), header=None, usecols=[4] + list(use), dtype={4: str}, encoding="latin1").rename(columns={4: "rec", **use}).set_index("rec"); g = g.join(d)
     return g
 
-def acs12(folder, files, tables):
+def acs12(folder, files, tables, levels=("040", "050", "860", "140")):
     out = []
     for f in files:
         st = re.search(r"g20125(\w\w)\.csv", f); st = st.group(1) if st else re.search(r"(us|il)g\.csv", f).group(1)
-        g = pd.DataFrame([(r[4], r[48]) for r in csv.reader(open(f, encoding="latin1")) if r[3] == "00"], columns=["rec", "id"]).set_index("rec"); g = g[g.id.str[:3].isin(["040", "050", "860", "140"])]
+        g = pd.DataFrame([(r[4], r[48]) for r in csv.reader(open(f, encoding="latin1")) if r[3] == "00"], columns=["rec", "id"]).set_index("rec"); g = g[g.id.str[:3].isin(levels)]
         for seq, cols in tables.items():
             p = next(q for q in (f"{os.path.dirname(f)}/20125{st}{seq}000.zip", f"{os.path.dirname(f)}/{st}{seq}.zip") if os.path.exists(q)); z = zipfile.ZipFile(p); use = {c - 1: n for n, c in cols.items()}
             d = pd.read_csv(z.open(next(n for n in z.namelist() if n[0] == "e")), header=None, usecols=[5] + list(use), dtype={5: str}, na_values=["."]).rename(columns={5: "rec", **use}).set_index("rec"); g = g.join(d)
