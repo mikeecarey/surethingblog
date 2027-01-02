@@ -168,6 +168,7 @@ a { color: var(--series-1); }
   <p class="st-by">By <a href="#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty</p>
   <p class="st-sub">Housing and economic data from FRED, checked for new releases every day. Chart selection inspired by Bill McBride's <a href="https://www.calculatedriskblog.com/" target="_blank" rel="noopener">Calculated Risk</a>; this is an independent page and not affiliated with him.</p>
   <p class="st-take" id="takeaway">Chicago home prices are <b data-draw="v" data-source="latest" data-where="metric=cs_chi_yoy" data-field="value" data-fmt="pctS">—</b> from a year earlier, against <b data-draw="v" data-source="latest" data-where="metric=cs_nat_yoy" data-field="value" data-fmt="pctS">—</b> nationally (Case-Shiller, <span data-draw="asof" data-source="latest" data-where="metric=cs_chi_yoy" data-field="date" data-period="month">—</span>). The 30-year mortgage rate is <b data-draw="v" data-source="latest" data-where="metric=mtg30" data-field="value" data-fmt="pct2">—</b>, <b data-draw="v" data-source="latest" data-where="metric=mtg30_yr" data-field="change" data-fmt="ppS">—</b> from a year ago. Unemployment is <b data-draw="v" data-source="latest" data-where="metric=unrate" data-field="value" data-fmt="pct1">—</b> and CPI inflation <b data-draw="v" data-source="latest" data-where="metric=cpi_yoy" data-field="value" data-fmt="pct1">—</b>.</p>
+  <div data-signup></div>
   <div class="st-tabs" role="tablist" aria-label="Views">
     <button type="button" role="tab" id="tab-posts" aria-controls="posts" aria-selected="true">Posts</button>
     <button type="button" role="tab" id="tab-dashboard" aria-controls="dashboard" aria-selected="false">Dashboard</button>
@@ -1617,5 +1618,6 @@ dash.draw('hoodline', function (el) {
   });
 })();
 </script>
+<script src="assets/signup.js"></script>
 </body>
 </html>

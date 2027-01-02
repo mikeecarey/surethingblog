@@ -1,0 +1,32 @@
+name: Weekly email draft
+# After each refresh, turns a new Weighing the Week post into a draft in Kit. Nothing is sent from here.
+# Run it by hand with a note to put Mike's words at the top of this week's draft.
+on:
+  workflow_run:
+    workflows: ["Daily refresh"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "A line or two from Mike for the top of this week's email"
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: weekly-email
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+      NOTE: ${{ inputs.note }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Make the draft
+        run: |
+          if [ -z "$KIT_API_KEY" ]; then echo "KIT_API_KEY isn't set yet, so there's no draft."; exit 0; fi
+          python3 scripts/weekly_email.py site/data --note "$NOTE"

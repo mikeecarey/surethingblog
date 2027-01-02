@@ -36,6 +36,7 @@ Chicago housing and the economy, every day. Public site: https://surethingblog.c
   - Hosting: its own Cloudflare Worker, `surethingindex`, with root directory `index-site` (`wrangler.jsonc`), at https://surethingindex.com.
   - The name, Sure Thing Chicago Index, appears only in `index-site/index.html`; change it there and the rest follows.
 - `.github/workflows/refresh.yml` runs all of it twice a day and commits only what changed; the host republishes the site on each push.
+- `scripts/weekly_email.py` + `.github/workflows/weekly-email.yml`: the Sunday email. After Sunday's post is written, it becomes a draft in Kit (needs the `KIT_API_KEY` repository secret); Mike sends it from there. The sign-up box is `site/assets/signup.js`, which stays hidden until `FORM` has the Kit form's number.
 - `site/index.html` is edited directly. (It was first generated from a private dashboard page; that script is gone.)
 
 To preview locally: `cd site && python3 -m http.server`, then open http://localhost:8000.
