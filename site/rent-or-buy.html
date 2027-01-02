@@ -52,7 +52,7 @@
   <section class="all" aria-label="Every neighborhood">
     <div class="allhead"><h2 id="alltitle">Every neighborhood</h2>
       <label class="sort">Sort by <select id="sort"><option value="gap">Buying vs. renting</option><option value="buy">Lowest cost to buy</option><option value="rent">Lowest rent</option><option value="name">Name</option></select></label></div>
-    <p class="key"><span><i class="r"></i>Rent</span><span><i class="b"></i>Buy</span><span class="kgap">Buying, per month</span></p>
+    <p class="key"><span><i class="r"></i>Rent</span><span><i class="b"></i>Buy</span><span id="roughkey" hidden>* Roughest rents</span><span class="kgap">Buying, per month</span></p>
     <div class="axis" id="axis" aria-hidden="true"></div>
     <ol id="rows"></ol>
     <p class="note" id="missing"></p>
@@ -66,8 +66,9 @@
     <div>
       <h3>What’s matched</h3>
       <ul>
-        <li><b>Size and baths.</b> Condos are 750, 1,100 or 1,500 square feet for one, two or three bedrooms, about the size of the apartments people rent. Two- and three-bedroom condos have two baths. Houses are 1,000 or 1,250 square feet with one bath.</li>
-        <li><b>Finishes and building age, in part.</b> Rent is raised for a dishwasher, a washer and newer construction as often as owners have them.</li>
+        <li><b>Size and baths.</b> Condos are 750, 1,100 or 1,500 square feet for one, two or three bedrooms, about the size of the apartments people rent. Two- and three-bedroom condos have two baths. Houses are 2,500 square feet with four bedrooms and two and a half baths.</li>
+        <li><b>Basements aren’t in the 2,500.</b> County records leave a basement out of a house’s size, even a finished one. A house listed at 2,500 square feet with its basement counted may be closer to 1,700 here.</li>
+        <li><b>Finishes and building age, in part.</b> For condos, rent is raised for a dishwasher, a washer and newer construction as often as owners have them.</li>
         <li><b>Parking.</b> It’s in both sides or neither.</li>
         <li><b>The top end.</b> The highest and lowest tenth of sales in each neighborhood don’t shape the price.</li>
       </ul>
@@ -95,8 +96,10 @@
   <details><summary>Where each number comes from</summary>
     <ul>
       <li><b>Prices</b> start from two years of recorded sales, matched to county records of each home’s size, baths, age and parking, then move each month with Zillow’s home values. Only about one condo sale in five has its size on record. Downtown it’s far fewer, so prices there lean on Zillow and the citywide pattern.</li>
-      <li><b>Rents</b> start from the typical rental with that many bedrooms: the average of Zillow’s rent for the ZIP code, adjusted for bedrooms, and the Census median raised to today’s asking rents. Then we add what better finishes, a second bath and a newer building are worth, measured from rents around Chicago in the 2019, 2021 and 2023 American Housing Survey. For a two-bedroom condo that adds about <span id="lift"></span> in the middle neighborhood. It’s an estimate, not a count of condo rents.</li>
-      <li><b>Parking</b> adds what a single space has sold for nearby (or what a garage adds to a house) and a typical monthly rent for a space, from $150 in most areas to $300 downtown.</li>
+      <li><b>House prices</b> come from sales of houses between 1,800 and 3,400 square feet, adjusted to 2,500. We leave out neighborhoods with fewer than 15 of those sales in two years, or where a house that size sells for under $200,000, because most of those need work.</li>
+      <li><b>House rents</b> are the roughest numbers here, because few houses this size are rented. We collected <span id="asks"></span> asking rents for four-bedroom homes of 2,000 to 3,200 square feet across the city in January 2027 and fitted them to each neighborhood’s typical three-bedroom rent and house prices. Half of those asking rents were more than about 20% away from our estimate. A star marks neighborhoods where we found none nearby.</li>
+      <li><b>Condo rents</b> start from the typical rental with that many bedrooms: the average of Zillow’s rent for the ZIP code, adjusted for bedrooms, and the Census median raised to today’s asking rents. Then we add what better finishes, a second bath and a newer building are worth, measured from rents around Chicago in the 2019, 2021 and 2023 American Housing Survey. For a two-bedroom that adds about <span id="lift"></span> in the middle neighborhood. It’s an estimate, not a count of condo rents.</li>
+      <li><b>Parking</b> adds what a single space has sold for nearby (or what a garage adds to a house, up to the price of two spaces) and a typical monthly rent for a space, from $150 in most areas to $300 downtown.</li>
       <li><b>Property tax</b> uses what the county actually assessed homes at in each neighborhood, compared with what they sold for in the last year, with the <span id="taxyear">latest</span> city tax rate and state multiplier and the homeowner exemption. City homes are due to be reassessed in 2027.</li>
       <li><b>HOA fee</b> is the typical fee for a condo with that many bedrooms in that part of the city, scaled to the size used here. Your building’s can be far from typical, and some include heat. Repairs inside the unit aren’t counted. <b>Upkeep</b> on a house is 1% of the price a year.</li>
       <li><b>Insurance</b> is the typical premium owners report to the Census for that size home in that part of the city. New policies may cost more.</li>
@@ -105,7 +108,7 @@
       <li><b>Low-priced areas.</b> Where typical values are under about $150,000, many homes for sale need work that isn't counted here.</li>
     </ul>
   </details>
-  <p class="src">Sources: Zillow Research home value and rent indexes; Freddie Mac Primary Mortgage Market Survey, via FRED; US Census Bureau American Community Survey; US Census Bureau and HUD American Housing Survey; Cook County Assessor sales, home and condo records and assessed values; Cook County Clerk tax rates; Illinois Department of Revenue; Arch Mortgage Insurance rates as published by The Mortgage Reports, November 2026; parking rents from Tour With Agent, January 2026. Zillow data is used with attribution, and none of these sources is affiliated with this page.</p>
+  <p class="src">Sources: Zillow Research home value and rent indexes; Freddie Mac Primary Mortgage Market Survey, via FRED; US Census Bureau American Community Survey; US Census Bureau and HUD American Housing Survey; asking rents for houses from Homes.com and Redfin; Cook County Assessor sales, home and condo records and assessed values; Cook County Clerk tax rates; Illinois Department of Revenue; Arch Mortgage Insurance rates as published by The Mortgage Reports, November 2026; parking rents from Tour With Agent, January 2026. Zillow data is used with attribution, and none of these sources is affiliated with this page.</p>
   <p class="src">By <a href="index.html#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty. This page is general information, not financial or lending advice.</p>
 </section>
 </div>
