@@ -1,0 +1,31 @@
+/* Affordability history page. Shares map.css for the page frame, buttons and notes. */
+:root { --low: #257de0; --high: #f47230; --mid: #9aa0aa; }
+@media (prefers-color-scheme: dark) { :root { --low: #338ced; --high: #e76624; --mid: #7b818b; } }
+.sw { max-width: 1000px; }
+.sw h1 + .lede { margin-bottom: 8px; }
+.sw section { margin: 0 0 40px; }
+.sw h2 { font-size: 20px; line-height: 1.3; font-weight: 600; margin: 0 0 4px; text-wrap: balance; } .sw .method h2 { font-size: 22px; font-weight: 400; margin: 28px 0 8px; } .sw .method p, .sw .method li { max-width: 46em; }
+.sub { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 0 0 32px; }
+.ctl { display: grid; gap: 5px; font-size: 13px; color: var(--muted); } .ctl .seg { color: var(--fg); justify-self: start; }
+.scroll { overflow-x: auto; }
+.sw table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sw th { text-align: left; font-weight: 400; font-size: 13px; color: var(--muted); vertical-align: bottom; } .sw tbody th { font-size: 15px; color: var(--fg); vertical-align: middle; }
+.sw th, .sw td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); } .sw .n { text-align: right; white-space: nowrap; } .sw tr > :last-child { padding-right: 0; }
+.sw small { display: block; color: var(--muted); font-size: 13px; }
+.sum .barcell { width: 42%; } .sum .bar { position: relative; display: block; height: 20px; } .sum .bar i { position: absolute; top: 0; height: 20px; } .sum .bar u { position: absolute; top: -9px; bottom: -9px; width: 1px; background: var(--muted); }
+.sum .bar span { position: absolute; top: 0; line-height: 20px; white-space: nowrap; font-weight: 600; }
+.bg-low { background: var(--low); } .bg-mid { background: var(--mid); } .bg-high { background: var(--high); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); margin: 6px 0 14px; } .key span { display: flex; align-items: center; gap: 6px; } .key i { width: 14px; height: 14px; border-radius: 3px; opacity: .3; } .key .l { background: var(--low); } .key .h { background: var(--high); }
+.sw figure { margin: 0 0 18px; } .sw figcaption { font-size: 14px; margin-bottom: 4px; }
+.chart { position: relative; } .chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; } .chart .end { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; fill: var(--fg); font-weight: 600; font-size: 13px; }
+.chart .grid { stroke: var(--line); } .chart .zero { stroke: var(--muted); } .chart .line { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .chart .dot { fill: var(--fg); stroke: var(--bg); stroke-width: 2; }
+.chart .low { fill: var(--low); opacity: .2; } .chart .high { fill: var(--high); opacity: .24; } .chart .cross { stroke: var(--muted); }
+.runs .sq { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+@media (max-width: 620px) { .sw table { font-size: 14px; } .sw tbody th { font-size: 14px; } .sw th, .sw td { padding-right: 8px; } }
+@media (max-width: 620px) {
+  .sum thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .sum tbody, .sum tr { display: block; } .sum tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .sum tbody th, .sum tbody td { border: 0; padding: 0; } .sum th, .sum .barcell { grid-column: 1 / -1; width: auto; } .sum tbody .n { text-align: left; font-size: 13px; } .sum .n::before { content: attr(data-name) " "; color: var(--muted); }
+  .sum .bar u { top: -2px; bottom: -2px; } .sw .runs thead th, .sw .runs small { white-space: normal; } .runs small { font-size: 12px; } .runs thead .n { min-width: 64px; } .runs .sq { margin-right: 5px; }
+}

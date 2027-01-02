@@ -5,6 +5,7 @@
   var PAGES = [
     ['squeezed-twice.html', 'Squeezed twice: a story'],
     ['rent-or-buy.html', 'Rent or buy'],
+    ['affordability.html', 'Affordability and prices'],
     ['building.html', "What's getting built"],
     ['https://surethingindex.com', 'Sure Thing Chicago Index'],
   ];
