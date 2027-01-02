@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rent or buy in Chicago, by neighborhood | Sure Thing</title>
-<meta name="description" content="What it costs each month to rent or to buy the same size home in every Chicago neighborhood, at today's mortgage rate, with property tax, insurance, HOA fees and upkeep included.">
+<meta name="description" content="What it costs each month to rent or to buy the same home across Chicago neighborhoods, at today's mortgage rate, with property tax, insurance and HOA fees or upkeep included.">
 <meta property="og:title" content="Rent or buy in Chicago?">
 <meta property="og:description" content="The monthly cost of each, neighborhood by neighborhood, at today's mortgage rate.">
 <meta property="og:type" content="website">
@@ -24,11 +24,13 @@
   </nav>
   <script src="assets/more.js"></script>
   <h1>Rent or buy in Chicago?</h1>
-  <p class="lede" id="lede">What it costs each month to rent or to buy the same size home, neighborhood by neighborhood.</p>
+  <p class="lede" id="lede">What it costs each month to rent or to buy the same home, neighborhood by neighborhood.</p>
 </header>
 
 <div class="controls">
+  <div class="ctl"><span id="lt">Home</span><div class="seg" id="type" role="group" aria-labelledby="lt"></div></div>
   <div class="ctl"><span id="lb">Bedrooms</span><div class="seg" id="beds" role="group" aria-labelledby="lb"></div></div>
+  <div class="ctl"><span id="lp">Parking included</span><div class="seg" id="park" role="group" aria-labelledby="lp"></div></div>
   <div class="ctl"><span id="ld">Down payment</span><div class="seg" id="down" role="group" aria-labelledby="ld"></div></div>
   <div class="ctl"><label for="rate">Mortgage rate</label><div class="ratebox"><input id="rate" type="number" inputmode="decimal" min="0" max="15" step="0.05"><i>%</i><button type="button" id="reset" hidden>Today's</button></div></div>
 </div>
@@ -38,6 +40,14 @@
     <label class="pick" for="hood">Neighborhood</label>
     <select id="hood"></select>
     <div id="card" aria-live="polite"><p class="note">Loading the numbers</p></div>
+    <details class="own"><summary>Use a real home’s numbers</summary>
+      <div class="ownrow">
+        <label>Price<input id="own-price" type="text" inputmode="numeric" placeholder="$"></label>
+        <label>Monthly rent<input id="own-rent" type="text" inputmode="numeric" placeholder="$"></label>
+        <label id="feebox">HOA fee<input id="own-fee" type="text" inputmode="numeric" placeholder="$"></label>
+      </div>
+      <p class="note">For rent, use what that home, or one just like it, would rent for. Anything left blank keeps our estimate. <button type="button" id="clear">Clear</button></p>
+    </details>
   </section>
   <section class="all" aria-label="Every neighborhood">
     <div class="allhead"><h2 id="alltitle">Every neighborhood</h2>
@@ -51,7 +61,22 @@
 
 <section class="method">
   <h2>How it adds up</h2>
-  <p>Each neighborhood compares a typical home with the same number of bedrooms, rented or bought today. Buying counts everything you'd pay each month: the mortgage, property tax, insurance, mortgage insurance if you put down less than 20%, and HOA fees or upkeep. It's a starting point for a conversation, not a quote on a particular home.</p>
+  <p>Condos for sale are usually bigger and better finished than apartments for rent. So instead of comparing whatever is listed with the same number of bedrooms, both sides here price the <b>same home</b>: what it would cost to buy, and what it would rent for. Buying counts the mortgage, property tax, insurance, mortgage insurance if you put down less than 20%, and the HOA fee, or upkeep for a house.</p>
+  <div class="cols">
+    <div>
+      <h3>What’s matched</h3>
+      <ul>
+        <li><b>Size and baths.</b> Condos are 750, 1,100 or 1,500 square feet for one, two or three bedrooms, about the size of the apartments people rent. Two- and three-bedroom condos have two baths. Houses are 1,000 or 1,250 square feet with one bath.</li>
+        <li><b>Finishes and building age, in part.</b> Rent is raised for a dishwasher, a washer and newer construction as often as owners have them.</li>
+        <li><b>Parking.</b> It’s in both sides or neither.</li>
+        <li><b>The top end.</b> The highest and lowest tenth of sales in each neighborhood don’t shape the price.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What isn’t</h3>
+      <p>Public records don’t show roof decks, balconies, views, kitchen quality or recent renovations. A condo with those costs more to buy and would also rent for more. If you have a particular home in mind, enter its own numbers above.</p>
+    </div>
+  </div>
   <div class="cols">
     <div>
       <h3>What the monthly gap leaves out</h3>
@@ -69,17 +94,18 @@
   </div>
   <details><summary>Where each number comes from</summary>
     <ul>
-      <li><b>Home prices</b> are Zillow's typical value for homes with that many bedrooms, condos and houses together, averaged across the ZIP codes a neighborhood sits in. ZIP codes don't follow neighborhood lines, so neighbors that share one look alike.</li>
-      <li><b>Rents</b> average two estimates: Zillow's rent for the ZIP code, adjusted to the number of bedrooms with Census records, and the Census median for that size, raised to today's asking rents. For-sale homes are often in better shape than rentals, which makes buying look a little dearer than a true like-for-like.</li>
+      <li><b>Prices</b> start from two years of recorded sales, matched to county records of each home’s size, baths, age and parking, then move each month with Zillow’s home values. Only about one condo sale in five has its size on record. Downtown it’s far fewer, so prices there lean on Zillow and the citywide pattern.</li>
+      <li><b>Rents</b> start from the typical rental with that many bedrooms: the average of Zillow’s rent for the ZIP code, adjusted for bedrooms, and the Census median raised to today’s asking rents. Then we add what better finishes, a second bath and a newer building are worth, measured from rents around Chicago in the 2019, 2021 and 2023 American Housing Survey. For a two-bedroom condo that adds about <span id="lift"></span> in the middle neighborhood. It’s an estimate, not a count of condo rents.</li>
+      <li><b>Parking</b> adds what a single space has sold for nearby (or what a garage adds to a house) and a typical monthly rent for a space, from $150 in most areas to $300 downtown.</li>
       <li><b>Property tax</b> uses what the county actually assessed homes at in each neighborhood, compared with what they sold for in the last year, with the <span id="taxyear">latest</span> city tax rate and state multiplier and the homeowner exemption. City homes are due to be reassessed in 2027.</li>
-      <li><b>HOA fee or upkeep</b> is a blend. For homes that pay a fee, it's the typical fee for that size home in that part of the city. For the rest, it's 1% of the price a year for repairs. If most homes of that size are condos, it's mostly the fee. Your building's fee can be far from typical, and some include heat.</li>
+      <li><b>HOA fee</b> is the typical fee for a condo with that many bedrooms in that part of the city, scaled to the size used here. Your building’s can be far from typical, and some include heat. Repairs inside the unit aren’t counted. <b>Upkeep</b> on a house is 1% of the price a year.</li>
       <li><b>Insurance</b> is the typical premium owners report to the Census for that size home in that part of the city. New policies may cost more.</li>
       <li><b>Mortgage</b> is a 30-year fixed loan at Freddie Mac's weekly average rate. Your own rate depends on credit, loan type and lender.</li>
       <li><b>Mortgage insurance</b> assumes a credit score of 720 to 739: 0.66% of the loan a year with 5% down, 0.46% with 10%, nothing with 20%. It ends once you've paid the loan down enough.</li>
       <li><b>Low-priced areas.</b> Where typical values are under about $150,000, many homes for sale need work that isn't counted here.</li>
     </ul>
   </details>
-  <p class="src">Sources: Zillow Research home value and rent indexes; Freddie Mac Primary Mortgage Market Survey, via FRED; US Census Bureau American Community Survey; Cook County Assessor assessed values and parcel sales; Cook County Clerk tax rates; Illinois Department of Revenue; Arch Mortgage Insurance rates as published by The Mortgage Reports, November 2026. Zillow data is used with attribution, and none of these sources is affiliated with this page.</p>
+  <p class="src">Sources: Zillow Research home value and rent indexes; Freddie Mac Primary Mortgage Market Survey, via FRED; US Census Bureau American Community Survey; US Census Bureau and HUD American Housing Survey; Cook County Assessor sales, home and condo records and assessed values; Cook County Clerk tax rates; Illinois Department of Revenue; Arch Mortgage Insurance rates as published by The Mortgage Reports, November 2026; parking rents from Tour With Agent, January 2026. Zillow data is used with attribution, and none of these sources is affiliated with this page.</p>
   <p class="src">By <a href="index.html#contact">Mike Carey</a>, Chicago real estate broker at Fulton Grace Realty. This page is general information, not financial or lending advice.</p>
 </section>
 </div>
