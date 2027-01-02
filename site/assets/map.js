@@ -45,6 +45,13 @@
   var VERDICT = ['Strongly demand-constrained', 'Demand-constrained', 'Balanced', 'Supply-constrained', 'Strongly supply-constrained'];
   function verdict(s) { return VERDICT[Math.min(4, Math.floor(s / 20))]; }
 
+  // The neighborhood report for a community area; addresses follow KNOWN in scripts/neighborhood_pages.py
+  var REPORT = { 6: 'lakeview', 30: 'little-village', 31: 'pilsen', 32: 'loop', 61: 'back-of-the-yards' };
+  function report(r) {
+    var n = world.caNames && world.caNames[r.ca]; if (S.view !== 'chicago' || !n) return '';
+    return '<p class="say"><a href="neighborhoods/' + (REPORT[r.ca] || n.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-')) + '/">Read the ' + esc(n.replace(/^The /, '')) + ' report</a></p>';
+  }
+
   // ---------- views and levels
   function int0(v) { return Math.round(v) + '%'; }
   var US = ['score', 'afford', 'yoy', 'mos', 'dom', 'inv', 'act_yoy', 'cut', 'views', 'rent_yoy', 'vac', 'build', 'grow', 'price', 'rent'];
@@ -430,7 +437,7 @@
         if (l === 'metro') w.under = a[0];
         if (l === 'tract') { w.county = w.chunks; w.countyTable = a[3]; w.chunks = w.chunks.map(function (c) { var o = Object.create(c); o.stand = c; return o; }); }
       } else {
-        w.outline = a[0]; w.chunks = [chunkOf('c', a[2], '')]; var nm = a[6].ca_names;
+        w.outline = a[0]; w.chunks = [chunkOf('c', a[2], '')]; var nm = w.caNames = a[6].ca_names;
         w.labels = a[0].map(function (f) { return { name: nm[f.id], b: f.b, x: (f.b[0] + f.b[2]) / 2, y: (f.b[1] + f.b[3]) / 2 }; }).filter(function (l) { return l.name !== "O'Hare" || 1; }).sort(function (p, q) { return (q.b[2] - q.b[0]) - (p.b[2] - p.b[0]); });
         w.lines = { streets: shp.st || (shp.st = shapes(a[1], v, 'streets')) };
         w.streetNames = streetNames(a[1], v);
@@ -574,7 +581,7 @@
     if (r.mos != null) x.push('about ' + r.mos.toFixed(1) + ' months of supply'); if (r.dom != null) x.push('a typical ' + int(r.dom) + ' days on the market');
     if (x.length) t += ' It has ' + x.join(' and ') + '.';
     if (r.build != null && r.units >= 2000) { if (s >= 60 && r.build < 4) t += ' Little is being built to ease that: ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; else if (s >= 60 && r.build >= 10) t += ' Builders are responding, with ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; else if (s < 40 && r.build >= 10) t += ' More are coming: ' + r.build.toFixed(1) + ' new homes permitted per 1,000 in the last year.'; }
-    return '<p class="say">' + t + '</p>';
+    return '<p class="say">' + t + '</p>' + report(r);
   }
   // ---------- one permitted building
   function permit(d) {

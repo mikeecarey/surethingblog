@@ -40,6 +40,14 @@ jobs:
           python3 scripts/heatmap_permits.py site/data || fail=1
           python3 scripts/heatmap_chicago.py site/data || fail=1
           exit $fail
+      - name: Refresh the neighborhood reports
+        id: hoods
+        continue-on-error: true
+        run: |
+          fail=0
+          python3 scripts/neighborhoods.py site/data || fail=1
+          python3 scripts/neighborhood_pages.py site || fail=1
+          exit $fail
       - name: Refresh rent or buy
         id: rentbuy
         continue-on-error: true
@@ -50,7 +58,7 @@ jobs:
         run: |
           git config user.name "surething-refresh"
           git config user.email "actions@users.noreply.github.com"
-          git add site/data index-site/data
+          git add site/data site/neighborhoods site/sitemap.xml index-site/data
           git diff --cached --quiet && echo "No new data" || git commit -m "Daily refresh $(TZ=America/Chicago date '+%Y-%m-%d %H:%M')"
           git push
       - name: Report a post that could not be written
@@ -59,6 +67,9 @@ jobs:
       - name: Report a map layer that could not be refreshed
         if: always() && steps.map.outcome == 'failure'
         run: echo "Part of the housing map could not be refreshed; see the 'Refresh the housing map' step." && exit 1
+      - name: Report neighborhood pages that could not be refreshed
+        if: always() && steps.hoods.outcome == 'failure'
+        run: echo "The neighborhood reports could not be refreshed; see the 'Refresh the neighborhood reports' step." && exit 1
       - name: Report rent or buy numbers that could not be refreshed
         if: always() && steps.rentbuy.outcome == 'failure'
         run: echo "Rent or buy could not be refreshed; see the 'Refresh rent or buy' step." && exit 1
