@@ -47,13 +47,7 @@ KIND = lambda c: "condo" if c == "299" else ("flats" if c in ("211", "212") else
 def county_stamp():
     return {i: json.loads(subprocess.run(["curl", "-sS", "-m", "60", "--retry", "3", "--fail", f"{COUNTY}api/views/{i}.json"], capture_output=True, check=True).stdout)["rowsUpdatedAt"] for i in (SALES, PINS)}
 
-def change(now, before, keys):
-    """Median price change with the mix of condos, flats and houses held still."""
-    a, b = (x.groupby(keys + ["kind"]).price.agg(["median", "size"]) for x in (now, before))
-    j = a.join(b, rsuffix="_b", how="inner"); j = j[(j["size"] >= 5) & (j["size_b"] >= 5)]
-    j["l"] = np.log(j["median"] / j.median_b) * j["size"]
-    g = j.groupby(level=0); n = g["size"].sum(); least = np.minimum(n, g["size_b"].sum())
-    return ((np.exp(g.l.sum() / n) - 1) * 100).where(least >= 20)     # fewer than 20 sales in either year is mostly noise
+from heatmap_past import change
 
 def sales():
     pins = table(f"{COUNTY}resource/{PINS}.csv", select="pin,class,census_block_geoid,chicago_community_area_num",
@@ -61,7 +55,7 @@ def sales():
     pins["pin"] = pins.pin.str.zfill(14); pins["bg"] = pins.census_block_geoid.str[:12]; pins["tract"] = pins.bg.str[:11]
     pins["ca"] = pins.chicago_community_area_num.astype(float).astype(int).astype(str)
     pins = pins[~pins["class"].isin(["200", "201", "241", "290"])].drop_duplicates("pin")   # not homes
-    first = f"{dt.date.today().year - 3}-01-01"
+    first = f"{dt.date.today().year - 5}-01-01"      # two years of months, each against the 12 before it and a year earlier
     s = table(f"{COUNTY}resource/{SALES}.csv", select="pin,class,sale_date,sale_price,doc_no,num_parcels_sale,sale_filter_same_sale_within_365,sale_filter_deed_type",
               where=f"sale_date>='{first}' and starts_with(township_code,'7') and starts_with(class,'2') and sale_price>=30000")
     s["price"] = s.sale_price.astype(float); s["n"] = pd.to_numeric(s.num_parcels_sale, errors="coerce").fillna(1)
